@@ -1,4 +1,6 @@
-import type { jsPDF as JsPdfDocument } from 'jspdf';
+import type { PDFDocument } from 'pdf-lib';
+import { drawFrameArea } from './drawFrame';
+import { addHiddenText, type HiddenText } from './pdfTextLayer';
 
 export interface RenderHtmlToPdfOptions {
   /** Page margin in millimetres. */
@@ -14,12 +16,12 @@ export interface RenderedPdf {
   pageCount: number;
 }
 
-interface VerticalSpan {
+export interface VerticalSpan {
   top: number;
   bottom: number;
 }
 
-interface TextRun {
+export interface TextRun {
   text: string;
   left: number;
   top: number;
@@ -30,6 +32,8 @@ interface TextRun {
 
 const PX_PER_MM = 96 / 25.4;
 const PT_PER_PX = 72 / 96;
+const PT_PER_MM = 72 / 25.4;
+const RIGHT_TO_LEFT = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/;
 const RENDER_SCALE = 2;
 const PAGE_MM = { a4: [210, 297], letter: [215.9, 279.4] } as const;
 
@@ -41,8 +45,11 @@ const BASE_CSS = `
   pre{white-space:pre-wrap}
 `;
 
+/** Paragraphs and tables the way a word processor shows them. */
+export const DOCUMENT_CSS = 'body{color:#000;font-size:11pt}p{margin:0 0 8pt}table{margin:0 0 10pt}td,th{border:1px solid #9aa0a6;padding:4px 6px;vertical-align:top;text-align:left}td p,th p{margin:0}a{color:#0563c1}';
+
 /** Loads the HTML in a hidden frame so site styles cannot leak into the PDF, or the reverse. */
-async function createFrame(html: string, css: string, width: number): Promise<HTMLIFrameElement> {
+export async function createFrame(html: string, css: string, width: number): Promise<HTMLIFrameElement> {
   const frame = document.createElement('iframe');
   frame.setAttribute('aria-hidden', 'true');
   frame.setAttribute('sandbox', 'allow-same-origin');
@@ -62,7 +69,7 @@ async function createFrame(html: string, css: string, width: number): Promise<HT
   return frame;
 }
 
-function textNodes(root: HTMLElement): Text[] {
+export function textNodes(root: HTMLElement): Text[] {
   const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const nodes: Text[] = [];
   while (walker.nextNode()) {
@@ -74,7 +81,7 @@ function textNodes(root: HTMLElement): Text[] {
 }
 
 /** Areas that should stay whole: text lines, images, table rows, and headings with the line after them. */
-function unbreakableSpans(body: HTMLElement, nodes: readonly Text[], pageHeight: number): VerticalSpan[] {
+export function unbreakableSpans(body: HTMLElement, nodes: readonly Text[], pageHeight: number): VerticalSpan[] {
   const spans: VerticalSpan[] = [];
   const add = (top: number, bottom: number) => {
     if (bottom - top > 1 && bottom - top < pageHeight) spans.push({ top, bottom });
@@ -99,7 +106,7 @@ function unbreakableSpans(body: HTMLElement, nodes: readonly Text[], pageHeight:
   return spans.sort((a, b) => b.top - a.top);
 }
 
-function forcedBreaks(body: HTMLElement, contentHeight: number): number[] {
+export function forcedBreaks(body: HTMLElement, contentHeight: number): number[] {
   const view = body.ownerDocument.defaultView as Window;
   const breaks = new Set<number>();
   body.querySelectorAll('*').forEach((element) => {
@@ -114,7 +121,7 @@ function forcedBreaks(body: HTMLElement, contentHeight: number): number[] {
   return Array.from(breaks).filter((value) => value > 1 && value < contentHeight - 1).sort((a, b) => a - b);
 }
 
-function pageSlices(spans: readonly VerticalSpan[], forced: readonly number[], contentHeight: number, pageHeight: number): VerticalSpan[] {
+export function pageSlices(spans: readonly VerticalSpan[], forced: readonly number[], contentHeight: number, pageHeight: number): VerticalSpan[] {
   const slices: VerticalSpan[] = [];
   let top = 0;
   while (top < contentHeight - 1) {
@@ -133,17 +140,8 @@ function pageSlices(spans: readonly VerticalSpan[], forced: readonly number[], c
   return slices.length ? slices : [{ top: 0, bottom: Math.max(1, contentHeight) }];
 }
 
-function searchableText(value: string): string {
-  return value
-    .replace(/[\u2018\u2019]/g, "'")
-    .replace(/[\u201c\u201d]/g, '"')
-    .replace(/[\u2010-\u2015]/g, '-')
-    .replace(/\u2022/g, '\u00b7')
-    .replace(/\u2026/g, '...');
-}
-
 /** Groups words by line so the PDF gets an invisible, selectable copy of the rendered text. */
-function collectTextRuns(nodes: readonly Text[]): TextRun[] {
+export function collectTextRuns(nodes: readonly Text[]): TextRun[] {
   const runs: TextRun[] = [];
   for (const node of nodes) {
     const range = node.ownerDocument.createRange();
@@ -154,9 +152,10 @@ function collectTextRuns(nodes: readonly Text[]): TextRun[] {
       range.setEnd(node, match.index + match[0].length);
       const rect = range.getClientRects()[0];
       if (!rect || !rect.width) continue;
-      const word = searchableText(match[0]);
-      // The standard PDF fonts only cover Latin text. Other scripts stay visible but are not searchable.
-      if (!/^[\u0021-\u007e\u00a0-\u00ff]+$/.test(word)) {
+      const word = match[0];
+      // Words that read right to left are placed one by one, because the order on the page is the other way round.
+      if (RIGHT_TO_LEFT.test(word)) {
+        runs.push({ text: word, left: rect.left, top: rect.top, width: rect.width, height: rect.height, fontSize });
         current = null;
         continue;
       }
@@ -172,19 +171,33 @@ function collectTextRuns(nodes: readonly Text[]): TextRun[] {
   return runs;
 }
 
-function drawTextLayer(pdf: JsPdfDocument, runs: readonly TextRun[], slice: VerticalSpan, margin: number, scale: number) {
-  const mm = (px: number) => (px * scale) / PX_PER_MM;
-  for (const run of runs) {
+/** Turns text positions on screen into positions on a PDF page. */
+export function pageText(runs: readonly TextRun[], slice: VerticalSpan, left: number, top: number, pageHeight: number, pointsPerPixel: number): HiddenText[] {
+  return runs.flatMap((run) => {
     const middle = run.top + run.height / 2;
-    if (middle < slice.top || middle >= slice.bottom) continue;
-    pdf.setFontSize(run.fontSize * scale * PT_PER_PX);
-    const natural = pdf.getTextWidth(run.text);
+    if (middle < slice.top || middle >= slice.bottom) return [];
     const baseline = middle + run.fontSize * 0.35 - slice.top;
-    pdf.text(run.text, margin + mm(run.left), margin + mm(baseline), {
-      renderingMode: 'invisible',
-      horizontalScale: natural > 0 ? mm(run.width) / natural : 1,
-    });
-  }
+    return [{
+      text: run.text,
+      x: left + run.left * pointsPerPixel,
+      y: pageHeight - top - baseline * pointsPerPixel,
+      width: run.width * pointsPerPixel,
+      size: run.fontSize * pointsPerPixel,
+    }];
+  });
+}
+
+export async function canvasJpeg(canvas: HTMLCanvasElement): Promise<ArrayBuffer> {
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+  if (!blob) throw new Error('This page is too large to draw.');
+  return blob.arrayBuffer();
+}
+
+export async function savePdf(pdf: PDFDocument): Promise<Blob> {
+  pdf.setProducer('Doc321');
+  pdf.setCreator('Doc321');
+  const bytes = await pdf.save();
+  return new Blob([bytes as unknown as ArrayBuffer], { type: 'application/pdf' });
 }
 
 /**
@@ -194,7 +207,7 @@ function drawTextLayer(pdf: JsPdfDocument, runs: readonly TextRun[], slice: Vert
  * canvas size limit, and breaks fall between lines instead of through them.
  */
 export async function renderHtmlToPdf(html: string, options: RenderHtmlToPdfOptions = {}): Promise<RenderedPdf> {
-  const [{ jsPDF }, { default: html2canvas }] = await Promise.all([import('jspdf'), import('html2canvas')]);
+  const { PDFDocument } = await import('pdf-lib');
   const format = options.pageFormat ?? 'a4';
   const orientation = options.orientation ?? 'portrait';
   const margin = Math.max(0, options.margin ?? 12);
@@ -222,32 +235,21 @@ export async function renderHtmlToPdf(html: string, options: RenderHtmlToPdfOpti
     const slices = pageSlices(unbreakableSpans(body, nodes, pageHeight), forcedBreaks(body, contentHeight), contentHeight, pageHeight);
     const runs = collectTextRuns(nodes);
 
-    const pdf = new jsPDF({ unit: 'mm', format, orientation, compress: true });
-    pdf.setFont('helvetica');
+    const pdf = await PDFDocument.create();
+    const pageSize: [number, number] = orientation === 'portrait' ? [shortSide * PT_PER_MM, longSide * PT_PER_MM] : [longSide * PT_PER_MM, shortSide * PT_PER_MM];
+    const marginPoints = margin * PT_PER_MM;
     for (let index = 0; index < slices.length; index += 1) {
       const slice = slices[index];
       const height = Math.max(1, slice.bottom - slice.top);
-      const canvas = await html2canvas(body, {
-        scale: RENDER_SCALE * Math.min(1, Math.max(0.5, scale)),
-        backgroundColor: '#ffffff',
-        logging: false,
-        useCORS: false,
-        x: 0,
-        y: slice.top,
-        width: layoutWidth,
-        height,
-        windowWidth: layoutWidth,
-        windowHeight: contentHeight,
-        scrollX: 0,
-        scrollY: 0,
-      });
-      if (index > 0) pdf.addPage(format, orientation);
-      pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', margin, margin, contentWidthMm, (height * scale) / PX_PER_MM);
-      drawTextLayer(pdf, runs, slice, margin, scale);
+      const canvas = await drawFrameArea(frame, { x: 0, y: slice.top, width: layoutWidth, height }, RENDER_SCALE * Math.min(1, Math.max(0.5, scale)));
+      const page = pdf.addPage(pageSize);
+      const drawnHeight = height * scale * PT_PER_PX;
+      page.drawImage(await pdf.embedJpg(await canvasJpeg(canvas)), { x: marginPoints, y: pageSize[1] - marginPoints - drawnHeight, width: contentWidthMm * PT_PER_MM, height: drawnHeight });
+      await addHiddenText(pdf, page, pageText(runs, slice, marginPoints, marginPoints, pageSize[1], scale * PT_PER_PX));
       canvas.width = 0;
       canvas.height = 0;
     }
-    return { blob: pdf.output('blob'), pageCount: slices.length };
+    return { blob: await savePdf(pdf), pageCount: slices.length };
   } finally {
     frame.remove();
   }

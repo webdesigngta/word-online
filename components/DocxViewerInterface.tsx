@@ -1,53 +1,27 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { DocxPaper } from '@/components/DocxPaper';
 import { FileText, FolderOpen, RefreshCw } from 'lucide-react';
-import { docxViewerProcessor } from '@/tools/word';
-
-function sanitizePreview(html: string) {
-  const template = document.createElement('template');
-  template.innerHTML = html;
-  template.content.querySelectorAll('script,style,iframe,object,embed,form,input,button,textarea,select,meta,link,base').forEach((node) => node.remove());
-  template.content.querySelectorAll<HTMLElement>('*').forEach((element) => {
-    Array.from(element.attributes).forEach((attribute) => {
-      const name = attribute.name.toLowerCase();
-      const value = attribute.value.trim();
-      if (name.startsWith('on')) element.removeAttribute(attribute.name);
-      if (name === 'href' && /^javascript:/i.test(value)) element.removeAttribute(attribute.name);
-      if (name === 'src' && value && !/^(data:image\/|blob:)/i.test(value)) element.removeAttribute(attribute.name);
-    });
-  });
-  return template.innerHTML;
-}
 
 export function DocxViewerInterface() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState('');
-  const [html, setHtml] = useState('');
+  const [paper, setPaper] = useState<ArrayBuffer | null>(null);
   const [status, setStatus] = useState('Choose a DOCX file to view it here.');
   const [busy, setBusy] = useState(false);
-  const [warnings, setWarnings] = useState<string[]>([]);
 
   async function open(file?: File) {
     if (!file) return;
     setBusy(true);
     setStatus(`Opening ${file.name}…`);
-    setWarnings([]);
     try {
-      const result = await docxViewerProcessor.process(file);
-      if (!result.success || !result.output) {
-        setHtml('');
-        setName('');
-        setStatus(result.errors[0]?.message || 'Could not open this DOCX file.');
-        return;
-      }
-      const preview = sanitizePreview(await result.output.blob.text());
-      setHtml(preview);
+      if (!/\.docx$/i.test(file.name) || !file.size) throw new Error('Choose a DOCX file.');
+      setPaper(await file.arrayBuffer());
       setName(file.name);
-      setWarnings(result.warnings.map((item) => item.message));
-      setStatus('DOCX opened.');
+      setStatus('Your document is open. It cannot be edited here.');
     } catch {
-      setHtml('');
+      setPaper(null);
       setName('');
       setStatus('Could not open this DOCX file.');
     } finally {
@@ -71,8 +45,7 @@ export function DocxViewerInterface() {
           {busy ? <RefreshCw /> : <FolderOpen />}{busy ? 'Opening…' : name ? 'Open another DOCX' : 'Open DOCX'}
         </button>
       </div>
-      {warnings.length > 0 ? <div className="fwo-task-warnings">{warnings.slice(0, 3).join(' · ')}</div> : null}
-      {html ? <div className="fwo-viewer-document"><article className="fwo-viewer-page" dangerouslySetInnerHTML={{ __html: html }} /></div> : <div className="fwo-viewer-empty"><div><FileText /><strong>Read a Word document without editing it</strong><div>Choose a .docx file from your device. The preview is created in this browser.</div></div></div>}
+      {paper ? <div className="fwo-viewer-document"><DocxPaper data={paper} onError={(message) => { setPaper(null); setStatus(message); }} /></div> : <div className="fwo-viewer-empty"><div><FileText /><strong>Read a Word document without editing it</strong><div>Choose a .docx file from your device. The preview is created in this browser.</div></div></div>}
     </div>
   );
 }

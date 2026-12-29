@@ -15,7 +15,7 @@ export function SiteHeader({ contextTitle, contextMetaId, contextMeta = '' }: Si
       <div className="sh-inner">
         <div className="sh-brand">
           <Link href="/" className="sh-logo" aria-label="DOC321 home">
-            <img src="/doc321-logo.svg" width="244" height="52" alt="DOC321" decoding="async" fetchPriority="high" />
+            <img src="/doc321-logo.svg" width="232" height="52" alt="DOC321" decoding="async" fetchPriority="high" />
           </Link>
           {contextTitle ? (
             <div className="sh-context">

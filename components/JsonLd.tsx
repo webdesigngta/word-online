@@ -4,7 +4,7 @@ export function SiteJsonLd() {
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Organization', '@id': absoluteUrl('/#organization'), name: 'DOC321', url: absoluteUrl('/'), logo: absoluteUrl('/app-icon.svg') },
+      { '@type': 'Organization', '@id': absoluteUrl('/#organization'), name: 'DOC321', url: absoluteUrl('/'), logo: absoluteUrl('/icon-512.png') },
       { '@type': 'WebSite', '@id': absoluteUrl('/#website'), name: 'DOC321', url: absoluteUrl('/'), publisher: { '@id': absoluteUrl('/#organization') } },
     ],
   };

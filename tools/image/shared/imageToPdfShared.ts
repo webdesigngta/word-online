@@ -1,6 +1,7 @@
 import type { File } from '../../../core/document-engine/types/File';
 import type { Color } from 'pdf-lib';
 import type { ImageFile, ImageFormat, ImageToPdfOptions, ImageToPdfOutput } from './imageTypes';
+import { uprightJpeg } from './uprightImage';
 import { isReadableImageFile, validateImageFile } from './imageValidator';
 
 const PAGE_SIZES = {
@@ -64,7 +65,7 @@ export async function convertImagesToPdf(
     const bytes = new Uint8Array(await file.arrayBuffer());
     const embedded = imageFormat(file, expectedFormat) === 'png'
       ? await document.embedPng(bytes)
-      : await document.embedJpg(bytes);
+      : await document.embedJpg(await uprightJpeg(bytes));
     const page = document.addPage(pageSize as [number, number]);
     page.drawRectangle({ x: 0, y: 0, width: pageSize[0], height: pageSize[1], color: pageColor });
     const availableWidth = pageSize[0] - margin * 2;

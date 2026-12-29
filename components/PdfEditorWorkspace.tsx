@@ -3,6 +3,7 @@
 import { ocrWorkerOptions } from '@/lib/ocrWorker';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Bold, ChevronLeft, ChevronRight, Download, FileSearch, FileUp, Italic, LoaderCircle, RotateCcw, ScanText, Trash2 } from 'lucide-react';
+import { addHiddenText, isPlainLatin, textPicture } from '@/tools/shared/pdfTextLayer';
 import { trackToolEvent } from '@/lib/toolAnalytics';
 
 const BASE_SCALE = 1.22;
@@ -355,6 +356,18 @@ function wrapText(text: string, font: any, size: number, maxWidth: number, lette
   return lines;
 }
 
+/** Measures text with the fonts on this device, in the same way as a PDF font does. */
+function deviceFont(style: string) {
+  const context = window.document.createElement('canvas').getContext('2d');
+  return {
+    widthOfTextAtSize: (text: string, size: number) => {
+      if (!context) return text.length * size * 0.6;
+      context.font = `${style} 100px Arial, "Noto Sans", "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif`;
+      return (context.measureText(text).width * size) / 100;
+    },
+  };
+}
+
 function alignedOffset(align: TextAlign, maxWidth: number, lineWidth: number, isLastLine: boolean) {
   if (align === 'center') return Math.max(0, (maxWidth - lineWidth) / 2);
   if (align === 'right') return Math.max(0, maxWidth - lineWidth);
@@ -469,8 +482,8 @@ function sampleColors(canvas: HTMLCanvasElement, x: number, top: number, width: 
   const background = medianColor(edges);
 
   const samples: Array<{ color: [number, number, number]; distance: number }> = [];
-  const sampleX = Math.max(1, Math.floor(w / 28));
-  const sampleY = Math.max(1, Math.floor(h / 16));
+  const sampleX = Math.max(1, Math.floor(w / 160));
+  const sampleY = Math.max(1, Math.floor(h / 40));
   for (let py = 0; py < h; py += sampleY) {
     for (let px = 0; px < w; px += sampleX) {
       const candidate = pixel(px, py);
@@ -478,10 +491,10 @@ function sampleColors(canvas: HTMLCanvasElement, x: number, top: number, width: 
       samples.push({ color: candidate, distance });
     }
   }
+  // The soft edges of letters are paler than the ink, so only the pixels near the strongest contrast count.
+  const contrast = Math.max(0, ...samples.map((item) => item.distance));
   const strongest = samples
-    .filter((item) => item.distance > 20)
-    .sort((a, b) => b.distance - a.distance)
-    .slice(0, Math.max(4, Math.ceil(samples.length * 0.16)))
+    .filter((item) => item.distance > Math.max(20, contrast * 0.82))
     .map((item) => item.color);
   const foreground = strongest.length ? medianColor(strongest) : [32, 33, 36] as [number, number, number];
   return {
@@ -556,12 +569,46 @@ function dominantFontName(words: OcrWord[]) {
   return best;
 }
 
-function toOcrLine(line: any): OcrLine | null {
+/** A wide gap between two words means they sit in different columns or table cells. */
+function toOcrLines(line: any): OcrLine[] {
   const words: OcrWord[] = (line?.words || [])
     .map((word: any) => toOcrWord(word))
-    .filter((word: OcrWord | null): word is OcrWord => Boolean(word && word.text.trim() && word.confidence >= 18));
-  if (!words.length) return null;
+    .filter((word: OcrWord | null): word is OcrWord => Boolean(word && /[\p{L}\p{N}\p{Sc}%&@#*+=\u2022]/u.test(word.text) && word.confidence >= 18));
   words.sort((a, b) => a.bbox.x0 - b.bbox.x0);
+  const heights = words.map((word) => word.bbox.y1 - word.bbox.y0).sort((a, b) => a - b);
+  const wide = (heights[Math.floor(heights.length / 2)] || 1) * 1.5;
+  const groups: OcrWord[][] = [];
+  words.forEach((word) => {
+    const last = groups.at(-1);
+    if (last && word.bbox.x0 - last[last.length - 1].bbox.x1 < wide) last.push(word);
+    else groups.push([word]);
+  });
+  return groups.map((group) => toOcrLine(line, group)).filter((item): item is OcrLine => Boolean(item));
+}
+
+/** Text recognition often reads a whole page as one paragraph. This splits it where the size, spacing or left edge changes. */
+function splitOcrParagraph(lines: OcrLine[]): OcrLine[][] {
+  const groups: OcrLine[][] = [];
+  lines.forEach((line) => {
+    const home = groups.find((group) => {
+      const last = group[group.length - 1];
+      const size = Math.max(line.glyphHeight, last.glyphHeight);
+      const step = line.y0 - last.y0;
+      const sameSize = Math.min(line.glyphHeight, last.glyphHeight) > size * 0.7;
+      const usual = group.length > 1 ? last.y0 - group[group.length - 2].y0 : size * 1.9;
+      const lefts = Math.abs(line.x0 - last.x0) < size * 1.2 || (group.length === 1 && line.x0 < last.x0 && last.x0 - line.x0 < size * 4);
+      const centred = Math.abs((line.x0 + line.x1) - (last.x0 + last.x1)) < size * 1.2;
+      const lastIsFull = last.x1 - last.x0 > (Math.max(...lines.map((item) => item.x1)) - last.x0) * 0.7;
+      return sameSize && step > size * 0.6 && step < Math.min(size * 2.1, usual * 1.25) && ((lefts && lastIsFull) || centred) && !/^(?:[\u2022*-]|\d{1,3}[.)])\s/.test(line.text);
+    });
+    if (home) home.push(line);
+    else groups.push([line]);
+  });
+  return groups;
+}
+
+function toOcrLine(line: any, words: OcrWord[]): OcrLine | null {
+  if (!words.length) return null;
   const text = words.map((word) => word.text.trim()).filter(Boolean).join(' ');
   if (!text) return null;
   const weights = words.map((word) => Math.max(1, word.text.trim().length));
@@ -589,8 +636,7 @@ function extractOcrLines(blocks: any[] | null | undefined): OcrLine[] {
   for (const block of blocks) {
     for (const paragraph of block?.paragraphs || []) {
       for (const line of paragraph?.lines || []) {
-        const parsed = toOcrLine(line);
-        if (parsed) lines.push(parsed);
+        lines.push(...toOcrLines(line));
       }
     }
   }
@@ -619,9 +665,9 @@ function extractOcrParagraphs(blocks: any[] | null | undefined): OcrParagraph[] 
   const paragraphs: OcrParagraph[] = [];
   for (const block of blocks) {
     for (const paragraph of block?.paragraphs || []) {
-      const lines: OcrLine[] = (paragraph?.lines || []).map((line: any) => toOcrLine(line)).filter((line: OcrLine | null): line is OcrLine => Boolean(line));
-      if (!lines.length) continue;
-      lines.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
+      const found: OcrLine[] = (paragraph?.lines || []).flatMap((line: any) => toOcrLines(line));
+      found.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
+      for (const lines of splitOcrParagraph(found)) {
       const text = lines.map((line) => line.text).join('\n');
       const weights = lines.map((line) => Math.max(1, line.text.length));
       const totalWeight = weights.reduce((sum, value) => sum + value, 0);
@@ -652,6 +698,7 @@ function extractOcrParagraphs(blocks: any[] | null | undefined): OcrParagraph[] 
         lineHeight,
         baselineOffset,
       });
+      }
     }
   }
   return paragraphs;
@@ -1423,6 +1470,10 @@ export function PdfEditorWorkspace({ toolId }: { toolId: string }) {
           }
           if (font) embeddedFontRegions += 1;
         }
+        // The built-in PDF fonts hold Western letters only. Other writing is drawn with the fonts on this device.
+        const style = `${box.italic ? 'italic ' : ''}${box.bold ? '700' : '400'}`;
+        const drawn = !font && !isPlainLatin(box.text);
+        if (drawn) font = deviceFont(style);
         if (!font) {
           if (asset) fallbackFontRegions += 1;
           const key = fontKey(box);
@@ -1448,6 +1499,19 @@ export function PdfEditorWorkspace({ toolId }: { toolId: string }) {
         const scaleRatio = size / Math.max(1, box.fontSize);
         const baselineOffset = clamp(box.baselineOffset * scaleRatio, size * 0.62, size * 1.35);
         const baseline = pageHeight - box.top - baselineOffset;
+        if (drawn) {
+          const angle = (-box.rotation * Math.PI) / 180;
+          for (const [index, line] of lines.entries()) {
+            if (!line.trim()) continue;
+            const picture = await textPicture(line, size, box.color, style);
+            const x = clamp(box.x, 0, pageWidth) + alignedOffset(box.align, maxWidth, picture.width, true);
+            const y = baseline - index * lineHeight;
+            const drop = picture.height - picture.ascent;
+            pdfPage.drawImage(await pdfDocument.embedPng(picture.png), { x: x + Math.sin(angle) * drop, y: y - Math.cos(angle) * drop, width: picture.width, height: picture.height, rotate: pdfLib.degrees(-box.rotation) });
+            if (!box.rotation) await addHiddenText(pdfDocument, pdfPage, [{ text: line, x, y, width: picture.width, size }]);
+          }
+          continue;
+        }
         lines.forEach((line, index) => {
           if (!line) return;
           drawAlignedLine(

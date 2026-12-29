@@ -1,5 +1,6 @@
 import type { DocumentProcessor, DocumentRegistry } from '../../../core/document-engine/registry/documentRegistry';
 import type { File } from '../../../core/document-engine/types/File';
+import { uprightJpeg } from '../shared/uprightImage';
 import { MAX_IMAGE_FILE_SIZE, isReadableImageFile } from '../shared/imageValidator';
 import type { ImageToPdfOptions, ImageToPdfOutput } from '../shared/imageTypes';
 
@@ -57,7 +58,7 @@ export class ScanToPdfProcessor implements DocumentProcessor<ScanToPdfResult> {
 
       for (const item of files) {
         const bytes = new Uint8Array(await (item as File & { arrayBuffer(): Promise<ArrayBuffer> }).arrayBuffer());
-        const embedded = kind(item) === 'png' ? await document.embedPng(bytes) : await document.embedJpg(bytes);
+        const embedded = kind(item) === 'png' ? await document.embedPng(bytes) : await document.embedJpg(await uprightJpeg(bytes));
         const page = document.addPage(pageSize as [number, number]);
         page.drawRectangle({ x: 0, y: 0, width: pageSize[0], height: pageSize[1], color: pdfLib.rgb(1, 1, 1) });
         const imageRatio = embedded.width / embedded.height;

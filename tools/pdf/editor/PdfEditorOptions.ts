@@ -16,7 +16,7 @@ export type PdfEditorOperation =
   | { type: 'delete-pages'; pages: readonly number[] }
   | { type: 'reorder-pages'; pages: readonly number[] }
   | { type: 'extract-pages'; pages: readonly number[] }
-  | { type: 'add-text'; page: number; x: number; y: number; text: string; fontSize?: number; color?: PdfEditorColor; opacity?: number }
+  | { type: 'add-text'; page: number; x: number; y: number; text: string; fontSize?: number; color?: PdfEditorColor; opacity?: number; /** Degrees. The text is then centred on x and y. */ angle?: number }
   | { type: 'add-shape'; page: number; shape: 'rectangle' | 'ellipse' | 'line'; x: number; y: number; width?: number; height?: number; color?: PdfEditorColor; fillColor?: PdfEditorColor; borderWidth?: number; opacity?: number }
   | { type: 'add-image' | 'add-signature'; page: number; data: PdfEditorImageData; x: number; y: number; width: number; height: number; opacity?: number }
   | { type: 'draw'; page: number; points: readonly PdfEditorPoint[]; color?: PdfEditorColor; width?: number; opacity?: number }

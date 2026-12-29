@@ -1,4 +1,5 @@
-import { htmlToPdfProcessor } from '@/tools/html/HtmlToPdfProcessor';
+import { sanitizeHtml } from '@/tools/html/HtmlToPdfProcessor';
+import { DOCUMENT_CSS, renderHtmlToPdf } from '@/tools/shared/renderHtmlToPdf';
 import { docxHtml, htmlToDocx, htmlToOdt, htmlToRtf, odtHtml, rtfToHtml } from '@/tools/word/shared/batchHelpers';
 
 export function baseDocumentName(name: string, fallback = 'document') {
@@ -36,8 +37,8 @@ export async function saveHtmlAsOdt(html: string, sourceName: string) {
   return { blob: result.blob, name: `${baseDocumentName(sourceName)}.odt`, warnings: result.warnings };
 }
 
-export function saveHtmlAsRtf(html: string, sourceName: string) {
-  const result = htmlToRtf(html);
+export async function saveHtmlAsRtf(html: string, sourceName: string) {
+  const result = await htmlToRtf(html);
   return {
     blob: new Blob([result.text], { type: 'application/rtf' }),
     name: `${baseDocumentName(sourceName)}.rtf`,
@@ -46,9 +47,8 @@ export function saveHtmlAsRtf(html: string, sourceName: string) {
 }
 
 export async function saveHtmlAsPdf(html: string, sourceName: string) {
-  const result = await htmlToPdfProcessor.process(html, { filename: baseDocumentName(sourceName) });
-  if (!result.success || !result.output) throw new Error(firstError(result, 'Could not create the PDF.'));
-  return { blob: result.output.blob, name: result.output.name, warnings: result.warnings };
+  const { blob } = await renderHtmlToPdf(sanitizeHtml(html).html, { css: DOCUMENT_CSS });
+  return { blob, name: `${baseDocumentName(sourceName)}.pdf`, warnings: [] };
 }
 
 function escapeHtml(value: string) {

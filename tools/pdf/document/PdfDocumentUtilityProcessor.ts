@@ -1,3 +1,5 @@
+import type { PDFTextField } from 'pdf-lib';
+import { isPlainLatin, textPicture } from '@/tools/shared/pdfTextLayer';
 import type { DocumentProcessor } from '../../../core/document-engine/registry/documentRegistry';
 import type { File } from '../../../core/document-engine/types/File';
 import { MAX_PDF_FILE_SIZE, validatePdfFile } from '../shared/pdfValidator';
@@ -126,8 +128,32 @@ export class PdfDocumentUtilityProcessor implements DocumentProcessor<PdfDocumen
       }
       if (!changedFields) return failure('NO_VALUES_CHANGED', 'No supported form fields were changed', pageCount, fieldCount);
       const font = await pdf.embedFont(pdfLib.StandardFonts.Helvetica);
-      form.updateFieldAppearances(font);
-      if (options.flattenAfterFill) form.flatten();
+      // The built-in font has no letters for some languages. Those answers are drawn as a picture, or left for the PDF reader to draw.
+      const otherLetters = fields.filter((field) => field instanceof pdfLib.PDFTextField && !isPlainLatin(field.getText() ?? ''));
+      fields.filter((field) => !otherLetters.includes(field)).forEach((field) => {
+        if ('updateAppearances' in field) (field as { updateAppearances: (value: typeof font) => void }).updateAppearances(font);
+      });
+      if (!otherLetters.length) {
+        if (options.flattenAfterFill) form.flatten();
+      } else if (options.flattenAfterFill) {
+        for (const field of otherLetters) {
+          const text = (field as PDFTextField).getText() ?? '';
+          for (const widget of field.acroField.getWidgets()) {
+            const box = widget.getRectangle();
+            const page = pdf.getPages().find((item) => item.node.Annots()?.asArray().some((entry) => pdf.context.lookup(entry) === widget.dict)) ?? pdf.getPage(0);
+            const size = Math.min(12, box.height * 0.65);
+            const picture = await textPicture(text, size);
+            const scale = Math.min(1, (box.width - 4) / picture.width);
+            page.drawImage(await pdf.embedPng(picture.png), { x: box.x + 2, y: box.y + (box.height - picture.height * scale) / 2, width: picture.width * scale, height: picture.height * scale });
+          }
+          form.removeField(field);
+        }
+        form.flatten();
+      } else {
+        otherLetters.forEach((field) => field.acroField.getWidgets().forEach((widget) => widget.dict.delete(pdfLib.PDFName.of('AP'))));
+        form.acroForm.dict.set(pdfLib.PDFName.of('NeedAppearances'), pdfLib.PDFBool.True);
+        return { success: true, data: await pdf.save({ updateFieldAppearances: false }), pageCount, fieldCount, changedFields, errors: [] };
+      }
       return { success: true, data: await pdf.save(), pageCount, fieldCount, changedFields, errors: [] };
     } catch (error) {
       return failure('PDF_DOCUMENT_OPERATION_FAILED', error instanceof Error ? error.message : 'PDF document operation failed');

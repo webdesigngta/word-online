@@ -1,3 +1,4 @@
+import { addHiddenText, seenPageMatrix } from '@/tools/shared/pdfTextLayer';
 import { ocrWorkerOptions, ocrWords } from '@/lib/ocrWorker';
 import type { DocumentProcessor, DocumentRegistry } from '../../../core/document-engine/registry/documentRegistry';
 import type { File } from '../../../core/document-engine/types/File';
@@ -82,11 +83,6 @@ async function renderPage(pdfPage: any, scale: number): Promise<HTMLCanvasElemen
   return canvas;
 }
 
-/** The built-in PDF font holds Western letters only. Anything else would stop the whole file from being saved. */
-function plainLetters(value: string): string {
-  return value.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/[^\x20-\x7e\u00a1-\u00ff]/g, '').trim();
-}
-
 async function searchablePdf(
   sourceData: Uint8Array,
   pages: readonly PdfOcrPageResult[],
@@ -94,25 +90,18 @@ async function searchablePdf(
 ): Promise<Uint8Array> {
   const pdfLib = await import('pdf-lib');
   const document = await pdfLib.PDFDocument.load(sourceData);
-  const font = await document.embedFont(pdfLib.StandardFonts.Helvetica);
   for (const result of pages) {
     const page = document.getPage(result.pageNumber - 1);
-    const pageHeight = page.getHeight();
-    for (const word of result.words) {
-      if (!word.text.trim()) continue;
-      // Match the width of the printed word, so selecting text on the page lines up with the scan.
-      const text = plainLetters(word.text);
-      if (!text) continue;
-      const size = Math.max(1, (word.bbox.x1 - word.bbox.x0) / scale / font.widthOfTextAtSize(text, 1));
-      page.drawText(text, {
-        x: word.bbox.x0 / scale,
-        y: pageHeight - word.bbox.y1 / scale,
-        size,
-        font,
-        color: pdfLib.rgb(1, 1, 1),
-        opacity: 0,
-      });
-    }
+    const { width, height } = page.getCropBox();
+    const seenHeight = page.getRotation().angle % 180 ? width : height;
+    // Each word sits right over the printed one, so selecting text on the page lines up with the scan.
+    await addHiddenText(document, page, result.words.map((word) => ({
+      text: `${word.text.trim()} `,
+      x: word.bbox.x0 / scale,
+      y: seenHeight - word.bbox.y1 / scale + ((word.bbox.y1 - word.bbox.y0) / scale) * 0.2,
+      width: (word.bbox.x1 - word.bbox.x0) / scale,
+      size: Math.max(1, (word.bbox.y1 - word.bbox.y0) / scale),
+    })), seenPageMatrix(page));
   }
   return document.save();
 }
