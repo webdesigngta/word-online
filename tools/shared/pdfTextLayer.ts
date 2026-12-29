@@ -4,6 +4,12 @@ import type { PDFDocument, PDFPage, PDFRef } from 'pdf-lib';
 const BLANK_FONT = 'AAEAAAAKAIAAAwAgT1MvMkEXQVgAAAEoAAAAYGNtYXAADABzAAABkAAAADRnbHlmAAAAAAAAAcwAAAABaGVhZC3I3qoAAACsAAAANmhoZWEDIgEuAAAA5AAAACRobXR4AfQAAAAAAYgAAAAGbG9jYQAAAAAAAAHEAAAABm1heHAAAwACAAABCAAAACBuYW1ligOqfwAAAdAAAABscG9zdAADAAAAAAI8AAAAIAABAAAAAQAAqYEEyF8PPPUAAwPoAAAAAOdZTuUAAAAA51lO5QAAAAAAAAAAAAAAAwACAAAAAAAAAAEAAAMg/zgAAAH0AAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAEAAAACAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAwH0AZAABQAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAPz8/PwAAACAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAB9AAAAAAAAAAAAAIAAAADAAAAFAADAAEAAAAUAAQAIAAAAAQABAABAAAAIP//AAAAIP///+EAAQAAAAAAAAAAAAAAAAAAAAAAAAAEADYAAQAAAAAAAQALAAAAAQAAAAAAAgAHAAsAAwABBAkAAQAWABIAAwABBAkAAgAOAChEb2MzMjFCbGFua1JlZ3VsYXIARABvAGMAMwAyADEAQgBsAGEAbgBrAFIAZQBnAHUAbABhAHIAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==';
 
 const RIGHT_TO_LEFT = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/;
+const byte = (value: number) => value.toString(16).padStart(2, '0');
+// Each range may cover 256 codes at most, and each block may hold 100 ranges at most.
+const UNICODE_BLOCKS = [0, 100, 200].map((start) => {
+  const ranges = Array.from({ length: Math.min(100, 256 - start) }, (_, index) => `<${byte(start + index)}00> <${byte(start + index)}ff> <${byte(start + index)}00>`);
+  return `${ranges.length} beginbfrange\n${ranges.join('\n')}\nendbfrange`;
+}).join('\n');
 const TO_UNICODE = `/CIDInit /ProcSet findresource begin
 12 dict begin
 begincmap
@@ -13,9 +19,7 @@ begincmap
 1 begincodespacerange
 <0000> <FFFF>
 endcodespacerange
-1 beginbfrange
-<0000> <FFFF> <0000>
-endbfrange
+${UNICODE_BLOCKS}
 endcmap
 CMapName currentdict /CMap defineresource pop
 end

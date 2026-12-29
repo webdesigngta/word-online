@@ -22,13 +22,19 @@ export async function readCsv(file: File): Promise<TabularData> {
   return { rows, sheetName };
 }
 
-export async function readXlsx(file: File): Promise<TabularData> {
-  const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
-  const sheetName = workbook.SheetNames[0] || 'Sheet1';
-  const sheet = workbook.Sheets[sheetName];
-  if (!sheet) return { rows: [], sheetName };
-  const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: false, defval: '' }).map((row) => row.map(normalize));
-  return { rows, sheetName };
+export type SheetData = { name: string; rows: string[][] };
+
+/** Reads every visible sheet, starting from cell A1 so that row and column numbers match Excel. */
+export async function readWorkbook(file: File): Promise<SheetData[]> {
+  const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+  const hidden = new Set((workbook.Workbook?.Sheets ?? []).flatMap((sheet, index) => (sheet.Hidden ? [workbook.SheetNames[index]] : [])));
+  return workbook.SheetNames.filter((name) => !hidden.has(name) && workbook.Sheets[name]).map((name) => {
+    const sheet = workbook.Sheets[name];
+    if (!sheet['!ref']) return { name, rows: [] };
+    const { e } = XLSX.utils.decode_range(sheet['!ref']);
+    const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: false, defval: '', range: { s: { r: 0, c: 0 }, e } });
+    return { name, rows: rows.map((row) => row.map(normalize)) };
+  });
 }
 
 export function rowsToCsv(rows: string[][]) {

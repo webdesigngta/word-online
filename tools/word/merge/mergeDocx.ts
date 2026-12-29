@@ -57,7 +57,10 @@ function mergeStyles(base: XMLDocument, added: XMLDocument, tag: string): { name
     const match = known.get(id);
     const isDefault = /^(?:1|true)$/.test(wordValue(style, 'default'));
     if (match && isDefault && !isPlain(style)) continue;
-    if (match && text(match) === text(style) && (sameDefaults || !isPlain(style))) continue;
+    // A list style is kept apart even when it looks the same, or its numbers would carry on from the first document.
+    const settings = childOf(style, 'pPr');
+    const isList = Boolean(childOf(settings, 'numPr')) && !childOf(settings, 'outlineLvl');
+    if (match && !isList && text(match) === text(style) && (sameDefaults || !isPlain(style))) continue;
     if (match) names.set(id, `${id}${tag}`);
   }
   // A style built on a renamed one has to follow it.

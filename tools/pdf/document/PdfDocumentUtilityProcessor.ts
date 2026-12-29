@@ -1,4 +1,4 @@
-import type { PDFTextField } from 'pdf-lib';
+import type { PDFDocument, PDFTextField } from 'pdf-lib';
 import { isPlainLatin, textPicture } from '@/tools/shared/pdfTextLayer';
 import type { DocumentProcessor } from '../../../core/document-engine/registry/documentRegistry';
 import type { File } from '../../../core/document-engine/types/File';
@@ -51,6 +51,34 @@ function hasSelection(value: PdfFormValue): boolean {
   return String(value).length > 0;
 }
 
+/** Draws an answer with the fonts on this device. The words themselves stay in the form, so they can still be changed. */
+async function drawAnswer(pdf: PDFDocument, field: PDFTextField): Promise<void> {
+  const text = field.getText() ?? '';
+  for (const widget of field.acroField.getWidgets()) {
+    const { width, height } = widget.getRectangle();
+    const size = field.isMultiline() ? 11 : Math.min(12, height * 0.65);
+    const picture = await textPicture(text.replace(/\s+/g, ' '), size);
+    const image = await pdf.embedPng(picture.png);
+    await image.embed();
+    const scale = Math.min(1, (width - 6) / picture.width);
+    const bottom = field.isMultiline() ? height - picture.height * scale - 2 : (height - picture.height * scale) / 2;
+    const border = widget.getAppearanceCharacteristics()?.getBorderColor()?.length ? `0 G 1 w 0.5 0.5 ${width - 1} ${height - 1} re S ` : '';
+    const drawing = `${border}q ${picture.width * scale} 0 0 ${picture.height * scale} 3 ${bottom} cm /Answer Do Q`;
+    const stream = pdf.context.flateStream(drawing, { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, width, height], Resources: { XObject: { Answer: image.ref } } });
+    widget.setNormalAppearance(pdf.context.register(stream));
+  }
+}
+
+/** Turns the answers into part of the page and removes the links to the boxes they were in, which some PDF readers report as damage. */
+function flattenForm(pdf: PDFDocument, updateFieldAppearances = true): void {
+  pdf.getForm().flatten({ updateFieldAppearances });
+  pdf.getPages().forEach((page) => {
+    const notes = page.node.Annots();
+    if (!notes) return;
+    for (let index = notes.size() - 1; index >= 0; index -= 1) if (!pdf.context.lookup(notes.get(index))) notes.remove(index);
+  });
+}
+
 export class PdfDocumentUtilityProcessor implements DocumentProcessor<PdfDocumentUtilityResult> {
   type = 'pdf' as const;
 
@@ -98,7 +126,7 @@ export class PdfDocumentUtilityProcessor implements DocumentProcessor<PdfDocumen
       if (!fieldCount) return failure('NO_FORM_FIELDS', 'This PDF does not contain interactive form fields', pageCount, 0);
 
       if (options.mode === 'flatten') {
-        form.flatten();
+        flattenForm(pdf);
         return { success: true, data: await pdf.save(), pageCount, fieldCount, changedFields: fieldCount, errors: [] };
       }
 
@@ -128,33 +156,14 @@ export class PdfDocumentUtilityProcessor implements DocumentProcessor<PdfDocumen
       }
       if (!changedFields) return failure('NO_VALUES_CHANGED', 'No supported form fields were changed', pageCount, fieldCount);
       const font = await pdf.embedFont(pdfLib.StandardFonts.Helvetica);
-      // The built-in font has no letters for some languages. Those answers are drawn as a picture, or left for the PDF reader to draw.
+      // The built-in font has no letters for some languages. Those answers are drawn as a picture.
       const otherLetters = fields.filter((field) => field instanceof pdfLib.PDFTextField && !isPlainLatin(field.getText() ?? ''));
       fields.filter((field) => !otherLetters.includes(field)).forEach((field) => {
-        if ('updateAppearances' in field) (field as { updateAppearances: (value: typeof font) => void }).updateAppearances(font);
+        if (field.needsAppearancesUpdate()) field.defaultUpdateAppearances(font);
       });
-      if (!otherLetters.length) {
-        if (options.flattenAfterFill) form.flatten();
-      } else if (options.flattenAfterFill) {
-        for (const field of otherLetters) {
-          const text = (field as PDFTextField).getText() ?? '';
-          for (const widget of field.acroField.getWidgets()) {
-            const box = widget.getRectangle();
-            const page = pdf.getPages().find((item) => item.node.Annots()?.asArray().some((entry) => pdf.context.lookup(entry) === widget.dict)) ?? pdf.getPage(0);
-            const size = Math.min(12, box.height * 0.65);
-            const picture = await textPicture(text, size);
-            const scale = Math.min(1, (box.width - 4) / picture.width);
-            page.drawImage(await pdf.embedPng(picture.png), { x: box.x + 2, y: box.y + (box.height - picture.height * scale) / 2, width: picture.width * scale, height: picture.height * scale });
-          }
-          form.removeField(field);
-        }
-        form.flatten();
-      } else {
-        otherLetters.forEach((field) => field.acroField.getWidgets().forEach((widget) => widget.dict.delete(pdfLib.PDFName.of('AP'))));
-        form.acroForm.dict.set(pdfLib.PDFName.of('NeedAppearances'), pdfLib.PDFBool.True);
-        return { success: true, data: await pdf.save({ updateFieldAppearances: false }), pageCount, fieldCount, changedFields, errors: [] };
-      }
-      return { success: true, data: await pdf.save(), pageCount, fieldCount, changedFields, errors: [] };
+      for (const field of otherLetters) await drawAnswer(pdf, field as PDFTextField);
+      if (options.flattenAfterFill) flattenForm(pdf, false);
+      return { success: true, data: await pdf.save({ updateFieldAppearances: false }), pageCount, fieldCount, changedFields, errors: [] };
     } catch (error) {
       return failure('PDF_DOCUMENT_OPERATION_FAILED', error instanceof Error ? error.message : 'PDF document operation failed');
     }

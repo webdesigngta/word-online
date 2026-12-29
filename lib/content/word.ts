@@ -3,7 +3,7 @@ import { copy, type ToolContent } from './types';
 export const wordContent: Record<string, ToolContent> = {
   '/docx-viewer': copy('Open a DOCX file and read it without Microsoft Word.', [
     'Choose your DOCX|It opens on this page.',
-    'Read the document|Text, headings, tables and pictures are shown.',
+    'Read the document|Pages appear with their fonts, colors, tables, pictures, headers and footers.',
     'Close the page when done|Your file is not changed or saved.',
   ], [
     'No Word needed|Open attachments on a computer that does not have Office.',
@@ -12,7 +12,7 @@ export const wordContent: Record<string, ToolContent> = {
   ], [
     'Can I open a DOCX without Word?|Yes. Choose the file and it appears in your browser.',
     'Can I edit the file here?|No. Use the DOCX Editor to make changes.',
-    'Will it look exactly like Word?|The content is the same, but page breaks and special layouts can look different.',
+    'Will it look exactly like Word?|Very close. Fonts, tables, pictures, headers and footers are shown. Page breaks can differ a little.',
   ]),
   '/word-viewer': copy('Read DOCX, RTF and ODT documents in your browser.', [
     'Choose your document|DOCX, RTF and ODT files work.',
@@ -33,12 +33,12 @@ export const wordContent: Record<string, ToolContent> = {
     'Open another|Swap to the next file without leaving the page.',
   ], [
     'Nine kinds of file|DOCX, PDF, TXT, HTML, RTF, JPG, PNG, CSV and XLSX.',
-    'Tables look like tables|Spreadsheets open as rows and columns. For workbooks, the first sheet is shown.',
+    'Tables look like tables|Spreadsheets open as rows and columns, with every sheet of the workbook.',
     'View only|Use one of the editors when you need to change something.',
   ], [
     'Which formats can I open?|DOCX, PDF, TXT, HTML, RTF, JPG, PNG, CSV and XLSX.',
     'Can I edit files here?|No. This page is for reading.',
-    'Can I see every sheet of a workbook?|Only the first sheet is shown, with a note when there are more.',
+    'Can I see every sheet of a workbook?|Yes. The sheets are shown one below the other.',
   ]),
   '/doc-viewer': copy('Read an old Word .doc file without Microsoft Word.', [
     'Choose your DOC|Files from Word 97 to 2003 work.',
@@ -46,30 +46,30 @@ export const wordContent: Record<string, ToolContent> = {
     'Convert it if you need to|Use DOC to DOCX or DOC to PDF to keep a modern copy.',
   ], [
     'For Word 97 to 2003 files|Many phones and newer programs no longer open these files.',
-    'Text is recovered|Pictures and exact layout may be missing.',
+    'Easy to read|Headings, lists, tables and links are shown. Pictures and exact layout are not.',
     'Macros never run|You can look at old files without running any code inside them.',
   ]),
   '/doc-editor': copy('Open an old .doc file, change the text and save it again.', [
-    'Choose your DOC|The readable text is recovered from the file.',
-    'Edit the text|Make your changes on the page.',
+    'Choose your DOC|Text, headings, lists and tables are read from the file.',
+    'Edit the page|Change the words, make text bold, or add headings and lists.',
     'Download the file|It is saved as a .doc that Word can open.',
   ], [
     'Edit without old software|Change a Word 97 to 2003 document on any computer.',
     'About the saved file|The download is a Word-compatible .doc. It is not a copy of the old binary format.',
-    'Text comes first|Pictures, macros and complex layout are not kept. For long-term use, convert to DOCX.',
+    'What is kept|Headings, lists, tables, links and text styles. Pictures, macros and complex layout are not. For long-term use, convert to DOCX.',
   ], [
     'Can I edit an old .doc file online?|Yes. The text is recovered so you can edit and download it.',
-    'Are pictures and macros kept?|No. The editor works with the text of the document.',
+    'Are pictures and macros kept?|No. The editor keeps the text, headings, lists, tables and links.',
     'Should I use DOCX instead?|If you can, yes. DOC to DOCX gives you a modern file.',
   ]),
   '/doc-to-docx': copy('Turn an old Word .doc file into a modern DOCX you can edit.', [
     'Choose your DOC|Files from Word 97 to 2003 work.',
-    'Let it convert|The readable text is moved into a new document.',
+    'Let it convert|The text, headings, lists and tables are moved into a new document.',
     'Download the DOCX|Open it in Word, Google Docs or LibreOffice.',
   ], [
     'Bring old files up to date|DOCX opens in all current versions of Word and most other editors.',
-    'Text you can edit|The recovered text goes into a normal Word document.',
-    'What is left behind|Macros, embedded objects and exact layout are not carried over.',
+    'Ready to edit|Headings, lists, tables, links and text styles go into a normal Word document.',
+    'What is left behind|Pictures, macros, embedded objects and exact layout are not carried over.',
   ]),
   '/docx-to-doc': copy('Save a DOCX as a .doc file for people using older software.', [
     'Choose your DOCX|Pick the document you need to share.',
@@ -116,8 +116,8 @@ export const wordContent: Record<string, ToolContent> = {
     'Download the RTF|Open it in WordPad, TextEdit and many older programs.',
   ], [
     'Opens nearly anywhere|RTF is a good choice when you do not know what software the other person has.',
-    'Keeps common formatting|Bold, italic, underline, lists and paragraphs carry over.',
-    'What may be simplified|Pictures, headers and footers, and advanced layout.',
+    'Keeps common formatting|Headings, bold, italic, underline, lists, tables, links and pictures carry over.',
+    'What may be simplified|Headers and footers, table colors and advanced layout.',
   ], [
     'Why use RTF?|Nearly every word processor can open it, including WordPad and TextEdit.',
     'Can I convert several files at once?|Yes, up to 50 at a time.',
@@ -253,7 +253,7 @@ export const wordContent: Record<string, ToolContent> = {
   ], [
     'Join chapters or reports|Bring work from several people into one document.',
     'In the order you choose|Documents are added one after another, from the top of the list down.',
-    'What may change|Headers, footers, comments and tracked changes can be simplified. Check the result before you share it.',
+    'What may change|Comments are left out. Pictures, tables, styles, headers, footers and page setup stay with each document.',
   ]),
   '/split-word-document': copy('Break a long Word document into separate files at its headings.', [
     'Choose your DOCX|Pick a document that uses heading styles.',

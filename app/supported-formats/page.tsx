@@ -30,20 +30,20 @@ export default function SupportedFormatsPage() {
           items: [
             'Headings, lists, links, tables and pictures are supported in DOCX.',
             'Macros, tracked changes and some advanced layout are not kept.',
-            'DOC tools read the text of the file. Pictures and exact layout may be missing.',
+            'DOC tools keep headings, lists, tables and links. Pictures and exact layout are left out.',
           ],
           links: [['DOCX Editor', '/docx-editor'], ['Word to PDF', '/word-to-pdf'], ['DOC to DOCX', '/doc-to-docx'], ['Merge Word Documents', '/merge-word-documents']],
         },
         {
           title: 'Excel and CSV: XLSX, XLS and CSV',
           body: 'View and edit the values in a sheet, or convert between Excel, CSV, HTML and PDF.',
-          items: ['Most spreadsheet tools use the first sheet in the workbook. Excel to PDF includes every sheet.', 'Leading zeros in CSV files, such as 00123, are kept.'],
+          items: ['Every sheet in a workbook can be opened. The XLSX Editor keeps your formulas, colors and charts.', 'Leading zeros in CSV files, such as 00123, are kept.'],
           links: [['XLSX Editor', '/xlsx-editor'], ['Excel to PDF', '/excel-to-pdf'], ['CSV to XLSX', '/csv-to-xlsx'], ['PDF to Excel', '/pdf-to-excel']],
         },
         {
           title: 'PowerPoint: PPTX and PPT',
-          body: 'Read the text of a presentation, change it, or save it as a PDF.',
-          items: ['These tools work with slide text. Pictures, charts and animations are not included.'],
+          body: 'Look through a presentation, change its words, or save it as a PDF.',
+          items: ['PPTX slides are shown with their pictures, tables and colors. Charts may be missing, and animations do not play.', 'Older PPT files show the text of each slide.'],
           links: [['PowerPoint to PDF', '/ppt-to-pdf'], ['PPTX Editor', '/pptx-editor'], ['PDF to PowerPoint', '/pdf-to-ppt']],
         },
         {
