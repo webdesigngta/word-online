@@ -94,7 +94,8 @@ export class PdfMergeProcessor implements DocumentProcessor<PdfMergeResult> {
         fileSystem.writeFile(path, pdfFiles[index].data);
       }
 
-      const exitCode = qpdf.callMain(['--empty', '--pages', ...inputPaths, '--', OUTPUT_PATH]);
+      // This QPDF build rejects input files that have no explicit page range.
+      const exitCode = qpdf.callMain(['--empty', '--pages', ...inputPaths.flatMap((path) => [path, '1-z']), '--', OUTPUT_PATH]);
       if (exitCode !== 0) throw new Error(`QPDF exited with code ${exitCode}`);
 
       const data = qpdf.FS.readFile(OUTPUT_PATH);

@@ -306,16 +306,11 @@ export function NotepadInterface({ toolId }: { toolId: string }) {
   async function downloadPdf() {
     const editor = editorRef.current;
     if (!editor) return;
-    const { default: html2pdf } = await import('html2pdf.js');
-    const clone = editor.cloneNode(true) as HTMLElement;
-    clone.style.cssText = 'width:186mm;min-height:273mm;padding:12mm;font:16px/1.65 Arial,Helvetica,sans-serif;color:#202124;background:#fff;box-sizing:border-box;';
-    const blob = await html2pdf().set({
-      margin: [0, 0, 0, 0],
-      filename: 'online-notepad.pdf',
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, backgroundColor: '#ffffff' },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-    }).from(clone).toPdf().outputPdf('blob');
+    const [{ renderHtmlToPdf }, { sanitizeHtml }] = await Promise.all([
+      import('@/tools/shared/renderHtmlToPdf'),
+      import('@/tools/html/HtmlToPdfProcessor'),
+    ]);
+    const { blob } = await renderHtmlToPdf(sanitizeHtml(editor.innerHTML).html, { css: 'body{font-size:12pt;line-height:1.65;color:#202124}' });
     downloadBlob(blob, 'online-notepad.pdf');
     setStatus('PDF downloaded');
     trackToolEvent('tool_download', { toolId, outputType: 'pdf' });

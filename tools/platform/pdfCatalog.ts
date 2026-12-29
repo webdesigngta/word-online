@@ -6,7 +6,7 @@ export const livePdfTools: readonly PlatformToolDefinition[] = [
     route: '/pdf-to-word',
     name: 'PDF to Word',
     title: 'PDF to Word – Free Online Converter',
-    description: 'Convert a text-based PDF to an editable DOCX Word document in your browser. The converter extracts readable text, keeps page breaks, and creates a downloadable Word file.',
+    description: 'Convert a PDF to an editable Word document in your browser. Keeps paragraphs, headings, lists, simple tables and pictures, with no upload to a server.',
     eyebrow: 'PDF TO WORD',
     primaryIntent: 'Convert a PDF document to an editable Word DOCX file',
     kind: 'converter',

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { ChevronLeft, ChevronRight, Download, FileUp, Highlighter, Redo2, Square, TextCursorInput, Trash2, Undo2 } from 'lucide-react';
 import { trackToolEvent } from '@/lib/toolAnalytics';
 import type { PdfEditorOperation } from '@/tools/pdf';
@@ -35,8 +36,11 @@ export function PdfMarkupInterface({ mode, toolId }: { mode: PdfMarkupMode; tool
 
   useEffect(() => () => {
     if (download) URL.revokeObjectURL(download.url);
-    pdfRef.current?.destroy?.();
   }, [download]);
+
+  useEffect(() => () => {
+    pdfRef.current?.destroy?.();
+  }, []);
 
   function clearDownload() {
     if (download) URL.revokeObjectURL(download.url);
@@ -95,10 +99,13 @@ export function PdfMarkupInterface({ mode, toolId }: { mode: PdfMarkupMode; tool
       const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
       const pdf = await pdfjs.getDocument({ data: new Uint8Array(await next.arrayBuffer()) }).promise;
       pdfRef.current = pdf;
-      setFile(next);
-      setPageCount(pdf.numPages);
-      setPageNumber(1);
-      setOperations([]);
+      // The preview canvas only exists once the file is on screen, so update the page before drawing.
+      flushSync(() => {
+        setFile(next);
+        setPageCount(pdf.numPages);
+        setPageNumber(1);
+        setOperations([]);
+      });
       await drawPreview(pdf, 1, []);
       setStatus(`Opened ${pdf.numPages} ${pdf.numPages === 1 ? 'page' : 'pages'}. Choose a markup tool.`);
       trackToolEvent('tool_start', { toolId, fileType: 'pdf', metadata: { mode, pageCount: pdf.numPages } });

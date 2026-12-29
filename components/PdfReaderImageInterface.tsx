@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { ChevronLeft, ChevronRight, Download, FileUp, Image as ImageIcon, RefreshCw, ZoomIn, ZoomOut } from 'lucide-react';
 import { trackToolEvent } from '@/lib/toolAnalytics';
 
@@ -54,8 +55,11 @@ export function PdfReaderImageInterface({ mode, toolId }: { mode: PdfReaderImage
 
   useEffect(() => () => {
     downloads.forEach((item) => URL.revokeObjectURL(item.url));
-    pdfRef.current?.destroy?.();
   }, [downloads]);
+
+  useEffect(() => () => {
+    pdfRef.current?.destroy?.();
+  }, []);
 
   function replaceDownloads(next: Array<{ name: string; blob: Blob; size?: number; label: string }>) {
     downloads.forEach((item) => URL.revokeObjectURL(item.url));
@@ -97,10 +101,13 @@ export function PdfReaderImageInterface({ mode, toolId }: { mode: PdfReaderImage
       const data = new Uint8Array(await next.arrayBuffer());
       const pdf = await pdfjs.getDocument({ data }).promise;
       pdfRef.current = pdf;
-      setFile(next);
-      setPageCount(pdf.numPages);
-      setPageNumber(1);
-      setPageSelection('all');
+      // The preview canvas only exists once the file is on screen, so update the page before drawing.
+      flushSync(() => {
+        setFile(next);
+        setPageCount(pdf.numPages);
+        setPageNumber(1);
+        setPageSelection('all');
+      });
       if (mode === 'pdf-reader') await renderPage(pdf, 1, zoom);
       setStatus(mode === 'pdf-reader' ? `Opened ${pdf.numPages} ${pdf.numPages === 1 ? 'page' : 'pages'}.` : `Ready to convert ${pdf.numPages} ${pdf.numPages === 1 ? 'page' : 'pages'} to JPG.`);
       trackToolEvent('tool_start', { toolId, fileType: 'pdf', metadata: { pageCount: pdf.numPages } });

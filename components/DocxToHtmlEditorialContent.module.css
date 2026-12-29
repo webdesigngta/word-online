@@ -112,6 +112,10 @@
   max-width:540px;
 }
 
+.editorialRow > *{
+  min-width:0;
+}
+
 .sectionCopy h2{
   font-size:32px;
   line-height:1.18;
