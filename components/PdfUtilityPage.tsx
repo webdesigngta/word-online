@@ -10,7 +10,7 @@ const content: Record<PdfToolMode, { details: Array<{ title: string; text: strin
       { title: 'Know the fidelity limits', text: 'Multi-column layouts, forms, drawn charts and tables with merged cells may need tidying in Word. Scanned PDFs contain pictures of text, so run PDF OCR first.' },
     ],
     faq: [
-      { question: 'Can I convert PDF to Word online?', answer: 'Yes. Choose a text-based PDF and the browser creates a downloadable DOCX Word document.' },
+      { question: 'Can I convert PDF to Word online?', answer: 'Yes. Choose your PDF, select Convert to Word and download the DOCX. There is nothing to install.' },
       { question: 'Will the Word file look exactly like the PDF?', answer: 'It will be close for reports, letters and other simple layouts. The converter puts editable text first, so complex designs will not match exactly.' },
       { question: 'Does the converter keep tables and images?', answer: 'Yes, for simple tables with clear columns and for pictures placed in the PDF. Charts drawn as shapes are not included.' },
       { question: 'Is my PDF uploaded to a server?', answer: 'No. The conversion runs in your browser, so the file stays on your device.' },
