@@ -9,7 +9,7 @@ const sameAs: Record<string, string> = {
   password: 'protect', lock: 'protect', encrypt: 'protect', open: 'viewer', read: 'viewer', view: 'viewer', see: 'viewer', change: 'edit', modify: 'edit', type: 'edit',
   photo: 'jpg', photos: 'jpg', picture: 'image', pictures: 'image', jpeg: 'jpg', spreadsheet: 'excel', sheet: 'excel', table: 'excel', slides: 'powerpoint', slideshow: 'powerpoint',
   scanned: 'scan', searchable: 'ocr', recognize: 'ocr', fix: 'repair', broken: 'repair', damaged: 'repair', corrupted: 'repair', cv: 'resume', bill: 'invoice', receipt: 'invoice', fill: 'filler', word: 'docx',
-  form: 'filler', forms: 'filler', highlight: 'annotator', annotate: 'annotator', comment: 'annotator', trim: 'crop', dictate: 'speech', voice: 'speech', diff: 'compare', differences: 'compare', signature: 'sign', notes: 'notepad', translate: 'translate', summary: 'summarizer', summarize: 'summarizer', blackout: 'redact', hide: 'redact',
+  mail: 'email', emails: 'email', outlook: 'email', ruled: 'lined', grid: 'lined', graph: 'lined', jupyter: 'jupyter', colab: 'jupyter', txt: 'text', form: 'filler', forms: 'filler', highlight: 'annotator', annotate: 'annotator', comment: 'annotator', trim: 'crop', dictate: 'speech', voice: 'speech', diff: 'compare', differences: 'compare', signature: 'sign', notes: 'notepad', translate: 'translate', summary: 'summarizer', summarize: 'summarizer', blackout: 'redact', hide: 'redact',
 };
 
 /** Ranks tools for the header, home page and tools page search boxes. */

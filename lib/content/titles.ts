@@ -77,6 +77,13 @@ const titles: Record<string, string> = {
   '/speech-to-text-document': 'Speech to Text: Dictate a Document Free',
   '/text-to-speech-document': 'Text to Speech: Listen to Your Text Free',
 
+  '/lined-paper': 'Lined Paper: Print Ruled or Graph Paper PDF',
+  '/sentence-counter': 'Sentence Counter: Count Sentences Online Free',
+  '/pdf-to-text': 'PDF to Text: Convert PDF to TXT Online Free',
+  '/tiff-to-pdf': 'TIFF to PDF: Convert TIF Files Online Free',
+  '/eml-to-pdf': 'EML to PDF: Convert EML and MSG Emails Free',
+  '/ipynb-to-pdf': 'IPYNB to PDF: Convert Jupyter Notebooks Free',
+
   '/resume-maker': 'Resume Maker: Free Resume in Word or PDF',
   '/cover-letter-maker': 'Cover Letter Maker: Free Word or PDF Letter',
   '/invoice-maker': 'Invoice Maker: Create a Free Invoice PDF',
