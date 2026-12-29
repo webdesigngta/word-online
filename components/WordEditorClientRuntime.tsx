@@ -34,6 +34,7 @@ import { WordPaginationController } from '@/components/WordPaginationController'
 import { WordRichPaste } from '@/components/WordRichPaste';
 import { WordToolbarPolish } from '@/components/WordToolbarPolish';
 import { HydrationReady } from '@/components/HydrationReady';
+import '@/components/wordEditorTheme.css';
 import { WordEditorTool } from '@/tools/word/editor';
 
 export type SerializableEditorRuntimeOptions = {

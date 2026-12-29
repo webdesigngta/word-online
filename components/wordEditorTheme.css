@@ -1,0 +1,161 @@
+/* The look of the Word editor. Loaded with the editor only.
+   The editor is put together from many small parts that style themselves, so
+   every rule starts with :root:root to have the last word. */
+:root:root .editor-route{--we-bar:#fff;--we-desk:#e6edf8;--we-ink:#14203a;--we-muted:#566278;--we-line:#dfe4ec;--we-hover:#eef3fa;--we-on:#dfeaff;--we-brand:#0b62e4;--we-font:var(--font-inter),Arial,Helvetica,sans-serif}
+:root:root .editor-route,:root:root .editor-route .word-app.docs-word-app,:root:root .editor-route .docs-editor-workspace,:root:root .editor-route .docs-editor-workspace .paper-stage{background:var(--we-desk)!important}
+:root:root .editor-route .docs-chrome{background:var(--we-bar)!important;border-bottom:1px solid var(--we-line)!important;box-shadow:0 4px 18px rgba(20,32,58,.06)!important;font-family:var(--we-font)}
+
+/* Top row: logo, document name, menus, download */
+:root:root .editor-route .docs-topbar{background:none!important}
+:root:root .editor-route .docs-document-title{color:var(--we-ink)!important;font-family:var(--we-font)!important;font-weight:650!important;letter-spacing:-.01em;border-radius:8px!important}
+:root:root .editor-route .docs-document-title:hover{background:var(--we-hover)!important}
+:root:root .editor-route .docs-document-title:focus{outline:2px solid var(--we-brand)!important;background:#fff!important}
+:root:root .editor-route .docs-title-icon{color:var(--we-muted)!important;font-family:var(--we-font)!important}
+:root:root .editor-route .docs-title-icon.fwo-save-status{font-size:16px!important}
+:root:root .editor-route .docs-title-icon.fwo-save-status svg{color:#17945a!important}
+:root:root .editor-route .fwo-main-menu-trigger{border-radius:8px!important;color:var(--we-text,#3c485e)!important;font-family:var(--we-font)!important;font-weight:500!important}
+:root:root .editor-route .fwo-main-menu-trigger:hover{background:var(--we-hover)!important}
+:root:root .editor-route .fwo-main-menu-trigger[aria-expanded='true']{background:var(--we-on)!important;color:#084fbb!important}
+:root:root .editor-route .fwo-header-download-button,:root:root .editor-route .fwo-header-all-tools-button{height:44px!important;border-radius:12px!important;border:1px solid var(--we-line)!important;background:#fff!important;color:var(--we-ink)!important;font:600 16px/1 var(--we-font)!important;box-shadow:none!important}
+:root:root .editor-route .fwo-header-download-button{border-color:var(--we-brand)!important;background:var(--we-brand)!important;color:#fff!important}
+:root:root .editor-route .fwo-header-download-button:hover{background:#084fbb!important}:root:root .editor-route .fwo-header-all-tools-button:hover{background:var(--we-hover)!important}
+:root:root .editor-route .fwo-header-actions-wrap svg{width:19px;height:19px}
+
+/* Toolbar */
+:root:root .editor-route .docs-toolbar{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;font-family:var(--we-font)}
+:root:root .editor-route .docs-toolbar-button,:root:root .editor-route .docs-toolbar-split,:root:root .editor-route .docs-toolbar-icon,:root:root .editor-route .docs-color-tool{border-radius:9px!important;color:var(--we-ink)!important}
+:root:root .editor-route .docs-toolbar .material-symbols-rounded{font-size:22px!important;width:22px!important;height:22px!important;line-height:22px!important}
+:root:root .editor-route .docs-toolbar-button:hover,:root:root .editor-route .docs-toolbar-icon:hover,:root:root .editor-route .docs-color-tool:hover,:root:root .editor-route .docs-toolbar-combo:hover,:root:root .editor-route .docs-font-size-control .docs-toolbar-split:hover{background:var(--we-hover)!important}
+:root:root .editor-route .docs-toolbar-button.active,:root:root .editor-route .docs-toolbar-button.is-active,:root:root .editor-route .docs-toolbar-button[aria-pressed='true']{background:var(--we-on)!important;color:var(--we-brand)!important}
+:root:root .editor-route .docs-toolbar-combo{border-radius:9px!important}
+:root:root .editor-route .docs-toolbar-divider{background:var(--we-line)!important}
+:root:root .editor-route :is(.fwo-zoom-trigger,.fwo-style-trigger,.fwo-font-trigger){border:1px solid var(--we-line)!important;border-radius:9px!important;background:#fff!important;color:var(--we-ink)!important;font:500 16px/1 var(--we-font)!important}
+:root:root .editor-route :is(.fwo-zoom-trigger,.fwo-style-trigger,.fwo-font-trigger):is(:hover,[aria-expanded='true']){background:var(--we-hover)!important}
+:root:root .editor-route :is(.fwo-style-label,.fwo-font-label,.fwo-zoom-label){font-size:16px!important;color:inherit!important}
+:root:root .editor-route .fwo-font-size-trigger{border:1px solid var(--we-line)!important;border-radius:9px!important;color:var(--we-ink)!important;font:600 16px/1 var(--we-font)!important}
+:root:root .editor-route .fwo-page-count-badge{min-width:18px!important;width:auto!important;height:18px!important;padding:0 4px!important;border-radius:9px!important;font:700 12px/18px var(--we-font)!important}
+
+/* Outline */
+:root:root .editor-route .fwo-outline{background:#fff!important;border-right:1px solid var(--we-line)!important;font-family:var(--we-font)!important}
+:root:root .editor-route .fwo-outline-label{color:var(--we-muted)!important;font-size:16px!important;font-weight:600!important}
+:root:root .editor-route .fwo-outline-item{border-radius:10px!important;color:#3c485e!important;font:500 16px/1.35 var(--we-font)!important}
+:root:root .editor-route .fwo-outline-item.is-active{background:var(--we-on)!important;color:#084fbb!important;font-weight:650!important}
+:root:root .editor-route .fwo-outline-item.is-active::before{display:none!important}
+
+:root:root .editor-route .docs-toolbar .docs-color-tool{height:32px!important}
+:root:root .editor-route .fwo-outline-item-text{white-space:normal!important}
+:root:root .editor-route .docs-toolbar .fwo-color-indicator{left:50%!important;right:auto!important;width:16px!important;transform:translateX(-50%)!important}
+/* The page itself */
+:root:root .editor-route .docs-editor-workspace .fwo-page-sheet{border:0!important;border-radius:4px!important;box-shadow:0 1px 2px rgba(20,32,58,.14),0 14px 38px rgba(20,32,58,.14)!important}
+:root:root .editor-route .docs-editor-workspace .editor-page{box-shadow:none!important}
+
+/* Everything that opens from the menus and the toolbar */
+:root:root :is(.fwo-main-menu-panel,.fwo-submenu,.fwo-header-download-menu,.fwo-zoom-menu,.fwo-exact-style-menu,.fwo-style-menu,.fwo-font-menu,.fwo-font-size-menu,.fwo-gallery-popover,.fwo-local-popover,.fwo-local-panel,.fwo-page-popover,.fwo-color-palette){border:1px solid #dfe4ec!important;border-radius:14px!important;background:#fff!important;box-shadow:0 20px 50px rgba(16,26,58,.24)!important;color:#14203a;font-family:var(--font-inter),Arial,Helvetica,sans-serif!important}
+:root:root :is(.fwo-main-menu-panel,.fwo-submenu,.fwo-header-download-menu){padding:8px!important}
+:root:root .fwo-main-menu-panel{width:330px}:root:root .fwo-submenu{width:290px}
+:root:root :is(.fwo-main-menu-item,.fwo-zoom-item,.fwo-font-item,.fwo-font-size-menu button,.fwo-text-menu button,.fwo-local-popover button,.fwo-page-popover button){min-height:42px!important;border-radius:9px!important;font-size:16px!important}
+:root:root :is(.fwo-main-menu-item,.fwo-zoom-item,.fwo-text-menu button,.fwo-local-popover button,.fwo-page-popover button){color:#14203a!important;font-family:inherit!important}
+:root:root :is(.fwo-main-menu-item,.fwo-zoom-item,.fwo-font-item,.fwo-exact-style-item,.fwo-font-size-menu button,.fwo-text-menu button,.fwo-local-popover button,.fwo-page-popover button,.fwo-header-download-menu button):is(:hover,:focus-visible,[aria-expanded='true']){background:#eef3fa!important}
+:root:root .fwo-main-menu-item svg{width:19px;height:19px;color:#566278}
+:root:root .fwo-menu-shortcut{color:#566278!important;font-size:14px!important}
+:root:root .fwo-header-download-menu{width:300px}
+:root:root .fwo-header-download-menu button{min-height:58px;border-radius:10px}
+:root:root .fwo-header-download-menu button svg{color:#0b62e4!important;width:21px;height:21px}
+:root:root .fwo-header-download-menu strong{font-size:16px;font-weight:600}:root:root .fwo-header-download-menu small{color:#566278;font-size:14px}
+:root:root :is(.fwo-popover-label,.fwo-color-palette-head strong,.fwo-page-popover strong,.fwo-panel-title strong){font-size:16px!important}
+:root:root :is(.fwo-color-palette-head span,.fwo-color-reset,.fwo-custom-color,.fwo-page-popover small,.fwo-page-popover-foot,.fwo-panel-note,.fwo-empty-state){font-size:14px!important;color:#566278!important}
+:root:root :is(.fwo-phase4-dialog,.fwo-dialog,.fwo-feature-dialog){border-radius:20px!important;font-family:var(--font-inter),Arial,sans-serif!important}
+:root:root :is(.fwo-phase4-dialog p,.fwo-phase4-dialog label,.fwo-phase4-dialog input,.fwo-phase4-dialog strong,.fwo-phase4-dialog-actions button){font-size:16px!important}:root:root .fwo-template-grid small{font-size:14px!important}
+
+:root:root .fwo-color-hint{background:#14203a!important;color:#fff!important;font:550 16px/1.3 var(--font-inter),Arial,sans-serif!important;width:auto!important;white-space:nowrap;padding:12px 16px!important;border-radius:12px!important}
+:root:root .fwo-exact-style-item{min-height:42px;border-radius:9px;color:#14203a;font-size:16px}
+:root:root .fwo-exact-style-item[data-style-value='title']{font-size:24px}:root:root .fwo-exact-style-item[data-style-value='h1']{font-size:21px}:root:root .fwo-exact-style-item[data-style-value='h2']{font-size:19px}:root:root .fwo-exact-style-item[data-style-value='h3']{font-size:17px}
+:root:root .fwo-font-search{font-size:16px!important}
+:root:root .fwo-style-grid{grid-template-columns:repeat(3,minmax(0,1fr))}:root:root .fwo-style-grid button>*{min-width:0;overflow:hidden}
+:root:root :is(.fwo-align-grid,.fwo-check-grid,.fwo-style-grid) button{border-color:#dfe4ec;border-radius:10px}
+:root:root .fwo-gallery-align{width:296px}:root:root .fwo-align-grid small{font-size:14px}:root:root .fwo-check-grid button{font-size:14px}:root:root .fwo-gallery-checklist{width:270px}
+:root:root .fwo-history-panel{font-family:var(--font-inter),Arial,sans-serif;color:#14203a}
+:root:root .fwo-history-header h2{font-size:22px;font-weight:700}
+:root:root :is(.fwo-history-header p,.fwo-history-empty,.fwo-history-item-main strong,.fwo-history-item-main span,.fwo-history-restore,.fwo-history-footer,.fwo-history-footer button){font-size:16px}
+:root:root .fwo-history-item-main strong{font-weight:600}
+
+/* Computers */
+@media(min-width:1025px){
+  :root:root .editor-route .word-app.docs-word-app{grid-template-rows:122px minmax(0,1fr)!important}
+  :root:root .editor-route .docs-chrome{height:122px!important}
+  :root:root .editor-route .docs-topbar{height:70px!important;padding:0 18px!important}
+  :root:root .editor-route :is(.docs-left,.docs-right,.docs-title-stack){height:70px!important}
+  :root:root .editor-route .docs-file-link{width:150px!important;height:36px!important;margin-right:18px!important}
+  :root:root .editor-route .fwo-outline{top:122px!important}
+  :root:root .editor-route .docs-document-title{min-width:230px!important}
+  :root:root .editor-route .docs-title-line{height:36px!important;margin-top:3px!important}
+  :root:root .editor-route .docs-document-title{height:32px!important;font-size:19px!important}
+  :root:root .editor-route .fwo-main-menu-row{height:30px!important;bottom:2px!important;margin-left:-8px}
+  :root:root .editor-route .fwo-main-menu-trigger{height:30px!important;padding:0 9px!important;font-size:16px!important}
+  :root:root .editor-route .docs-toolbar{height:50px!important;margin:0!important;width:100%!important;max-width:100%!important;padding:0 14px 6px!important;gap:0!important}
+  :root:root .editor-route .docs-toolbar-group{height:40px!important}
+  :root:root .editor-route :is(.docs-toolbar-button,.docs-color-tool){width:34px!important;min-width:34px!important;height:38px!important;flex-basis:34px!important}
+  :root:root .editor-route .docs-toolbar .docs-toolbar-combo[data-fwo-single-trigger='true']{height:38px!important;padding-right:14px!important}
+  :root:root .editor-route .docs-toolbar .docs-toolbar-combo[data-fwo-single-trigger='true']>.docs-toolbar-button{width:30px!important;min-width:30px!important;flex-basis:30px!important}
+  :root:root .editor-route .docs-toolbar button:is([aria-label='Line spacing'],[aria-label='Bulleted list'],[aria-label='Numbered list']){width:42px!important;min-width:42px!important;flex-basis:42px!important}
+  :root:root .editor-route .docs-toolbar .docs-toolbar-combo[data-fwo-single-trigger='true']::after,:root:root .editor-route .docs-toolbar button:is([aria-label='Line spacing'],[aria-label='Bulleted list'],[aria-label='Numbered list'])::after{top:15px!important}
+  :root:root .editor-route .docs-toolbar-icon{width:36px!important;height:38px!important}
+  :root:root .editor-route :is(.fwo-zoom-trigger,.fwo-style-trigger,.fwo-font-trigger,.fwo-font-size-trigger){height:38px!important}
+  :root:root .editor-route .fwo-zoom-trigger{width:84px!important}
+  :root:root .editor-route .fwo-style-trigger{width:138px!important;max-width:138px!important}
+  :root:root .editor-route :is(.fwo-exact-style-wrap,.docs-toolbar-style-group){width:138px!important;max-width:none!important}
+  :root:root .editor-route .fwo-font-trigger{width:122px!important;max-width:122px!important}
+  :root:root .editor-route :is(.fwo-font-wrap,.docs-toolbar-font-group){width:122px!important;max-width:none!important}
+  :root:root .editor-route .docs-font-size-control .docs-toolbar-split{width:28px!important;height:38px!important}
+  :root:root .editor-route .docs-toolbar-divider{margin-inline:6px!important}
+  /* These three are also in the menus, and spelling is always on. */
+  :root:root .editor-route .docs-toolbar button:is([aria-label='Search menus'],[aria-label='Print'],[aria-label^='Spelling']){display:none!important}
+  :root:root .editor-route .docs-editor-workspace .paper-stage{padding-top:28px!important}
+}
+@media(min-width:1025px) and (max-width:1439px){
+  :root:root .editor-route .docs-toolbar button:is([aria-label='Clear formatting'],[aria-label='Clear document']){display:none!important}
+}
+
+@media(min-width:1025px) and (max-width:1339px){
+  :root:root .editor-route .docs-toolbar-divider{margin-inline:4px!important}
+  :root:root .editor-route .fwo-font-trigger,:root:root .editor-route :is(.fwo-font-wrap,.docs-toolbar-font-group){width:112px!important}
+}
+
+/* Phones and small tablets: a clear name row, a menu row and big buttons that slide sideways */
+@media(max-width:1024px){
+  :root:root .editor-route .word-app.docs-word-app{grid-template-rows:142px minmax(0,1fr) 0!important}
+  :root:root .editor-route .docs-chrome{height:142px!important;min-height:142px!important}
+  :root:root .editor-route .docs-topbar{position:relative;height:88px!important;min-height:88px!important;padding:0 12px!important;align-items:flex-start!important}
+  :root:root .editor-route .docs-left{position:static!important;height:54px!important;align-items:center!important}
+  :root:root .editor-route .docs-title-stack{position:static!important;display:block!important;height:auto!important}
+  :root:root .editor-route .docs-title-line{height:40px!important}
+  :root:root .editor-route .docs-file-link{width:32px!important;flex:0 0 32px!important;height:32px!important;margin-right:8px!important;background-size:auto 32px!important}
+  :root:root .editor-route .docs-document-title{width:auto!important;max-width:none!important;min-width:0!important;flex:1 1 auto!important;height:38px!important;font-size:18px!important;line-height:38px!important}
+  :root:root .editor-route .docs-right{height:54px!important;align-items:center!important}
+  :root:root .editor-route .fwo-main-menu-row{position:absolute!important;left:6px!important;right:6px!important;bottom:0!important;top:52px!important;width:auto!important;max-width:none!important;height:36px!important}
+  :root:root .editor-route .fwo-main-menu-trigger{height:36px!important;min-height:36px!important;padding:0 10px!important;font-size:16px!important}
+  :root:root .editor-route .docs-toolbar{width:100%!important;max-width:100%!important;height:52px!important;min-height:52px!important;margin:0!important;padding:2px 10px 4px!important}
+  :root:root .editor-route .docs-toolbar-group{height:44px!important}
+  :root:root .editor-route :is(.docs-toolbar-button,.docs-toolbar-split,.docs-color-tool){width:42px!important;min-width:42px!important;height:42px!important;flex-basis:42px!important}
+  :root:root .editor-route .docs-toolbar-combo{height:42px!important}
+  :root:root .editor-route .docs-toolbar .docs-toolbar-combo[data-fwo-single-trigger='true']::after,:root:root .editor-route .docs-toolbar button:is([aria-label='Line spacing'],[aria-label='Bulleted list'],[aria-label='Numbered list'])::after{top:17px!important}
+  :root:root .editor-route :is(.fwo-zoom-trigger,.fwo-style-trigger,.fwo-font-trigger,.fwo-font-size-trigger){height:42px!important;line-height:42px!important}
+  :root:root .editor-route .fwo-style-trigger{width:140px!important;max-width:140px!important}:root:root .editor-route .fwo-font-trigger{width:124px!important;max-width:124px!important}
+  :root:root .editor-route :is(.fwo-exact-style-wrap,.docs-toolbar-style-group,.fwo-font-wrap,.docs-toolbar-font-group){width:auto!important;max-width:none!important;flex:0 0 auto!important}
+  :root:root .editor-route .fwo-header-download-menu{top:58px}
+  /* Everyday buttons first, so nobody has to slide to reach bold. */
+  :root:root .editor-route .docs-toolbar{gap:8px!important}
+  :root:root .editor-route .docs-toolbar-divider,:root:root .editor-route .docs-toolbar-right-spacer{display:none!important}
+  :root:root .editor-route .docs-toolbar>*{order:5}
+  :root:root .editor-route .docs-toolbar>.docs-toolbar-format-group{order:1}
+  :root:root .editor-route .docs-toolbar>.docs-toolbar-history-group{order:0}
+  :root:root .editor-route .docs-toolbar>.docs-toolbar-style-group{order:2}
+  :root:root .editor-route .docs-toolbar>.docs-toolbar-font-group{order:3}
+  :root:root .editor-route .docs-toolbar>:has(.docs-font-size-control){order:4}
+}
+@media(max-width:760px){
+  :root:root .editor-route .fwo-save-status{display:none!important}
+  :root:root .editor-route .docs-editor-workspace .paper-stage{padding:12px 10px max(60px,env(safe-area-inset-bottom))!important}
+  :root:root .editor-route :is(.fwo-header-download-button,.fwo-header-all-tools-button){width:44px!important;min-width:44px!important;padding:0!important}
+}
+@media print{:root:root .editor-route .docs-editor-workspace .fwo-page-sheet{box-shadow:none!important}:root:root .editor-route .docs-editor-workspace .paper-stage{padding:0!important}:root:root :is(.editor-route,.editor-route .word-app,.editor-route .docs-editor-workspace,.editor-route .docs-editor-workspace .paper-stage){background:#fff!important}}

@@ -16,6 +16,11 @@ type MenuMap = Record<string, MenuEntry[]>;
 function ed() { return document.querySelector<HTMLElement>('.editor-page'); }
 function titleInput() { return document.querySelector<HTMLInputElement>('.docs-document-title'); }
 
+/** The shortcuts are written for a Mac. Everyone else uses Ctrl. */
+function keys(text = '') {
+  return /Mac|iPhone|iPad/.test(navigator.platform) ? text : text.replace(/⌘⇧/g, 'Ctrl+Shift+').replace(/⌘/g, 'Ctrl+');
+}
+
 function toolbar(label: string) {
   const el = Array.from(document.querySelectorAll<HTMLButtonElement>('.docs-toolbar button')).find((button) => (button.getAttribute('aria-label') || button.getAttribute('title')) === label);
   el?.click();
@@ -329,8 +334,8 @@ export function FunctionalMainMenus() {
     ],
     Help: [
       { label: 'Info', action: () => { window.location.href = `${window.location.pathname.replace(/\/?$/, '/').replace(/info\/$/, '')}info/`; } },
-      { label: 'Keyboard shortcuts', action: () => window.alert('⌘Z Undo\n⌘Y Redo\n⌘B Bold\n⌘I Italic\n⌘U Underline\n⌘A Select all\n⌘P Print') },
-      { label: 'About Free Word Online', separatorBefore: true, action: () => window.alert('Free Word Online\nNo login required. Documents autosave locally in your browser.') },
+      { label: 'Keyboard shortcuts', action: () => window.alert(keys('⌘Z Undo\n⌘Y Redo\n⌘B Bold\n⌘I Italic\n⌘U Underline\n⌘A Select all\n⌘P Print')) },
+      { label: 'About Doc321', separatorBefore: true, action: () => window.alert('Doc321 Word Online\nNo login required. Documents autosave locally in your browser.') },
     ],
   };
 
@@ -423,7 +428,7 @@ function MenuPanel({ entries, sub, setSub, run }: { entries: MenuEntry[]; sub: s
           >
             {entry.icon ? <entry.icon size={16} strokeWidth={1.8} /> : <span className="fwo-menu-empty-icon" />}
             <span>{entry.label}</span>
-            <span className={entry.children ? 'fwo-menu-arrow' : 'fwo-menu-shortcut'}>{entry.children ? '›' : entry.shortcut || ''}</span>
+            <span className={entry.children ? 'fwo-menu-arrow' : 'fwo-menu-shortcut'}>{entry.children ? '›' : keys(entry.shortcut)}</span>
           </button>
           {entry.children && sub === entry.label && (
             <div className="fwo-submenu" role="menu">
@@ -445,7 +450,7 @@ function MenuPanelInner({ entries, run }: { entries: MenuEntry[]; run: (action?:
           <button type="button" className="fwo-main-menu-item" onClick={() => run(entry.action)}>
             {entry.icon ? <entry.icon size={16} strokeWidth={1.8} /> : <span className="fwo-menu-empty-icon" />}
             <span>{entry.label}</span>
-            <span className="fwo-menu-shortcut">{entry.shortcut || ''}</span>
+            <span className="fwo-menu-shortcut">{keys(entry.shortcut)}</span>
           </button>
         </div>
       ))}
