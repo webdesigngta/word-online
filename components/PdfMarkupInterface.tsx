@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { ChevronLeft, ChevronRight, Download, FileUp, Highlighter, Redo2, Square, TextCursorInput, Trash2, Undo2 } from 'lucide-react';
 import { trackToolEvent } from '@/lib/toolAnalytics';
 import type { PdfEditorOperation } from '@/tools/pdf';
@@ -35,8 +36,11 @@ export function PdfMarkupInterface({ mode, toolId }: { mode: PdfMarkupMode; tool
 
   useEffect(() => () => {
     if (download) URL.revokeObjectURL(download.url);
-    pdfRef.current?.destroy?.();
   }, [download]);
+
+  useEffect(() => () => {
+    pdfRef.current?.destroy?.();
+  }, []);
 
   function clearDownload() {
     if (download) URL.revokeObjectURL(download.url);
@@ -95,10 +99,13 @@ export function PdfMarkupInterface({ mode, toolId }: { mode: PdfMarkupMode; tool
       const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
       const pdf = await pdfjs.getDocument({ data: new Uint8Array(await next.arrayBuffer()) }).promise;
       pdfRef.current = pdf;
-      setFile(next);
-      setPageCount(pdf.numPages);
-      setPageNumber(1);
-      setOperations([]);
+      // The preview canvas only exists once the file is on screen, so update the page before drawing.
+      flushSync(() => {
+        setFile(next);
+        setPageCount(pdf.numPages);
+        setPageNumber(1);
+        setOperations([]);
+      });
       await drawPreview(pdf, 1, []);
       setStatus(`Opened ${pdf.numPages} ${pdf.numPages === 1 ? 'page' : 'pages'}. Choose a markup tool.`);
       trackToolEvent('tool_start', { toolId, fileType: 'pdf', metadata: { mode, pageCount: pdf.numPages } });
@@ -236,7 +243,7 @@ export function PdfMarkupInterface({ mode, toolId }: { mode: PdfMarkupMode; tool
 
   return <div className="pdf-markup-tool">
     <style>{`
-      .pdf-markup-tool{display:grid;gap:14px}.pm-drop{border:2px dashed #d4d9e1;border-radius:18px;padding:24px;text-align:center;background:#f8fafd}.pm-drop svg{width:44px;height:44px;color:#0b57d0}.pm-drop h2{margin:8px 0 5px}.pm-drop p{margin:0 0 14px;color:#5f6368}.pm-btn{border:1px solid #d4d9e1;background:#fff;border-radius:22px;padding:9px 14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:#202124}.pm-btn.primary{background:#0b57d0;color:#fff;border-color:#0b57d0}.pm-btn.success{background:#137333;color:#fff;border-color:#137333}.pm-btn.active{background:#e8f0fe;border-color:#8ab4f8;color:#174ea6}.pm-btn:disabled{opacity:.45;cursor:not-allowed}.pm-file,.pm-toolbar,.pm-actions,.pm-output{display:flex;align-items:center;gap:9px;flex-wrap:wrap;border:1px solid #e0e3e7;border-radius:13px;padding:11px 13px;background:#fff}.pm-file{justify-content:space-between}.pm-file span{display:block;color:#5f6368;font-size:12px}.pm-toolbar label{font-size:12px;font-weight:700}.pm-text{border:1px solid #d4d9e1;border-radius:9px;padding:8px 10px;min-width:220px}.pm-number{width:72px;border:1px solid #d4d9e1;border-radius:9px;padding:8px}.pm-canvas-wrap{overflow:auto;max-height:72vh;background:#eef1f5;border:1px solid #dfe3e8;border-radius:14px;padding:16px;text-align:center}.pm-canvas-wrap canvas{display:inline-block;background:#fff;box-shadow:0 5px 24px rgba(60,64,67,.18);cursor:crosshair;touch-action:none}.pm-pagebar{display:flex;justify-content:center;align-items:center;gap:8px}.pm-status{font-size:13px;color:#5f6368}.pm-output{justify-content:space-between;background:#f4faf6;border-color:#cde3d3}.pm-output span{display:block;font-size:11px;color:#5f6368}@media(max-width:650px){.pm-drop{padding:19px 12px}.pm-file,.pm-output{align-items:flex-start;flex-direction:column}.pm-text{min-width:0;width:100%}.pm-canvas-wrap{padding:7px}}
+      .pdf-markup-tool{display:grid;gap:14px}.pm-drop{border:2px dashed #d4d9e1;border-radius:18px;padding:24px;text-align:center;background:#f8fafd}.pm-drop svg{width:44px;height:44px;color:#0b57d0}.pm-drop h2{margin:8px 0 5px}.pm-drop p{margin:0 0 14px;color:#5f6368}.pm-btn{border:1px solid #d4d9e1;background:#fff;border-radius:22px;padding:9px 14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:#202124}.pm-btn.primary{background:#0b57d0;color:#fff;border-color:#0b57d0}.pm-btn.success{background:#137333;color:#fff;border-color:#137333}.pm-btn.active{background:#e8f0fe;border-color:#8ab4f8;color:#174ea6}.pm-btn:disabled{opacity:.45;cursor:not-allowed}.pm-file,.pm-toolbar,.pm-actions,.pm-output{display:flex;align-items:center;gap:9px;flex-wrap:wrap;border:1px solid #e0e3e7;border-radius:13px;padding:11px 13px;background:#fff}.pm-file{justify-content:space-between}.pm-file span{display:block;color:#5f6368;font-size:12px}.pm-toolbar label{font-size:12px;font-weight:700}.pm-text{border:1px solid #d4d9e1;border-radius:9px;padding:8px 10px;min-width:220px}.pm-number{width:72px;border:1px solid #d4d9e1;border-radius:9px;padding:8px}.pm-canvas-wrap{overflow:auto;max-height:72vh;background:#eef1f5;border:1px solid #dfe3e8;border-radius:14px;padding:16px;text-align:center}.pm-canvas-wrap canvas{display:inline-block;max-width:100%;height:auto;background:#fff;box-shadow:0 5px 24px rgba(60,64,67,.18);cursor:crosshair;touch-action:none}.pm-pagebar{display:flex;justify-content:center;align-items:center;gap:8px}.pm-status{font-size:13px;color:#5f6368}.pm-output{justify-content:space-between;background:#f4faf6;border-color:#cde3d3}.pm-output span{display:block;font-size:11px;color:#5f6368}@media(max-width:650px){.pm-drop{padding:19px 12px}.pm-file,.pm-output{align-items:flex-start;flex-direction:column}.pm-text{min-width:0;width:100%}.pm-canvas-wrap{padding:7px}}
     `}</style>
     <input ref={inputRef} hidden type="file" accept="application/pdf,.pdf" onChange={(event)=>void chooseFile(event.target.files)} />
     <div className="pm-drop"><FileUp/><h2>{mode==='pdf-annotator'?'Annotate a PDF':'Edit a PDF'}</h2><p>{mode==='pdf-annotator'?'Highlight passages, add text notes, and draw boxes directly on PDF pages.':'Add text, highlights, and rectangle overlays to a PDF while previewing each page.'}</p><button className="pm-btn primary" type="button" disabled={busy} onClick={()=>inputRef.current?.click()}><FileUp size={16}/>{file?'Choose another PDF':'Choose PDF'}</button></div>
@@ -251,7 +258,7 @@ export function PdfMarkupInterface({ mode, toolId }: { mode: PdfMarkupMode; tool
     </div>
     <div className="pm-pagebar"><button className="pm-btn" type="button" disabled={busy||pageNumber<=1} onClick={()=>void changePage(pageNumber-1)}><ChevronLeft size={15}/>Previous</button><span>Page {pageNumber} of {pageCount}</span><button className="pm-btn" type="button" disabled={busy||pageNumber>=pageCount} onClick={()=>void changePage(pageNumber+1)}>Next<ChevronRight size={15}/></button></div>
     <div className="pm-canvas-wrap"><canvas ref={canvasRef} onPointerDown={(event)=>void onPointerDown(event)} onPointerUp={(event)=>void onPointerUp(event)} /></div>
-    <div className="pm-actions"><button className="pm-btn primary" type="button" disabled={busy||!operations.length} onClick={()=>void exportPdf()}>{busy?'Creating PDF…':mode==='pdf-annotator'?'Create Annotated PDF':'Create Edited PDF'}</button><span>{operations.length} queued {operations.length===1?'change':'changes'}</span></div></>:<canvas ref={canvasRef} hidden/>}
+    <div className="pm-actions"><button className="pm-btn primary" type="button" disabled={busy||!operations.length} onClick={()=>void exportPdf()}>{busy?'Creating PDF…':mode==='pdf-annotator'?'Create marked-up PDF':'Create Edited PDF'}</button><span>{operations.length} queued {operations.length===1?'change':'changes'}</span></div></>:<canvas ref={canvasRef} hidden/>}
     <div className="pm-status" role="status">{status}</div>
     {download?<div className="pm-output"><div><strong>{download.name}</strong><span>{formatBytes(download.size)}</span></div><a className="pm-btn success" href={download.url} download={download.name} onClick={()=>trackToolEvent('tool_download',{toolId,outputType:'pdf'})}><Download size={16}/>Download PDF</a></div>:null}
   </div>;

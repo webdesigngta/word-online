@@ -1,13 +1,19 @@
 import Link from 'next/link';
+import { absoluteUrl } from '@/lib/site';
 
 export type BreadcrumbItem = { label: string; href?: string };
 
-export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
+export function Breadcrumbs({ items, path }: { items: readonly BreadcrumbItem[]; path?: string }) {
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, index) => {
+      const target = item.href ?? path;
+      return { '@type': 'ListItem', position: index + 1, name: item.label, ...(target ? { item: absoluteUrl(target) } : {}) };
+    }),
+  };
   return (
-    <nav className="fwo-breadcrumbs" aria-label="Breadcrumb">
-      <style>{`
-        .fwo-breadcrumbs{width:min(1120px,100%);margin:0 auto 18px;font-family:Arial,Helvetica,sans-serif}.fwo-breadcrumbs ol{display:flex;align-items:center;gap:8px;list-style:none;margin:0;padding:0;flex-wrap:wrap;color:#5f6368;font-size:12px}.fwo-breadcrumbs li{display:flex;align-items:center;gap:8px}.fwo-breadcrumbs li:not(:last-child)::after{content:'›';color:#9aa0a6}.fwo-breadcrumbs a{color:#5f6368;text-decoration:none}.fwo-breadcrumbs a:hover{color:#0b57d0;text-decoration:underline}.fwo-breadcrumbs [aria-current='page']{color:#202124;font-weight:600}
-      `}</style>
+    <nav className="crumbs" aria-label="Breadcrumb">
       <ol>
         {items.map((item, index) => (
           <li key={`${item.label}-${index}`}>
@@ -15,6 +21,7 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
           </li>
         ))}
       </ol>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
     </nav>
   );
 }

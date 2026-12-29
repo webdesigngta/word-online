@@ -46,7 +46,7 @@ export function MarkdownUtilityInterface({ mode }: { mode: MarkdownUtilityMode }
         setMarkdown(await file.text());
       }
       setFileName(file.name);
-      setStatus('Document loaded locally in your browser.');
+      setStatus('Your document is open.');
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Could not open this file.');
     } finally {
@@ -86,14 +86,14 @@ export function MarkdownUtilityInterface({ mode }: { mode: MarkdownUtilityMode }
         </div>
         <div className="fwo-md-actions">
           {markdown.trim() ? <button className="fwo-md-btn" type="button" onClick={() => downloadMarkdown(markdown, fileName || 'document.md')}><Download />Download MD</button> : null}
-          {mode !== 'docx-to-markdown' && markdown.trim() ? <button className="fwo-md-btn" type="button" disabled={busy} onClick={() => void convertDocx()}><Download />Download DOCX</button> : null}
+          {mode !== 'docx-to-markdown' && markdown.trim() ? <button className="fwo-md-btn primary" type="button" disabled={busy} onClick={() => void convertDocx()}><Download />Download DOCX</button> : null}
           {mode !== 'markdown-editor' ? <button className="fwo-md-btn primary" type="button" disabled={busy} onClick={() => inputRef.current?.click()}>{busy ? <RefreshCw /> : <FolderOpen />}{busy ? 'Working…' : 'Open another'}</button> : null}
         </div>
       </div> : null}
 
       {mode !== 'markdown-editor' && !fileName ? (
         <div className="fwo-md-empty fwo-md-picker">
-          <button className="fwo-md-btn primary" type="button" disabled={busy} onClick={() => inputRef.current?.click()}>{busy ? <RefreshCw /> : <FolderOpen />}{busy ? 'Working…' : 'Choose Files'}</button>
+          <button className="fwo-md-btn primary" type="button" disabled={busy} onClick={() => inputRef.current?.click()}>{busy ? <RefreshCw /> : <FolderOpen />}{busy ? 'Working…' : 'Choose files'}</button>
         </div>
       ) : (
         <div className="fwo-md-work">
@@ -102,7 +102,7 @@ export function MarkdownUtilityInterface({ mode }: { mode: MarkdownUtilityMode }
         </div>
       )}
       {warnings.length ? <div className="fwo-md-note warn">{warnings.map((warning) => warning.message).join(' ')}</div> : null}
-      {(fileName || mode === 'markdown-editor') ? <div className="fwo-md-note">Markdown conversion preserves common text structure such as headings, paragraphs, emphasis, lists, links, code, blockquotes, and simple tables. Complex Word layout and unsupported embedded content may be simplified.</div> : null}
+      {(fileName || mode === 'markdown-editor') ? <div className="fwo-md-note">Headings, lists, links, quotes, code and simple tables are supported.</div> : null}
     </div>
   );
 }

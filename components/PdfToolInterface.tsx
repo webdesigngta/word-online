@@ -82,7 +82,7 @@ export function PdfToolInterface({ mode, toolId }: { mode: PdfToolMode; toolId: 
       return;
     }
     setFiles(multiple ? next : [next[0]]);
-    setStatus(multiple && next.length < 2 ? 'Choose at least two PDF files.' : 'Ready to process.');
+    setStatus(multiple && next.length < 2 ? 'Choose at least two PDF files.' : 'Ready.');
     setWarnings([]);
     setOcrText('');
     setOcrConfidence(null);
@@ -223,9 +223,9 @@ export function PdfToolInterface({ mode, toolId }: { mode: PdfToolMode; toolId: 
       <div className="pdf-tool-input">
         <FileUp />
         <h2>{multiple ? 'Choose PDF files' : 'Choose a PDF file'}</h2>
-        <p>{multiple ? 'Select two or more PDFs. Their order below becomes the order in the merged PDF.' : 'Processing is performed by the browser-based PDF engine.'}</p>
+        <p>{multiple ? 'Select two or more PDFs. Their order below becomes the order in the merged PDF.' : 'Your file stays on this device.'}</p>
         <button type="button" className="pdf-tool-button primary" onClick={() => inputRef.current?.click()} disabled={busy}>
-          <FileUp size={17} />{files.length ? 'Choose again' : multiple ? 'Choose PDFs' : 'Choose PDF'}
+          <FileUp size={17} />{files.length ? 'Choose other files' : multiple ? 'Choose PDFs' : 'Choose PDF'}
         </button>
       </div>
 
@@ -245,9 +245,9 @@ export function PdfToolInterface({ mode, toolId }: { mode: PdfToolMode; toolId: 
       ) : null}
 
       {mode === 'compress-pdf' ? <div className="pdf-tool-controls"><label htmlFor="compression-level">Compression</label><select id="compression-level" className="pdf-tool-select" value={compressionLevel} onChange={(event) => setCompressionLevel(event.target.value as typeof compressionLevel)} disabled={busy}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div> : null}
-      {mode === 'pdf-to-word' ? <div className="pdf-tool-controls"><label><input type="checkbox" checked={preservePageBreaks} onChange={(event) => setPreservePageBreaks(event.target.checked)} disabled={busy} /> Preserve PDF page breaks in DOCX</label></div> : null}
+      {mode === 'pdf-to-word' ? <div className="pdf-tool-controls"><label><input type="checkbox" checked={preservePageBreaks} onChange={(event) => setPreservePageBreaks(event.target.checked)} disabled={busy} /> Keep the page breaks</label></div> : null}
       {mode === 'split-pdf' ? <div className="pdf-tool-controls"><label><input type="checkbox" checked={splitEveryPage} onChange={(event) => setSplitEveryPage(event.target.checked)} disabled={busy} /> Separate every page</label>{!splitEveryPage ? <><label htmlFor="split-pages">Pages</label><input id="split-pages" className="pdf-tool-text" value={splitSelection} onChange={(event) => setSplitSelection(event.target.value)} placeholder="1,3,5-7" disabled={busy} /></> : null}</div> : null}
-      {mode === 'pdf-ocr' ? <div className="pdf-tool-controls"><span className="pdf-tool-status">English OCR · all pages · creates searchable PDF when possible</span></div> : null}
+      {mode === 'pdf-ocr' ? <div className="pdf-tool-controls"><span className="pdf-tool-status">Reads English text on every page and makes a searchable PDF.</span></div> : null}
 
       <div className="pdf-tool-action-row">
         <button type="button" className="pdf-tool-button primary" disabled={!ready || busy || (mode === 'split-pdf' && !splitEveryPage && !splitParsed)} onClick={() => void run()}>{busy ? <RefreshCw size={17} /> : <FileOutput size={17} />}{busy ? 'Processing…' : actionLabel}</button>

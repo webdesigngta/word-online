@@ -41,7 +41,7 @@ export function WordCountInterface() {
       if (!result.success) {
         setDocxStats(null);
         setDocxName('');
-        setStatus(result.errors[0]?.message || 'Could not analyze this DOCX file.');
+        setStatus(result.errors[0]?.message || 'We could not read this DOCX file. Try another one.');
         return;
       }
       const metadata = result.metadata;
@@ -57,11 +57,11 @@ export function WordCountInterface() {
         tableCount: numberFrom(metadata, 'tableCount'),
         imageCount: numberFrom(metadata, 'imageCount'),
       });
-      setStatus('DOCX statistics are ready. Start typing to switch back to live text counting.');
+      setStatus('These are the counts for your document. Type in the box to count other text.');
     } catch {
       setDocxStats(null);
       setDocxName('');
-      setStatus('Could not analyze this DOCX file.');
+      setStatus('We could not read this DOCX file. Try another one.');
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = '';
@@ -92,13 +92,13 @@ export function WordCountInterface() {
       </div>
       {docxStats ? (
         <div className="fwo-docx-extra">
-          <span className="fwo-docx-chip"><FileText /> {docxStats.headingCount} headings</span>
-          <span className="fwo-docx-chip">{docxStats.tableCount} tables</span>
-          <span className="fwo-docx-chip">{docxStats.imageCount} images</span>
-          <button type="button" className="fwo-count-upload" onClick={() => { setDocxStats(null); setDocxName(''); setStatus('Live text counting active.'); }}>Count typed text</button>
+          <span className="fwo-docx-chip"><FileText /> {docxStats.headingCount} {docxStats.headingCount === 1 ? 'heading' : 'headings'}</span>
+          <span className="fwo-docx-chip">{docxStats.tableCount} {docxStats.tableCount === 1 ? 'table' : 'tables'}</span>
+          <span className="fwo-docx-chip">{docxStats.imageCount} {docxStats.imageCount === 1 ? 'image' : 'images'}</span>
+          <button type="button" className="fwo-count-upload" onClick={() => { setDocxStats(null); setDocxName(''); setStatus('Counting the text as you type.'); }}>Count typed text</button>
         </div>
       ) : (
-        <textarea className="fwo-count-textarea" value={text} placeholder="Start typing or paste text here…" onChange={(event) => { setText(event.target.value); setStatus('Live text counting active.'); }} />
+        <textarea className="fwo-count-textarea" value={text} placeholder="Start typing or paste text here…" onChange={(event) => { setText(event.target.value); setStatus('Counting the text as you type.'); }} />
       )}
     </div>
   );

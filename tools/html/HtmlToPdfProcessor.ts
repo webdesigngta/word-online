@@ -1,5 +1,6 @@
 import type { DocumentProcessor, DocumentRegistry } from '../../core/document-engine/registry/documentRegistry';
 import type { File } from '../../core/document-engine/types/File';
+import { renderHtmlToPdf } from '@/tools/shared/renderHtmlToPdf';
 import type { HtmlToPdfOptions } from './HtmlToPdfOptions';
 import type { HtmlToPdfResult } from './HtmlToPdfResult';
 import { isReadableHtmlFile, validateHtmlFile } from './shared/htmlValidator';
@@ -8,9 +9,8 @@ const PDF_TYPE = 'application/pdf' as const;
 
 function metadata(file: File) { return { name: file.name, size: file.size, type: file.type, lastModified: file.lastModified }; }
 function outputName(name: string, filename?: string): string { const base = (filename ?? name.replace(/\.html?$/i, '')).replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|]+/g, '').trim(); return `${base || 'document'}.pdf`; }
-function escapeText(value: string): string { return value.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character] ?? character)); }
 
-function sanitizeHtml(html: string): { html: string; warnings: { code: string; message: string }[] } {
+export function sanitizeHtml(html: string): { html: string; warnings: { code: string; message: string }[] } {
   const template = document.createElement('template');
   template.innerHTML = html;
   const warnings: { code: string; message: string }[] = [];
@@ -33,17 +33,6 @@ function sanitizeHtml(html: string): { html: string; warnings: { code: string; m
   return { html: template.innerHTML, warnings };
 }
 
-async function countPages(blob: Blob): Promise<number | null> { try { const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs'); return (await pdfjs.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise).numPages; } catch { return null; } }
-
-async function render(html: string, options: HtmlToPdfOptions, filename: string): Promise<Blob> {
-  const html2pdf = (await import('html2pdf.js')).default;
-  const container = document.createElement('div');
-  container.innerHTML = html;
-  container.style.cssText = 'position:fixed;left:-100000px;top:0;width:794px;padding:0;background:#fff;color:#111;font-family:Arial,sans-serif;font-size:12pt;line-height:1.35;';
-  document.body.appendChild(container);
-  try { return await html2pdf().set({ margin: options.margin ?? 12, filename, image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, useCORS: false, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: options.pageFormat ?? 'a4', orientation: options.orientation ?? 'portrait' }, pagebreak: { mode: ['css', 'legacy'] } } as any).from(container).toPdf().outputPdf('blob'); } finally { container.remove(); }
-}
-
 export class HtmlToPdfProcessor implements DocumentProcessor<HtmlToPdfResult> {
   type = 'html' as const;
   async process(input: File | readonly File[] | string, rawOptions: Record<string, unknown> = {}): Promise<HtmlToPdfResult> {
@@ -61,9 +50,8 @@ export class HtmlToPdfProcessor implements DocumentProcessor<HtmlToPdfResult> {
       if (!html.trim()) return { ...base, success: false, errors: [{ code: 'EMPTY_HTML', message: 'HTML content is empty' }] };
       const sanitized = sanitizeHtml(html);
       const options = rawOptions as HtmlToPdfOptions;
-      const blob = await render(sanitized.html, options, outputName(file.name, options.filename));
+      const { blob, pageCount: count } = await renderHtmlToPdf(sanitized.html, options);
       if (blob.type !== PDF_TYPE || !blob.size) return { ...base, success: false, warnings: sanitized.warnings, errors: [{ code: 'INVALID_PDF_OUTPUT', message: 'The converter did not produce a valid PDF' }] };
-      const count = await countPages(blob);
       const output = { name: outputName(file.name, options.filename), blob, size: blob.size, type: PDF_TYPE, pageCount: count };
       return { success: true, source: metadata(file), outputSize: blob.size, pageCount: count, output, warnings: sanitized.warnings, errors: [] };
     } catch (error) { return { ...base, success: false, errors: [{ code: 'HTML_TO_PDF_FAILED', message: error instanceof Error ? error.message : 'HTML to PDF conversion failed' }] }; }

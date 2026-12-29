@@ -1,5 +1,6 @@
 import type { DocumentProcessor } from '../../../core/document-engine/registry/documentRegistry';
 import type { File } from '../../../core/document-engine/types/File';
+import { renderHtmlToPdf } from '@/tools/shared/renderHtmlToPdf';
 import { rtfToHtml } from '../shared/batchHelpers';
 
 export type SimpleDocumentPdfMode = 'txt' | 'rtf';
@@ -47,16 +48,6 @@ function sanitizeHtml(html: string) {
   return template.innerHTML;
 }
 
-async function pageCount(blob: Blob): Promise<number | null> {
-  try {
-    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-    const pdf = await pdfjs.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
-    return pdf.numPages;
-  } catch {
-    return null;
-  }
-}
-
 export class SimpleDocumentToPdfProcessor implements DocumentProcessor<SimpleDocumentToPdfResult> {
   type = 'txt' as const;
 
@@ -88,28 +79,13 @@ export class SimpleDocumentToPdfProcessor implements DocumentProcessor<SimpleDoc
         bodyHtml = `<pre style="white-space:pre-wrap;word-break:break-word;font-family:Arial,sans-serif;font-size:11pt;line-height:1.55;margin:0">${escapeHtml(text)}</pre>`;
       }
 
-      const container = document.createElement('div');
-      container.innerHTML = sanitizeHtml(bodyHtml);
-      container.style.cssText = 'position:fixed;left:-100000px;top:0;width:794px;padding:24px;background:#fff;color:#111;font-family:Arial,sans-serif;font-size:11pt;line-height:1.5;';
-      document.body.appendChild(container);
-
-      let blob: Blob;
-      try {
-        const html2pdf = (await import('html2pdf.js')).default;
-        blob = await html2pdf().set({
-          margin: options.margin ?? 12,
-          filename: safeName(input.name),
-          image: { type: 'jpeg', quality: 0.96 },
-          html2canvas: { scale: 2, useCORS: false, backgroundColor: '#ffffff' },
-          jsPDF: { unit: 'mm', format: options.pageFormat ?? 'a4', orientation: options.orientation ?? 'portrait' },
-          pagebreak: { mode: ['css', 'legacy'] },
-        } as any).from(container).toPdf().outputPdf('blob');
-      } finally {
-        container.remove();
-      }
+      const { blob, pageCount: count } = await renderHtmlToPdf(sanitizeHtml(bodyHtml), {
+        margin: options.margin,
+        pageFormat: options.pageFormat,
+        orientation: options.orientation,
+      });
 
       if (!blob.size) throw new Error('The document renderer did not produce a PDF');
-      const count = await pageCount(blob);
       const output = { name: safeName(input.name), blob, size: blob.size, type: 'application/pdf' as const, pageCount: count };
       return { success: true, source: source(input), outputSize: blob.size, pageCount: count, output, warnings, errors: [] };
     } catch (error) {

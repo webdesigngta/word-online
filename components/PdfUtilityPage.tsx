@@ -5,13 +5,15 @@ import { getAllPlatformToolByRoute } from '@/tools/platform/allTools';
 const content: Record<PdfToolMode, { details: Array<{ title: string; text: string }>; faq: Array<{ question: string; answer: string }> }> = {
   'pdf-to-word': {
     details: [
-      { title: 'Extract readable PDF text', text: 'The converter reads text positions from text-based PDFs and rebuilds readable lines in a DOCX document.' },
-      { title: 'Create an editable DOCX', text: 'Extracted content is written to a standard Word DOCX file with basic heading detection and optional page breaks.' },
-      { title: 'Know the fidelity limits', text: 'Complex layouts, forms, embedded graphics, and scanned pages may not match the original PDF. Scanned PDFs should use PDF OCR first.' },
+      { title: 'Extract readable PDF text', text: 'The converter reads the text in your PDF and joins the lines back into full paragraphs, so you can edit the document without removing a line break after every line.' },
+      { title: 'Keep headings, lists, tables and pictures', text: 'Headings, bold and italic text, bullet lists, simple tables, pictures and page size carry over to a standard Word DOCX file. Page breaks are optional.' },
+      { title: 'Know the fidelity limits', text: 'Multi-column layouts, forms, drawn charts and tables with merged cells may need tidying in Word. Scanned PDFs contain pictures of text, so run PDF OCR first.' },
     ],
     faq: [
-      { question: 'Can I convert PDF to Word online?', answer: 'Yes. Choose a text-based PDF and the browser creates a downloadable DOCX Word document.' },
-      { question: 'Will the Word file look exactly like the PDF?', answer: 'Not always. The converter focuses on editable text and basic document structure rather than pixel-perfect reconstruction of complex PDF layouts.' },
+      { question: 'Can I convert PDF to Word online?', answer: 'Yes. Choose your PDF, select Convert to Word and download the DOCX. There is nothing to install.' },
+      { question: 'Will the Word file look exactly like the PDF?', answer: 'It will be close for reports, letters and other simple layouts. The converter puts editable text first, so complex designs will not match exactly.' },
+      { question: 'Does the converter keep tables and images?', answer: 'Yes, for simple tables with clear columns and for pictures placed in the PDF. Charts drawn as shapes are not included.' },
+      { question: 'Is my PDF uploaded to a server?', answer: 'No. The conversion runs in your browser, so the file stays on your device.' },
       { question: 'What about a scanned PDF?', answer: 'Use the PDF OCR tool first if the PDF contains scanned images instead of extractable text.' },
     ],
   },

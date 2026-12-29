@@ -18,6 +18,8 @@ export function WordEditorExperience({
 }) {
   const content = (
     <>
+      {/* Icon font for the editor toolbar. Only the editor needs it, so other pages do not load it. */}
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..700,0..1,0&display=block" />
       <style>{`
         .editor-route {
           position: relative;

@@ -12,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const routes = ['', ...foundationRoutes, ...referenceRoutes, ...toolRoutes];
 
   return routes.map((route, index) => ({
-    url: `${siteUrl}${route || '/'}`,
+    url: `${siteUrl}${route}/`,
     changeFrequency: index <= foundationRoutes.length + referenceRoutes.length ? 'weekly' : 'monthly',
     priority: route === '/word-online' || route === '/pdf-to-word' ? 1 : index === 0 ? 0.9 : foundationRoutes.includes(route) ? 0.85 : referenceRoutes.includes(route) ? 0.75 : 0.8,
   }));

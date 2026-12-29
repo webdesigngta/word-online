@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { FileText, FolderOpen, RefreshCw, Trash2 } from 'lucide-react';
+import { PdfPages } from '@/components/PdfPages';
 import { trackToolEvent } from '@/lib/toolAnalytics';
 
 type PreviewState =
@@ -88,29 +89,29 @@ export function DocumentViewerInterface({ toolId }: { toolId: string }) {
         if (!result.success || !result.output) throw new Error(result.errors[0]?.message || 'Could not open this DOCX file.');
         setPreview({ kind: 'html', html: sanitizePreview(await result.output.blob.text()) });
         setWarnings(result.warnings.map((item) => item.message));
-        setStatus('DOCX opened in read-only view.');
+        setStatus('DOCX opened.');
       } else if (ext === 'pdf' || file.type === 'application/pdf') {
         const url = URL.createObjectURL(file);
         objectUrlRef.current = url;
         setPreview({ kind: 'pdf', url });
-        setStatus('PDF opened in read-only view.');
+        setStatus('PDF opened.');
       } else if (ext === 'txt' || file.type === 'text/plain') {
         setPreview({ kind: 'html', html: plainTextPreview(await file.text()) });
-        setStatus('Text file opened in read-only view.');
+        setStatus('Text file opened.');
       } else if (ext === 'html' || ext === 'htm' || file.type === 'text/html') {
         setPreview({ kind: 'html', html: sanitizePreview(await file.text()) });
-        setStatus('HTML opened with active scripts and remote embeds removed.');
+        setStatus('HTML file opened. Scripts were left out for safety.');
       } else if (ext === 'rtf' || /rtf/i.test(file.type)) {
         const { rtfToHtml } = await import('@/tools/word/shared/batchHelpers');
         const converted = rtfToHtml(await file.text());
         setPreview({ kind: 'html', html: sanitizePreview(converted.html) });
         setWarnings(converted.warnings.map((item) => typeof item === 'string' ? item : item.message));
-        setStatus('RTF opened in read-only view.');
+        setStatus('RTF opened.');
       } else if (['jpg', 'jpeg', 'png'].includes(ext) || /^image\/(jpeg|png)$/i.test(file.type)) {
         const url = URL.createObjectURL(file);
         objectUrlRef.current = url;
         setPreview({ kind: 'image', url, alt: file.name });
-        setStatus('Image opened in read-only view.');
+        setStatus('Image opened.');
       } else if (ext === 'csv' || ext === 'xlsx') {
         const xlsx = await import('xlsx');
         const workbook = xlsx.read(await file.arrayBuffer(), { type: 'array', raw: false });
@@ -119,7 +120,7 @@ export function DocumentViewerInterface({ toolId }: { toolId: string }) {
         const html = xlsx.utils.sheet_to_html(workbook.Sheets[firstSheet], { header: '', footer: '' });
         setPreview({ kind: 'html', html: sanitizePreview(`<h2>${firstSheet}</h2>${html}`) });
         if (workbook.SheetNames.length > 1) setWarnings([`Showing the first sheet, ${firstSheet}. This workbook contains ${workbook.SheetNames.length} sheets.`]);
-        setStatus(`${ext.toUpperCase()} opened in read-only table view.`);
+        setStatus(`${ext.toUpperCase()} opened.`);
       } else {
         throw new Error('Supported formats are DOCX, PDF, TXT, HTML, RTF, JPG, PNG, CSV, and XLSX.');
       }
@@ -155,9 +156,9 @@ export function DocumentViewerInterface({ toolId }: { toolId: string }) {
 
       {warnings.length ? <div className="document-viewer-warnings">{warnings.slice(0, 3).join(' · ')}</div> : null}
       {preview?.kind === 'html' ? <div className="document-viewer-frame"><article className="document-viewer-page" dangerouslySetInnerHTML={{ __html: preview.html }} /></div> : null}
-      {preview?.kind === 'pdf' ? <div className="document-viewer-frame"><iframe className="document-viewer-pdf" title={name || 'PDF preview'} src={preview.url} /></div> : null}
+      {preview?.kind === 'pdf' ? <div className="document-viewer-frame"><PdfPages url={preview.url} /></div> : null}
       {preview?.kind === 'image' ? <div className="document-viewer-frame"><img className="document-viewer-image" src={preview.url} alt={preview.alt} /></div> : null}
-      {!preview ? <div className="document-viewer-empty"><button className="document-viewer-button" type="button" disabled={busy} onClick={() => inputRef.current?.click()}>{busy ? <RefreshCw /> : <FolderOpen />}{busy ? 'Opening…' : 'Choose Files'}</button></div> : null}
+      {!preview ? <div className="document-viewer-empty"><button className="document-viewer-button" type="button" disabled={busy} onClick={() => inputRef.current?.click()}>{busy ? <RefreshCw /> : <FolderOpen />}{busy ? 'Opening…' : 'Choose files'}</button></div> : null}
     </div>
   );
 }

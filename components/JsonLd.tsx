@@ -1,25 +1,11 @@
 import { absoluteUrl } from '@/lib/site';
 
-export function SoftwareJsonLd() {
+export function SiteJsonLd() {
   const schema = {
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Free Word Online',
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Any',
-    url: absoluteUrl('/word-online'),
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'USD',
-    },
-    featureList: [
-      'Open DOCX files',
-      'Edit rich text in the browser',
-      'Insert links, images, lists and tables',
-      'Local autosave',
-      'Export to DOCX and HTML',
-      'Print or save as PDF',
+    '@graph': [
+      { '@type': 'Organization', '@id': absoluteUrl('/#organization'), name: 'DOC321', url: absoluteUrl('/'), logo: absoluteUrl('/app-icon.svg') },
+      { '@type': 'WebSite', '@id': absoluteUrl('/#website'), name: 'DOC321', url: absoluteUrl('/'), publisher: { '@id': absoluteUrl('/#organization') } },
     ],
   };
 
@@ -64,5 +50,20 @@ export function HowToJsonLd({
     })),
   };
 
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />;
+}
+
+export function ToolJsonLd({ name, description, path }: { name: string; description: string; path: string }) {
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name,
+    description,
+    url: absoluteUrl(path),
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  };
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />;
 }

@@ -1,6 +1,8 @@
+import { docxNotes } from '@/tools/shared/docxMessages';
 import type { DocumentProcessor, DocumentRegistry } from '../../../core/document-engine/registry/documentRegistry';
 import type { File } from '../../../core/document-engine/types/File';
 import { MAX_WORD_FILE_BYTES } from '../import/openDocument';
+import { renderHtmlToPdf } from '@/tools/shared/renderHtmlToPdf';
 import type { WordToPdfOptions } from './WordToPdfOptions';
 import type {
   WordToPdfOutput,
@@ -55,43 +57,7 @@ function sanitizeHtml(html: string): string {
   return template.innerHTML;
 }
 
-async function countPdfPages(data: ArrayBuffer): Promise<number | null> {
-  try {
-    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-    const document = await pdfjs.getDocument({ data: new Uint8Array(data) }).promise;
-    return document.numPages;
-  } catch {
-    return null;
-  }
-}
-
-async function renderHtmlToPdf(html: string, options: WordToPdfOptions): Promise<Blob> {
-  const html2pdf = (await import('html2pdf.js')).default;
-  const container = document.createElement('div');
-  container.innerHTML = sanitizeHtml(html);
-  container.style.cssText = [
-    'position: fixed', 'left: -100000px', 'top: 0', 'width: 794px', 'padding: 0',
-    'background: #ffffff', 'color: #000000', 'font-family: Arial, sans-serif',
-    'font-size: 12pt', 'line-height: 1.35',
-  ].join(';');
-  document.body.appendChild(container);
-  try {
-    return await html2pdf()
-      .set({
-        margin: options.margin ?? 12,
-        filename: outputName('document.docx', options.filename),
-        image: { type: 'jpeg', quality: 0.95 },
-        html2canvas: { scale: 2, useCORS: false, backgroundColor: '#ffffff' },
-        jsPDF: { unit: 'mm', format: options.pageFormat ?? 'a4', orientation: 'portrait' },
-        pagebreak: { mode: ['css', 'legacy'] },
-      } as any)
-      .from(container)
-      .toPdf()
-      .outputPdf('blob');
-  } finally {
-    container.remove();
-  }
-}
+const DOCUMENT_CSS = 'body{color:#000;font-size:11pt}p{margin:0 0 8pt}td,th{border:1px solid #9aa0a6;padding:4px 6px;vertical-align:top}td p,th p{margin:0}';
 
 export class WordToPdfProcessor implements DocumentProcessor<WordToPdfResult> {
   type = 'docx' as const;
@@ -108,13 +74,19 @@ export class WordToPdfProcessor implements DocumentProcessor<WordToPdfResult> {
       const header = new Uint8Array(data).subarray(0, 2);
       if (header[0] !== 0x50 || header[1] !== 0x4b) return failure(source, 'CORRUPT_DOCX', 'The file is not a valid DOCX archive');
       const mammoth = await import('mammoth');
-      const converted = await mammoth.convertToHtml({ arrayBuffer: data });
-      const warnings = converted.messages.map((message) => warning('DOCX_CONVERSION_WARNING', message.message));
+      const converted = await mammoth.convertToHtml(
+        { arrayBuffer: data },
+        { styleMap: ["p[style-name='Title'] => h1:fresh", "p[style-name='Subtitle'] => h2:fresh"] },
+      );
+      const warnings = docxNotes(converted.messages).map((message) => warning('DOCX_CONVERSION_WARNING', message));
       if (!converted.value.trim()) return failure(source, 'EMPTY_DOCUMENT', 'The DOCX contains no printable content', warnings);
       const options = rawOptions as WordToPdfOptions;
-      const blob = await renderHtmlToPdf(converted.value, options);
+      const { blob, pageCount } = await renderHtmlToPdf(sanitizeHtml(converted.value), {
+        margin: options.margin,
+        pageFormat: options.pageFormat,
+        css: DOCUMENT_CSS,
+      });
       if (blob.type !== 'application/pdf' || blob.size === 0) return failure(source, 'INVALID_PDF_OUTPUT', 'The converter did not produce a valid PDF', warnings);
-      const pageCount = await countPdfPages(await blob.arrayBuffer());
       const output: WordToPdfOutput = { name: outputName(file.name, options.filename), blob, size: blob.size, type: 'application/pdf', pageCount };
       return { success: true, source, outputSize: blob.size, pageCount, output, warnings, errors: [] };
     } catch (caughtError) {

@@ -1,5 +1,6 @@
 'use client';
 
+import { ocrWorkerOptions } from '@/lib/ocrWorker';
 import NextImage from 'next/image';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ClipboardPaste, Download, FileSpreadsheet, FileUp, Plus, RefreshCw, Sparkles } from 'lucide-react';
@@ -318,7 +319,7 @@ export function ImageToExcelInterface({ toolId }: { toolId: string }) {
     setRows([]);
     setConfidence(null);
     setProgress(0);
-    setStatus('Ready to detect the table and build an editable spreadsheet.');
+    setStatus('Ready to convert.');
     trackToolEvent('tool_start', { toolId, fileType: next.type || 'image', metadata: { size: next.size } });
   }
 
@@ -336,6 +337,7 @@ export function ImageToExcelInterface({ toolId }: { toolId: string }) {
       canvas = await renderImage(file);
       const tesseract = await import('tesseract.js');
       worker = await tesseract.createWorker('eng', 1, {
+        ...ocrWorkerOptions(),
         logger: (message: { status?: string; progress?: number }) => {
           if (message.status?.includes('recognizing') && typeof message.progress === 'number') {
             setProgress(Math.max(1, Math.min(99, Math.round(message.progress * 100))));

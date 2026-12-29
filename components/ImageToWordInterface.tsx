@@ -53,7 +53,7 @@ export function ImageToWordInterface({ mode, toolId }: { mode: ImageToWordMode; 
     setText('');
     setConfidence(null);
     setWarnings([]);
-    setStatus('Ready to recognize text and create a Word document.');
+    setStatus('Ready to convert.');
     trackToolEvent('tool_start', { toolId, fileType: isPng ? 'png' : 'jpg', metadata: { size: next.size } });
   }
 

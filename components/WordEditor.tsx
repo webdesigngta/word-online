@@ -117,11 +117,11 @@ export function WordEditor({ runtime }: { runtime: EditorRuntime }) {
           .then(() => setSavedState('Saved'))
           .catch(() => {
             setSavedState('Saved');
-            setNotice('Local autosave is full — download a copy');
+            setNotice('Local autosave is full - download a copy');
           });
       } catch {
         setSavedState('Saved');
-        setNotice('Local autosave is full — download a copy');
+        setNotice('Local autosave is full - download a copy');
       }
     }, 500);
   }
@@ -325,7 +325,7 @@ export function WordEditor({ runtime }: { runtime: EditorRuntime }) {
     ],
     Help: [
       { label: 'Keyboard shortcuts', icon: <FileText />, action: () => setNotice('Ctrl/Cmd+B bold · Ctrl/Cmd+I italic · Ctrl/Cmd+U underline · Ctrl/Cmd+Z undo') },
-      { label: 'About Free Word Online', icon: <Sparkles />, action: () => setNotice('Free Word Online — browser-based document editor') },
+      { label: 'About Free Word Online', icon: <Sparkles />, action: () => setNotice('Free Word Online - browser-based document editor') },
     ],
   };
 

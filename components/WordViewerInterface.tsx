@@ -29,7 +29,7 @@ export function WordViewerInterface({ toolId }: { toolId: string }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState('');
   const [html, setHtml] = useState('');
-  const [status, setStatus] = useState('Open a DOCX, RTF, or ODT document in read-only view.');
+  const [status, setStatus] = useState('Open a DOCX, RTF, or ODT document.');
   const [warnings, setWarnings] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
 
@@ -37,7 +37,7 @@ export function WordViewerInterface({ toolId }: { toolId: string }) {
     setName('');
     setHtml('');
     setWarnings([]);
-    setStatus('Open a DOCX, RTF, or ODT document in read-only view.');
+    setStatus('Open a DOCX, RTF, or ODT document.');
     if (inputRef.current) inputRef.current.value = '';
   }
 
@@ -60,7 +60,7 @@ export function WordViewerInterface({ toolId }: { toolId: string }) {
         if (!result.success || !result.output) throw new Error(result.errors[0]?.message || 'Could not open this DOCX file.');
         setHtml(sanitizePreview(await result.output.blob.text()));
         setWarnings(result.warnings.map((warning) => warning.message));
-        setStatus('DOCX opened in read-only Word view.');
+        setStatus('Your document is open. It cannot be edited here.');
       } else if (ext === 'rtf') {
         const { rtfToHtml } = await import('@/tools/word/shared/batchHelpers');
         const result = rtfToHtml(await file.text());
@@ -93,6 +93,6 @@ export function WordViewerInterface({ toolId }: { toolId: string }) {
 
     {name || html ? <div className="wvt-top"><div className="wvt-file"><div className="wvt-icon"><FileText/></div><div className="wvt-copy"><strong>{name}</strong><span>{status}</span></div></div><div className="wvt-actions"><button className="wvt-btn" disabled={busy} type="button" onClick={() => inputRef.current?.click()}>{busy ? <RefreshCw size={16}/> : <FolderOpen size={16}/>} {busy ? 'Opening…' : 'Open another'}</button>{name ? <button className="wvt-btn secondary" type="button" onClick={reset}><Trash2 size={16}/>Clear</button> : null}</div></div> : null}
     {warnings.length ? <div className="wvt-warning">{warnings.slice(0,3).join(' · ')}</div> : null}
-    {html ? <div className="wvt-frame"><article className="wvt-page" dangerouslySetInnerHTML={{__html:html}} /></div> : <div className="wvt-empty wvt-picker"><button className="wvt-btn" disabled={busy} type="button" onClick={() => inputRef.current?.click()}>{busy ? <RefreshCw size={16}/> : <FolderOpen size={16}/>} {busy ? 'Opening…' : 'Choose Files'}</button></div>}
+    {html ? <div className="wvt-frame"><article className="wvt-page" dangerouslySetInnerHTML={{__html:html}} /></div> : <div className="wvt-empty wvt-picker"><button className="wvt-btn" disabled={busy} type="button" onClick={() => inputRef.current?.click()}>{busy ? <RefreshCw size={16}/> : <FolderOpen size={16}/>} {busy ? 'Opening…' : 'Choose files'}</button></div>}
   </div>;
 }

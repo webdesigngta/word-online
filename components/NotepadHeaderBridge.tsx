@@ -19,7 +19,7 @@ export function NotepadHeaderBridge({ targetId }: { targetId: string }) {
       }
 
       const syncStatus = () => {
-        const next = source.textContent?.trim() || 'Saved locally';
+        const next = source.textContent?.trim() || 'Saved on this device';
         if (target.textContent !== next) target.textContent = next;
       };
 

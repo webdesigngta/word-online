@@ -7,6 +7,7 @@
   min-height: 720px;
   height: min(90vh, 980px);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 94px minmax(0, 1fr) 28px;
   background: #f8fafd;
   border: 0;
@@ -591,4 +592,10 @@
   .docs-editor-workspace .editor-page { width: 210mm; min-width: 210mm; margin: 0; padding: 0; transform: none !important; }
   .docs-editor-workspace .fwo-page-sheet { width:210mm; height:297mm; padding:19.05mm; border:0; box-shadow:none; break-after:page; page-break-after:always; overflow:hidden; }
   .docs-editor-workspace .fwo-page-sheet + .fwo-page-sheet { margin-top:0; }
+}
+
+/* Keep the whole toolbar in view on 1280px laptops. */
+@media (min-width: 1181px) and (max-width: 1340px) {
+  .docs-toolbar { padding: 0 6px; }
+  .docs-toolbar-divider { margin: 0 4px; }
 }

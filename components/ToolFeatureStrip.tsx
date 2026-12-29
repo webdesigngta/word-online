@@ -1,27 +1,20 @@
-import { Ban, Clock, Download, Infinity, Save, ShieldCheck, UserX } from 'lucide-react';
+import { CircleDollarSign, HardDrive, UserRound } from 'lucide-react';
 
-const commonFeatureItems = [
-  { title: 'No sign-up', detail: 'Start instantly', Icon: UserX },
-  { title: 'No ads', detail: 'Zero distractions', Icon: Ban },
-  { title: 'No limits', detail: 'Use tools freely', Icon: Infinity },
-  { title: 'Unlimited downloads', detail: 'Save every result', Icon: Download },
-  { title: 'Safe & private', detail: 'Your files stay protected', Icon: ShieldCheck },
-] as const;
-
-export function ToolFeatureStrip({ storageMode = 'temporary' }: { storageMode?: 'temporary' | 'local' }) {
-  const finalItem = storageMode === 'local'
-    ? { title: 'Local autosave', detail: 'Stored in this browser', Icon: Save }
-    : { title: 'Deleted after 10 min', detail: 'Temporary files are removed', Icon: Clock };
-  const featureItems = [...commonFeatureItems, finalItem];
-
+/** Three short facts under the tool. Keep these true: tools work on files in the browser. */
+export function ToolFeatureStrip({ route }: { route?: string }) {
+  const speech = route === '/speech-to-text-document';
+  const items = [
+    speech
+      ? { title: 'We never get your audio', detail: 'Your browser turns speech into text', Icon: HardDrive }
+      : { title: 'Files stay on your device', detail: 'The work happens in your browser', Icon: HardDrive },
+    { title: 'No account needed', detail: 'Open the page and start', Icon: UserRound },
+    { title: 'Free, with no daily limit', detail: 'Use it as often as you like', Icon: CircleDollarSign },
+  ];
   return (
-    <section className="platform-task-features" aria-label="DOC321 tool benefits">
-      {featureItems.map(({ title, detail, Icon }) => (
-        <article className="platform-task-feature" key={title}>
-          <span className="platform-task-feature-icon"><Icon size={19} aria-hidden="true" /></span>
-          <span><strong>{title}</strong><small>{detail}</small></span>
-        </article>
+    <ul className="tp-facts" aria-label="Good to know">
+      {items.map(({ title, detail, Icon }) => (
+        <li key={title}><Icon size={22} aria-hidden="true" /><span><strong>{title}</strong><small>{detail}</small></span></li>
       ))}
-    </section>
+    </ul>
   );
 }

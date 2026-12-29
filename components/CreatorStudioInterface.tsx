@@ -87,9 +87,9 @@ export function CreatorStudioInterface({ mode }: { mode: CreatorMode }) {
         <div className="fwo-creator-form">
           {definition.fields.map((field) => <div className="fwo-creator-field" key={field.id}><label htmlFor={`creator-${field.id}`}>{field.label}</label>{field.type === 'textarea' ? <textarea id={`creator-${field.id}`} rows={field.rows ?? 4} placeholder={field.placeholder} value={values[field.id] ?? ''} onChange={(event) => update(field.id, event.target.value)} /> : <input id={`creator-${field.id}`} type={field.type ?? 'text'} placeholder={field.placeholder} value={values[field.id] ?? ''} onChange={(event) => update(field.id, event.target.value)} />}</div>)}
         </div>
-        <div className="fwo-creator-preview-wrap"><div className="fwo-creator-preview-label">LIVE DOCUMENT PREVIEW</div><div className="fwo-creator-paper" dangerouslySetInnerHTML={{ __html: html }} /></div>
+        <div className="fwo-creator-preview-wrap"><div className="fwo-creator-preview-label">Preview</div><div className="fwo-creator-paper" dangerouslySetInnerHTML={{ __html: html }} /></div>
       </div>
-      <div className="fwo-creator-note">Everything is assembled in your browser. DOCX and PDF exports are generated from the supported document structure shown in the live preview; you can edit the downloaded files further in compatible office software.</div>
+      <div className="fwo-creator-note">Your details stay in this browser. Download as Word if you want to change the layout later.</div>
     </div>
   );
 }

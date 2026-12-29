@@ -1,4 +1,5 @@
 import type { File } from '../../../core/document-engine/types/File';
+import { loadPdfJs } from '@/lib/pdfjs';
 import { wordToPdfProcessor } from '../to-pdf/WordToPdfProcessor';
 
 export type WordImageFormat = 'jpg' | 'png';
@@ -54,7 +55,7 @@ export class WordToImageProcessor {
         return failure('WORD_RENDER_FAILED', pdfResult.errors[0]?.message || 'The Word document could not be rendered', pdfResult.warnings.map((item) => item.message));
       }
 
-      const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+      const pdfjs = await loadPdfJs();
       const pdf = await pdfjs.getDocument({ data: new Uint8Array(await pdfResult.output.blob.arrayBuffer()) }).promise;
       const outputs: WordToImageOutput[] = [];
       const mime = format === 'jpg' ? 'image/jpeg' as const : 'image/png' as const;

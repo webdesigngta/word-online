@@ -73,12 +73,12 @@ export function DocxCompareInterface() {
         <Files />
         <h2>Compare two Word documents</h2>
         <p>The comparison checks paragraph and heading content in the two DOCX files.</p>
-        <button className="fwo-compare-button secondary" type="button" onClick={() => inputRef.current?.click()}>Choose Files</button>
+        <button className="fwo-compare-button secondary" type="button" onClick={() => inputRef.current?.click()}>Choose other files</button>
       </div>
       {files.length ? <div className="fwo-compare-files">{[0,1].map((index) => <div className="fwo-compare-file" key={index}><span>{index === 0 ? 'Original' : 'Compared version'}</span><strong>{files[index]?.name || 'Not selected'}</strong></div>)}</div> : null}
       <div className="fwo-compare-actions"><span className="fwo-compare-status">{status}</span><button className="fwo-compare-button" type="button" disabled={busy || files.length !== 2} onClick={() => void compare()}>{busy ? <RefreshCw /> : <FileDiff />}{busy ? 'Comparing…' : 'Compare documents'}</button></div>
       {warnings.length ? <div className="fwo-compare-warning">{warnings.slice(0,3).join(' · ')}</div> : null}
-      {summary ? <><div className="fwo-compare-summary"><div className="fwo-compare-stat"><span>Changed blocks</span><strong>{summary.changed}</strong></div><div className="fwo-compare-stat"><span>Added / different</span><strong>{summary.added}</strong></div><div className="fwo-compare-stat"><span>Removed / different</span><strong>{summary.removed}</strong></div></div>{changes.length ? <div className="fwo-change-list">{changes.slice(0,50).map((change,index) => <div className="fwo-change" key={`${change.index ?? index}-${index}`}><div className="fwo-change-head">Change {index + 1}</div><div className="fwo-change-grid"><div className="fwo-change-before">{change.before || '—'}</div><div className="fwo-change-after">{change.after || '—'}</div></div></div>)}</div> : <div className="fwo-compare-status">No paragraph-level differences were detected.</div>}</> : null}
+      {summary ? <><div className="fwo-compare-summary"><div className="fwo-compare-stat"><span>Changed blocks</span><strong>{summary.changed}</strong></div><div className="fwo-compare-stat"><span>Added / different</span><strong>{summary.added}</strong></div><div className="fwo-compare-stat"><span>Removed / different</span><strong>{summary.removed}</strong></div></div>{changes.length ? <div className="fwo-change-list">{changes.slice(0,50).map((change,index) => <div className="fwo-change" key={`${change.index ?? index}-${index}`}><div className="fwo-change-head">Change {index + 1}</div><div className="fwo-change-grid"><div className="fwo-change-before">{change.before || ' - '}</div><div className="fwo-change-after">{change.after || ' - '}</div></div></div>)}</div> : <div className="fwo-compare-status">No paragraph-level differences were detected.</div>}</> : null}
     </div>
   );
 }

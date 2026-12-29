@@ -2,11 +2,6 @@ import { pageMetadata } from '@/lib/seo';
 import { getWordInterface } from '@/tools/word/interfaces/config';
 import { WordTaskPage } from '@/components/WordTaskPage';
 import { WordSingleFileProcessorInterface } from '@/components/WordSingleFileProcessorInterface';
-import {
-  DocxToHtmlEditorialContent,
-  docxToHtmlFaq,
-  docxToHtmlHowToSteps,
-} from '@/components/DocxToHtmlEditorialContent';
 
 const tool = getWordInterface('docx-to-html');
 const seoTitle = 'Free Online DOCX to HTML Converter';
@@ -32,9 +27,7 @@ export default function Page() {
         />
       }
       details={[]}
-      faq={docxToHtmlFaq}
-      customContent={<DocxToHtmlEditorialContent />}
-      customHowToSteps={docxToHtmlHowToSteps}
+      faq={[]}
     />
   );
 }

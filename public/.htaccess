@@ -1,5 +1,11 @@
 DirectoryIndex index.html
+ErrorDocument 404 /404.html
 Options -Indexes
+
+<IfModule mod_mime.c>
+  AddType text/javascript .mjs
+  AddType font/woff2 .woff2
+</IfModule>
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
@@ -11,6 +17,7 @@ Options -Indexes
 
   RewriteRule ^docx-editor-online/?$ docx-editor/ [R=301,L]
   RewriteRule ^edit-docx-online/?$ docx-editor/ [R=301,L]
+  RewriteRule ^word-online/info/?$ word-online/ [R=301,L]
   RewriteRule ^free-word-editor/?$ word-online/ [R=301,L]
 </IfModule>
 
@@ -24,10 +31,12 @@ Options -Indexes
   ExpiresActive On
   ExpiresByType text/css "access plus 7 days"
   ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType text/javascript "access plus 7 days"
+  ExpiresByType font/woff2 "access plus 1 year"
   ExpiresByType image/svg+xml "access plus 30 days"
   ExpiresByType image/png "access plus 30 days"
 </IfModule>
 
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json application/manifest+json image/svg+xml
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json application/manifest+json image/svg+xml
 </IfModule>

@@ -41,7 +41,7 @@ export function ScanToWordInterface({ toolId }: { toolId: string }) {
     setConfidence(null);
     setPageCount(null);
     setWarnings([]);
-    setStatus('Ready to recognize the scan and create an editable Word document.');
+    setStatus('Ready to convert.');
     trackToolEvent('tool_start', { toolId, fileType: next.type === 'application/pdf' || /\.pdf$/i.test(next.name) ? 'pdf' : 'image', metadata: { size: next.size } });
   }
 

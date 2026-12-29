@@ -1,20 +1,17 @@
 import { WordEditorExperience } from '@/components/WordEditorExperience';
-import { SoftwareJsonLd } from '@/components/JsonLd';
+import { NativeToolEditorial } from '@/components/NativeToolEditorial';
+import { SiteFooter } from '@/components/SiteFooter';
 import { pageMetadata } from '@/lib/seo';
 import { wordToolSeo } from '@/tools/word';
 
-const baseMetadata = pageMetadata(wordToolSeo);
-
-export const metadata = {
-  ...baseMetadata,
-  title: { absolute: wordToolSeo.title },
-};
+export const metadata = pageMetadata(wordToolSeo);
 
 export default function WordOnlinePage() {
   return (
     <>
       <WordEditorExperience interfaceId="word-online" heading="Word Online editor" />
-      <SoftwareJsonLd />
+      <NativeToolEditorial route="/word-online" />
+      <SiteFooter />
     </>
   );
 }

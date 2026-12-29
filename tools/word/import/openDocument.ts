@@ -1,3 +1,4 @@
+import { docxNotes } from '@/tools/shared/docxMessages';
 import { getFileExtension } from '@/core/files/fileTypes';
 
 export type WordImportFormat = 'docx' | 'html' | 'txt';
@@ -67,7 +68,7 @@ export async function openWordDocument(file: File): Promise<WordImportResult> {
       html: sanitizeImportedHtml(result.value || '<p></p>'),
       title,
       format: 'docx',
-      warnings: result.messages.map((message) => message.message),
+      warnings: docxNotes(result.messages).map((message) => message),
     };
   }
 

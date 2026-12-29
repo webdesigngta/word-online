@@ -1,4 +1,5 @@
 import type { DocumentProcessor, DocumentRegistry } from '../../core/document-engine/registry/documentRegistry';
+import { renderHtmlToPdf } from '@/tools/shared/renderHtmlToPdf';
 import type { File } from '../../core/document-engine/types/File';
 
 export interface CsvToPdfResult {
@@ -20,13 +21,7 @@ function source(file: File) { return { name: file.name, size: file.size, type: f
 function safeName(name: string) { return `${name.replace(/\.csv$/i, '').replace(/[\\/:*?"<>|]+/g, '').trim() || 'table'}.pdf`; }
 function escapeHtml(value: string) { return value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char] ?? char)); }
 
-async function pdfPageCount(blob: Blob): Promise<number | null> {
-  try {
-    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-    const pdf = await pdfjs.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
-    return pdf.numPages;
-  } catch { return null; }
-}
+const TABLE_CSS = 'body{font-size:9pt;line-height:1.3}h2{font-size:14pt;margin:0 0 10px}table{width:100%}td,th{border:1px solid #c9ccd1;padding:5px 6px;text-align:left;vertical-align:top}th{background:#f3f4f6;font-weight:700}';
 
 export class CsvToPdfProcessor implements DocumentProcessor<CsvToPdfResult> {
   type = 'csv' as const;
@@ -40,7 +35,7 @@ export class CsvToPdfProcessor implements DocumentProcessor<CsvToPdfResult> {
 
     try {
       const xlsx = await import('xlsx');
-      const workbook = xlsx.read(await file.arrayBuffer(), { type: 'array', raw: false });
+      const workbook = xlsx.read(new TextDecoder().decode(await file.arrayBuffer()), { type: 'string', raw: true });
       const firstSheet = workbook.SheetNames[0];
       if (!firstSheet) return { ...base, errors: [{ code: 'EMPTY_CSV', message: 'The CSV does not contain a readable table' }] };
       const rows = xlsx.utils.sheet_to_json<unknown[]>(workbook.Sheets[firstSheet], { header: 1, defval: '', raw: false });
@@ -50,42 +45,16 @@ export class CsvToPdfProcessor implements DocumentProcessor<CsvToPdfResult> {
       if (!columnCount) return { ...base, rowCount, errors: [{ code: 'EMPTY_CSV', message: 'The CSV does not contain any columns' }] };
 
       const options = rawOptions as { pageFormat?: 'a4' | 'letter'; orientation?: 'portrait' | 'landscape'; margin?: number };
-      const container = document.createElement('div');
-      container.style.cssText = 'position:fixed;left:-100000px;top:0;width:1000px;padding:18px;background:#fff;color:#111;font-family:Arial,sans-serif;font-size:9pt;line-height:1.3;';
-      const title = document.createElement('h2');
-      title.textContent = file.name.replace(/\.csv$/i, '');
-      container.appendChild(title);
-      const table = document.createElement('table');
-      table.style.cssText = 'width:100%;border-collapse:collapse;table-layout:auto;';
-      rows.forEach((rawRow, rowIndex) => {
-        const row = Array.isArray(rawRow) ? rawRow : [];
-        const tr = document.createElement('tr');
-        for (let index = 0; index < columnCount; index += 1) {
-          const cell = document.createElement(rowIndex === 0 ? 'th' : 'td');
-          cell.innerHTML = escapeHtml(String(row[index] ?? ''));
-          cell.style.cssText = `border:1px solid #c9ccd1;padding:5px 6px;vertical-align:top;overflow-wrap:anywhere;${rowIndex === 0 ? 'background:#f3f4f6;font-weight:700;' : ''}`;
-          tr.appendChild(cell);
-        }
-        table.appendChild(tr);
+      const cells = (row: unknown[], tag: 'th' | 'td') => Array.from({ length: columnCount }, (_, index) => `<${tag}>${escapeHtml(String(row[index] ?? ''))}</${tag}>`).join('');
+      const body = rows.map((row, index) => `<tr>${cells(Array.isArray(row) ? row : [], index === 0 ? 'th' : 'td')}</tr>`).join('');
+      const { blob, pageCount } = await renderHtmlToPdf(`<h2>${escapeHtml(file.name.replace(/\.csv$/i, ''))}</h2><table>${body}</table>`, {
+        margin: options.margin ?? 8,
+        pageFormat: options.pageFormat,
+        orientation: options.orientation ?? (columnCount > 6 ? 'landscape' : 'portrait'),
+        css: TABLE_CSS,
       });
-      container.appendChild(table);
-      document.body.appendChild(container);
-
-      let blob: Blob;
-      try {
-        const html2pdf = (await import('html2pdf.js')).default;
-        blob = await html2pdf().set({
-          margin: options.margin ?? 8,
-          filename: safeName(file.name),
-          image: { type: 'jpeg', quality: 0.96 },
-          html2canvas: { scale: 2, useCORS: false, backgroundColor: '#ffffff' },
-          jsPDF: { unit: 'mm', format: options.pageFormat ?? 'a4', orientation: options.orientation ?? (columnCount > 6 ? 'landscape' : 'portrait') },
-          pagebreak: { mode: ['css', 'legacy'] },
-        } as any).from(container).toPdf().outputPdf('blob');
-      } finally { container.remove(); }
 
       if (!blob.size) throw new Error('The CSV renderer did not produce a PDF');
-      const pageCount = await pdfPageCount(blob);
       const output = { name: safeName(file.name), blob, size: blob.size, type: 'application/pdf' as const, pageCount };
       return { success: true, source: source(file), outputSize: blob.size, pageCount, rowCount, columnCount, output, errors: [] };
     } catch (error) {
