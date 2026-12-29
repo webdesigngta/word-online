@@ -1,7 +1,11 @@
 import Link from 'next/link';
 import { HeaderNav } from '@/components/HeaderNav';
+import { ToolVisual } from '@/components/ToolVisual';
 import { searchIndex } from '@/lib/searchIndex';
-import { headerMenu } from '@/lib/siteNav';
+import { headerMenu, popularLinks } from '@/lib/siteNav';
+import { allLivePlatformTools } from '@/tools/platform/allTools';
+
+const menuRoutes = new Set([...popularLinks, ...headerMenu.flatMap((group) => group.sections.flatMap((section) => section.links))].map(([, href]) => href));
 
 type SiteHeaderProps = {
   contextTitle?: string;
@@ -10,6 +14,7 @@ type SiteHeaderProps = {
 };
 
 export function SiteHeader({ contextTitle, contextMetaId, contextMeta = '' }: SiteHeaderProps = {}) {
+  const icons = Object.fromEntries(allLivePlatformTools.filter((tool) => menuRoutes.has(tool.route)).map((tool) => [tool.route, <ToolVisual tool={tool} size="sm" key={tool.id} />]));
   return (
     <header className={`sh${contextTitle ? ' has-context' : ''}`}>
       <div className="sh-inner">
@@ -24,7 +29,7 @@ export function SiteHeader({ contextTitle, contextMetaId, contextMeta = '' }: Si
             </div>
           ) : null}
         </div>
-        <HeaderNav groups={headerMenu} tools={searchIndex} />
+        <HeaderNav groups={headerMenu} popular={popularLinks} icons={icons} tools={searchIndex} />
       </div>
     </header>
   );
