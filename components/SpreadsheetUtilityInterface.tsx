@@ -172,7 +172,7 @@ export function SpreadsheetUtilityInterface({ mode }: { mode: SpreadsheetUtility
   const columnCount = rows[0]?.length || 0;
   const sheetTabs = sheets.length > 1 ? (
     <div className="fwo-sheet-tabs" role="group" aria-label="Sheets in this workbook">
-      {sheets.map((sheet) => <button className={`fwo-sheet-btn${sheet.name === sheetName ? ' primary' : ''}`} aria-pressed={sheet.name === sheetName} key={sheet.name} type="button" onClick={() => showSheet(sheet.name)}>{sheet.name}</button>)}
+      {sheets.map((sheet) => <button className={`fwo-sheet-btn${sheet.name === sheetName ? ' active' : ''}`} aria-pressed={sheet.name === sheetName} key={sheet.name} type="button" onClick={() => showSheet(sheet.name)}>{sheet.name}</button>)}
     </div>
   ) : null;
   const convertLabel = mode === 'csv-to-xlsx' ? 'Download XLSX' : mode === 'xlsx-to-html' ? 'Download HTML' : 'Download CSV';

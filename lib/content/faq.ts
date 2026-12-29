@@ -55,8 +55,8 @@ export const pageFaq: Record<string, ContentFaq[]> = {
     'How much data is shown?|Up to 1,000 rows and 100 columns.',
   ]),
   '/delete-pdf-pages': qa([
-    'How do I delete pages from a PDF?|Choose the PDF, type the pages you want to remove and select Delete pages.',
-    'Can I delete several pages at once?|Yes. Mix single pages and ranges, for example 2,4-6,9.',
+    'How do I delete pages from a PDF?|Choose the PDF, click the pages you want to remove and select Delete pages.',
+    'Can I delete several pages at once?|Yes. Click each one, or type single pages and ranges, for example 2,4-6,9.',
     'Can I delete every page?|No. At least one page has to stay in the PDF.',
   ]),
   '/doc-to-docx': qa([
@@ -85,8 +85,8 @@ export const pageFaq: Record<string, ContentFaq[]> = {
     'Which image formats can it find?|PNG, JPG, GIF, WebP, BMP and TIFF.',
   ]),
   '/extract-pdf-pages': qa([
-    'Can I save only certain pages of a PDF?|Yes. Type the pages you want and download them as a new PDF.',
-    'Can I pick pages that are not next to each other?|Yes. For example, type 1,4,8-10.',
+    'Can I save only certain pages of a PDF?|Yes. Click the pages you want and download them as a new PDF.',
+    'Can I pick pages that are not next to each other?|Yes. Click any pages you like, or type them, for example 1,4,8-10.',
     'Are the pages removed from my original?|No. Your original PDF is not changed.',
   ]),
   '/find-and-replace': qa([
@@ -223,8 +223,8 @@ export const pageFaq: Record<string, ContentFaq[]> = {
     'Can I download the clean text?|Yes. Copy it or save it as a TXT file.',
   ]),
   '/rotate-pdf': qa([
-    'Can I rotate just one page?|Yes. Type its page number before you rotate.',
-    'Can I rotate every page at once?|Yes. Leave the page box set to all.',
+    'Can I rotate just one page?|Yes. Click that page until it is the right way up.',
+    'Can I rotate every page at once?|Yes. Use Turn all left or Turn all right.',
     'Does this change my original PDF?|No. You download a new copy.',
   ]),
   '/rtf-editor': qa([
@@ -243,9 +243,9 @@ export const pageFaq: Record<string, ContentFaq[]> = {
     'Can I search the text afterwards?|Not yet. Run the PDF through PDF OCR to make it searchable.',
   ]),
   '/sign-pdf': qa([
-    'How do I add my signature to a PDF?|Choose the PDF, add a picture of your signature, pick the page and position, and download the signed copy.',
+    'How do I add my signature to a PDF?|Choose the PDF, draw, type or upload your signature, drag it into place and download the signed copy.',
     'Is this a digital signature?|No. It is a picture of your signature, without a certificate behind it. Some organizations ask for a certified signature.',
-    'Can I choose where it goes?|Yes. Pick the page, the position and the width.',
+    'Can I choose where it goes?|Yes. Go to the right page, drag the signature into place and pull its corner to change the size.',
   ]),
   '/sort-text': qa([
     'Can I sort a list alphabetically?|Yes. Choose A to Z, or Z to A for the reverse.',
@@ -263,9 +263,9 @@ export const pageFaq: Record<string, ContentFaq[]> = {
     'Is my text uploaded?|No. The check runs in your browser.',
   ]),
   '/split-pdf': qa([
-    'How do I split a PDF?|Choose the PDF, type the pages you want and select Split PDF. You can also save every page as its own file.',
-    'Can I take out pages 1, 3 and 5 to 7?|Yes. Type 1,3,5-7.',
-    'What happens when I separate every page?|You get one PDF for each page, together in a ZIP.',
+    'How do I split a PDF?|Choose the PDF, click the pages you want and select Split PDF. You can also save every page as its own file.',
+    'Can I take out pages 1, 3 and 5 to 7?|Yes. Click them, or type 1,3,5-7.',
+    'What happens when I save every page as its own PDF?|You get one PDF for each page, together in a ZIP.',
   ]),
   '/split-word-document': qa([
     'Where does the document split?|A new file starts at each heading of the level you choose.',

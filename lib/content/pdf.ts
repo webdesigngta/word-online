@@ -34,7 +34,7 @@ export const pdfContent: Record<string, ToolContent> = {
   ]),
   '/split-pdf': copy('Take the pages you need out of a PDF, or save every page as its own file.', [
     'Choose your PDF|Pick the document you want to split.',
-    'Choose how to split it|Type page numbers such as 1,3,5-7, or tick the option to separate every page.',
+    'Click the pages you want|They are saved together as one new PDF. Or choose to save every page as its own PDF.',
     'Download your files|A single PDF downloads directly. Several files arrive together in a ZIP.',
   ]),
   '/edit-pdf': copy('Click text in a PDF and change it on the page, then download the edited copy.', [
@@ -52,12 +52,16 @@ export const pdfContent: Record<string, ToolContent> = {
   ]),
   '/rotate-pdf': copy('Turn sideways or upside-down PDF pages the right way up.', [
     'Choose your PDF|Pick the file with pages that need turning.',
-    'Choose the pages and angle|Rotate every page, or type the page numbers you want, by 90, 180 or 270 degrees.',
+    'Click the pages to turn|Each click turns a page by a quarter. You can also turn every page at once.',
     'Download the result|Save the corrected PDF.',
+  ], [
+    'See it before you save|Every page is shown as a picture, so you know which way up it will be.',
+    'Each page on its own|Turn one page left and another upside down in the same go.',
+    'Nothing else changes|The text and pictures keep their full quality. Only the direction of the page is different.',
   ]),
   '/crop-pdf': copy('Trim the margins of a PDF, on every page or only the ones you choose.', [
     'Choose your PDF|Pick the document you want to trim.',
-    'Set the margins|Enter how many millimeters to trim from the top, right, bottom and left, and which pages to change.',
+    'Set the margins|Enter how many millimeters to trim from each side. The page shows what will be left.',
     'Download the cropped PDF|Save the new copy and check the edges.',
   ], [
     'All pages or just a few|Use the word all, single pages such as 1,3,5, or a range such as 2-6.',
@@ -65,27 +69,27 @@ export const pdfContent: Record<string, ToolContent> = {
     'Cropped parts are hidden, not erased|Cropping changes the visible area. Content outside it can still be in the file, so do not use cropping to remove private information.',
   ]),
   '/organize-pdf': copy('Change the order of the pages in a PDF.', [
-    'Choose your PDF|The current page order is filled in for you.',
-    'Type the new order|Rearrange the numbers, for example 3,1,2. Every page must appear once.',
+    'Choose your PDF|Every page appears as a small picture.',
+    'Drag the pages into order|Move a page with your mouse, use the arrows, or type the order, for example 3,1,2.',
     'Download the reordered PDF|Save the new file and check the sequence.',
   ], [
-    'See the current order first|The page sequence appears as soon as the PDF opens, so you only change what needs to move.',
+    'See every page|You move pictures of the pages, so you do not have to remember which number is which.',
     'No page gets lost|The tool checks that every original page appears exactly once before it creates the file.',
     'Need fewer pages?|Use Extract PDF Pages to keep a selection, or Delete PDF Pages to remove some.',
   ], [
-    'How do I reorder PDF pages?|Open the PDF, edit the list of page numbers and select Reorder pages.',
+    'How do I reorder PDF pages?|Open the PDF, drag the pages into the order you want and select Save new order.',
     'Can I leave out a page here?|No. Use Delete PDF Pages or Extract PDF Pages when you want fewer pages.',
     'Can I repeat a page?|No. Each page has to appear exactly once.',
   ]),
   '/delete-pdf-pages': copy('Remove the pages you do not need from a PDF and keep the rest.', [
     'Choose your PDF|Pick the document with pages to remove.',
-    'Type the pages to delete|Use single pages and ranges, for example 2,4-6.',
+    'Click the pages to delete|They turn red. You can also type page numbers, for example 2,4-6.',
     'Download the shorter PDF|Save a new copy without those pages.',
   ]),
   '/extract-pdf-pages': copy('Save only the pages you want from a PDF as a new file.', [
     'Choose your PDF|Pick the document that holds the pages you need.',
-    'Type the pages to keep|Use single pages and ranges, for example 1,4,8-10.',
-    'Download the new PDF|Pages are saved in the order you typed them.',
+    'Click the pages to keep|You can also type page numbers, for example 1,4,8-10.',
+    'Download the new PDF|It holds only the pages you picked.',
   ]),
   '/number-pdf-pages': copy('Add page numbers to every page of a PDF.', [
     'Choose your PDF|Pick the document that needs numbers.',
@@ -113,13 +117,13 @@ export const pdfContent: Record<string, ToolContent> = {
     'Can I make it lighter?|Yes. Use the opacity setting before you create the file.',
     'Can I use a diagonal watermark?|Yes. Corner to corner is the usual setting, and you can switch to straight across.',
   ]),
-  '/sign-pdf': copy('Place a picture of your signature on a PDF page and download the signed copy.', [
+  '/sign-pdf': copy('Draw, type or upload your signature, place it on the page and download the signed PDF.', [
     'Choose your PDF|Pick the document you need to sign.',
-    'Add your signature image|Upload a PNG or JPG, then choose the page, position and width.',
+    'Add your signature|Draw it, type your name or upload a picture. Then drag it to the right place.',
     'Download the signed PDF|Save the new copy and send it.',
   ], [
-    'Use your own handwriting|Sign a white sheet of paper, take a photo and upload it. A PNG with a clear background looks best.',
-    'Lands inside the page|Position and width are worked out from the page size, so the signature will not run off the edge.',
+    'Use your own handwriting|Sign with your mouse, finger or pen. You can also sign white paper, take a photo and upload it, and the paper color is removed.',
+    'Exactly where you put it|You see the page while you place your signature. Drag it anywhere, change its size, or add it to every page.',
     'A visible signature|This adds your signature as an image. It is not a certificate-based digital signature.',
   ]),
   '/protect-pdf': copy('Lock a PDF with a password so only people who know it can open the file.', [

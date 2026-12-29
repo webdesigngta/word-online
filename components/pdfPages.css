@@ -1,4 +1,4 @@
-.pgs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;max-height:640px;margin:0;padding:16px;overflow:auto;border-radius:12px;background:var(--wash);list-style:none}
+.pgs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:16px;max-height:640px;margin:0;padding:16px;overflow:auto;border-radius:12px;background:var(--wash);list-style:none}
 .pgs-grid li{position:relative;margin:0;padding:0}
 .pgs-card{position:relative;display:grid;gap:8px;align-content:start;width:100%;height:100%;padding:10px;border:2px solid transparent;border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}
 .pgs-card:hover:not(:disabled){border-color:#b9c5d8}
@@ -6,7 +6,7 @@
 .pgs-picture{position:relative;display:grid;place-items:center;align-self:center;width:100%;overflow:hidden;background:#fff}
 .pgs-card .pgs-picture{outline:1px solid var(--line)}
 .pgs-picture canvas{display:block;width:100%;height:100%;transition:transform .18s ease}
-.pgs-label{align-self:end;color:var(--ink);font-size:var(--fs-1);font-weight:600;text-align:center}
+.pgs-label{align-self:end;color:var(--ink);font-size:var(--fs-1);font-weight:600;text-align:center;white-space:nowrap}
 .pgs-tick{position:absolute;top:16px;right:16px;display:grid;place-items:center;width:28px;height:28px;border:1px solid #b9c5d8;border-radius:50%;background:#fff;color:var(--ink)}
 .pgs-card[aria-pressed="false"] .pgs-tick svg{display:none}
 .pgs-card[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-wash)}
@@ -20,6 +20,7 @@
 .pgs-grid li[data-over="after"]::before{right:-10px;left:auto}
 .pgs-move{display:flex;align-items:center;justify-content:space-between;align-self:end;gap:4px}
 .pgs-move .pgs-label{align-self:center}
+@media(max-width:700px){.pgs-move button{width:36px!important}}
 .pgs-move button,.pgs-turner button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid #c9d3e2;border-radius:10px;background:#fff;color:var(--ink);cursor:pointer}
 .pgs-move button:hover:not(:disabled),.pgs-turner button:hover:not(:disabled){border-color:var(--brand);color:var(--brand)}
 .pgs-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px}

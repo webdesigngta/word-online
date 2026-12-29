@@ -521,7 +521,7 @@ export const wordContent: Record<string, ToolContent> = {
   ], [
     'Familiar tools|Fonts, headings, lists, tables, images and links are in the toolbar.',
     'Saves as you go|A draft is kept in this browser, so a refresh does not lose your work.',
-    'Check complex files|Advanced Word layouts can be simplified. Keep your original until you have checked the new copy.',
+    'Your formatting stays|Fonts, colors, headings, numbered lists, tables and pictures are kept when you open and save. Text boxes, charts and tracked changes are not.',
   ], [
     'Can I edit a DOCX without Microsoft Word?|Yes. Open the file here, make your changes and download it.',
     'Do I need an account?|No.',
