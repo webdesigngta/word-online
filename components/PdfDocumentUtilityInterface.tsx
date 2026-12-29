@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Crop, Download, FileInput, FileUp, Layers, Trash2 } from 'lucide-react';
+import { PdfPagePreview, usePdfPictures } from '@/components/PdfPagePictures';
 import { trackToolEvent } from '@/lib/toolAnalytics';
 import type { PdfFormValue } from '@/tools/pdf/document';
 
@@ -9,6 +10,7 @@ export type PdfDocumentUtilityMode = 'crop-pdf' | 'pdf-form-filler' | 'flatten-p
 
 type FieldDescriptor = {
   name: string;
+  label: string;
   type: 'text' | 'checkbox' | 'select' | 'unsupported';
   options?: string[];
   value: PdfFormValue;
@@ -44,12 +46,17 @@ async function inspectPdfForm(file: File): Promise<{ pageCount: number; fields: 
   const pdfLib = await import('pdf-lib');
   const pdf = await pdfLib.PDFDocument.load(new Uint8Array(await file.arrayBuffer()));
   const fields = pdf.getForm().getFields().map((field): FieldDescriptor => {
-    if (field instanceof pdfLib.PDFTextField) return { name: field.getName(), type: 'text', value: field.getText() ?? '' };
-    if (field instanceof pdfLib.PDFCheckBox) return { name: field.getName(), type: 'checkbox', value: field.isChecked() };
-    if (field instanceof pdfLib.PDFRadioGroup) return { name: field.getName(), type: 'select', options: field.getOptions(), value: field.getSelected() ?? '' };
-    if (field instanceof pdfLib.PDFDropdown) return { name: field.getName(), type: 'select', options: field.getOptions(), value: field.getSelected()?.[0] ?? '' };
-    if (field instanceof pdfLib.PDFOptionList) return { name: field.getName(), type: 'select', options: field.getOptions(), value: field.getSelected()?.[0] ?? '' };
-    return { name: field.getName(), type: 'unsupported', value: '' };
+    const tip = field.acroField.dict.lookup(pdfLib.PDFName.of('TU'));
+    const hint = tip instanceof pdfLib.PDFString || tip instanceof pdfLib.PDFHexString ? tip.decodeText().trim() : '';
+    // Many forms name a box topmostSubform[0].Page1[0].FullName[0], so only the last part is shown, as words.
+    const last = (field.getName().split('.').pop() ?? '').replace(/\[\d+\]/g, '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').trim() || field.getName();
+    const label = hint || last[0].toUpperCase() + last.slice(1);
+    if (field instanceof pdfLib.PDFTextField) return { name: field.getName(), label, type: 'text', value: field.getText() ?? '' };
+    if (field instanceof pdfLib.PDFCheckBox) return { name: field.getName(), label, type: 'checkbox', value: field.isChecked() };
+    if (field instanceof pdfLib.PDFRadioGroup) return { name: field.getName(), label, type: 'select', options: field.getOptions(), value: field.getSelected() ?? '' };
+    if (field instanceof pdfLib.PDFDropdown) return { name: field.getName(), label, type: 'select', options: field.getOptions(), value: field.getSelected()?.[0] ?? '' };
+    if (field instanceof pdfLib.PDFOptionList) return { name: field.getName(), label, type: 'select', options: field.getOptions(), value: field.getSelected()?.[0] ?? '' };
+    return { name: field.getName(), label, type: 'unsupported', value: '' };
   });
   return { pageCount: pdf.getPageCount(), fields };
 }
@@ -70,6 +77,20 @@ export function PdfDocumentUtilityInterface({ mode, toolId }: { mode: PdfDocumen
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('Choose a PDF file to begin.');
   const [download, setDownload] = useState<DownloadState>(null);
+
+  const pictures = usePdfPictures(mode === 'flatten-pdf' ? null : file);
+  const [shownPage, setShownPage] = useState(1);
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+
+  useEffect(() => {
+    if (!pictures) return;
+    let stopped = false;
+    void pictures.getPage(Math.min(shownPage, pictures.numPages)).then((page) => {
+      const { width, height } = page.getViewport({ scale: 1 });
+      if (!stopped) setSize({ width, height });
+    }).catch(() => undefined);
+    return () => { stopped = true; };
+  }, [pictures, shownPage]);
 
   useEffect(() => () => {
     if (downloadUrlRef.current) URL.revokeObjectURL(downloadUrlRef.current);
@@ -95,6 +116,7 @@ export function PdfDocumentUtilityInterface({ mode, toolId }: { mode: PdfDocumen
       const inspected = await inspectPdfForm(next);
       setFile(next);
       setPageCount(inspected.pageCount);
+      setShownPage(1);
       setFields(inspected.fields);
       setValues(Object.fromEntries(inspected.fields.map((field) => [field.name, field.value])));
       setPageSelection('all');
@@ -191,8 +213,11 @@ export function PdfDocumentUtilityInterface({ mode, toolId }: { mode: PdfDocumen
     <input ref={inputRef} hidden type="file" accept="application/pdf,.pdf" onChange={(event)=>void chooseFile(event.target.files)} />
     <div className="pdu-drop"><Icon/><h2>{mode==='crop-pdf'?'Crop PDF pages':mode==='pdf-form-filler'?'Fill a PDF form':'Flatten PDF form fields'}</h2><p>{mode==='crop-pdf'?'Set top, right, bottom, and left crop margins for all or selected PDF pages.':mode==='pdf-form-filler'?'Detect interactive PDF fields, enter values, and create a filled copy in your browser.':'Bake interactive form field appearances into a non-editable PDF copy.'}</p><button className="pdu-btn primary" type="button" disabled={busy} onClick={()=>inputRef.current?.click()}><FileUp size={16}/>{file?'Choose another PDF':'Choose PDF'}</button></div>
     {file?<div className="pdu-file"><div><strong>{file.name}</strong><span>{formatBytes(file.size)} · {pageCount} {pageCount===1?'page':'pages'}{fields.length?` · ${fields.length} form fields`:''}</span></div><button className="pdu-btn" type="button" disabled={busy} onClick={reset}><Trash2 size={15}/>Reset</button></div>:null}
-    {file&&mode==='crop-pdf'?<div className="pdu-panel"><div className="pdu-field"><label htmlFor={`${toolId}-pages`}>Pages</label><input id={`${toolId}-pages`} className="pdu-input" value={pageSelection} disabled={busy} onChange={(event)=>setPageSelection(event.target.value)} placeholder="all or 1,3,5-7"/></div><div className="pdu-grid">{([['Top',top,setTop],['Right',right,setRight],['Bottom',bottom,setBottom],['Left',left,setLeft]] as const).map(([label,value,setter])=><div className="pdu-field" key={label}><label>{label} margin (mm)</label><input className="pdu-input" type="number" min="0" step="1" value={value} disabled={busy} onChange={(event)=>setter(Math.max(0,Number(event.target.value)||0))}/></div>)}</div><div className="pdu-help">Cropping hides the margins. The hidden parts are still inside the file, so do not use it to remove private text.</div></div>:null}
-    {file&&mode==='pdf-form-filler'?<div className="pdu-panel"><div className="pdu-form-list">{supportedFields.map((field)=><div className="pdu-form-row" key={field.name}><div className="pdu-name">{field.name}</div>{field.type==='checkbox'?<label className="pdu-checkbox"><input type="checkbox" checked={Boolean(values[field.name])} disabled={busy} onChange={(event)=>setFieldValue(field.name,event.target.checked)}/> Checked</label>:field.type==='select'?<select className="pdu-select" value={String(values[field.name]??'')} disabled={busy} onChange={(event)=>setFieldValue(field.name,event.target.value)}><option value="">Select…</option>{field.options?.map((option)=><option key={option} value={option}>{option}</option>)}</select>:<input className="pdu-input" value={String(values[field.name]??'')} disabled={busy} onChange={(event)=>setFieldValue(field.name,event.target.value)}/>}</div>)}</div>{fields.some((field)=>field.type==='unsupported')?<div className="pdu-help">{fields.filter((field)=>field.type==='unsupported').length} unsupported button/signature field(s) are left unchanged.</div>:null}<label className="pdu-checkbox"><input type="checkbox" checked={flattenAfterFill} disabled={busy} onChange={(event)=>setFlattenAfterFill(event.target.checked)}/> Flatten fields after filling</label></div>:null}
+    {file&&mode==='crop-pdf'?<div className="pdu-panel"><div className="pdu-field"><label htmlFor={`${toolId}-pages`}>Pages</label><input id={`${toolId}-pages`} className="pdu-input" value={pageSelection} disabled={busy} onChange={(event)=>{clearDownload();setPageSelection(event.target.value)}} placeholder="all or 1,3,5-7"/></div><div className="pdu-grid">{([['Top',top,setTop],['Right',right,setRight],['Bottom',bottom,setBottom],['Left',left,setLeft]] as const).map(([label,value,setter])=><div className="pdu-field" key={label}><label>{label} margin (mm)</label><input className="pdu-input" type="number" min="0" step="1" value={value} disabled={busy} onChange={(event)=>{clearDownload();setter(Math.max(0,Number(event.target.value)||0))}}/></div>)}</div><div className="pdu-help">Cropping hides the margins. The hidden parts are still inside the file, so do not use it to remove private text.</div></div>:null}
+    {file && pictures && mode === 'crop-pdf' ? <PdfPagePreview pdf={pictures} page={Math.min(shownPage, pictures.numPages)} onPage={setShownPage}>
+      {size && parsePages(pageSelection, pageCount)?.includes(Math.min(shownPage, pictures.numPages)) ? <span className="pgs-cut" style={{ top: `${(top * PT_PER_MM / size.height) * 100}%`, right: `${(right * PT_PER_MM / size.width) * 100}%`, bottom: `${(bottom * PT_PER_MM / size.height) * 100}%`, left: `${(left * PT_PER_MM / size.width) * 100}%` }} /> : null}
+    </PdfPagePreview> : null}
+    {file&&mode==='pdf-form-filler'?<div className="pdu-panel"><div className="pdu-form-list">{supportedFields.map((field)=><div className="pdu-form-row" key={field.name}><div className="pdu-name">{field.label}</div>{field.type==='checkbox'?<label className="pdu-checkbox"><input type="checkbox" checked={Boolean(values[field.name])} disabled={busy} onChange={(event)=>setFieldValue(field.name,event.target.checked)}aria-label={field.label}/> Yes</label>:field.type==='select'?<select className="pdu-select" aria-label={field.label} value={String(values[field.name]??'')} disabled={busy} onChange={(event)=>setFieldValue(field.name,event.target.value)}><option value="">Select…</option>{field.options?.map((option)=><option key={option} value={option}>{option}</option>)}</select>:<input className="pdu-input" aria-label={field.label} value={String(values[field.name]??'')} disabled={busy} onChange={(event)=>setFieldValue(field.name,event.target.value)}/>}</div>)}</div>{fields.some((field)=>field.type==='unsupported')?<div className="pdu-help">{fields.filter((field)=>field.type==='unsupported').length} button or signature boxes are left as they are.</div>:null}<label className="pdu-checkbox"><input type="checkbox" checked={flattenAfterFill} disabled={busy} onChange={(event)=>setFlattenAfterFill(event.target.checked)}/> Lock my answers so they cannot be changed</label></div>:null}
     {file&&mode==='flatten-pdf'?<div className="pdu-panel"><strong>{fields.length ? `${fields.length} interactive ${fields.length===1?'field':'fields'} will be flattened.` : 'This PDF has no form fields.'}</strong><div className="pdu-help">Your answers become part of the page and can no longer be edited. Keep the original in case you need to change something.</div></div>:null}
     <div className="pdu-actions"><button className="pdu-btn primary" type="button" disabled={!canRun} onClick={()=>void run()}><Icon size={16}/>{busy?'Working…':action}</button><span className="pdu-status" role="status">{status}</span></div>
     {download?<div className="pdu-output"><div><strong>{download.name}</strong><span>{formatBytes(download.size)}</span></div><a className="pdu-btn success" href={download.url} download={download.name} onClick={()=>trackToolEvent('tool_download',{toolId,outputType:'pdf'})}><Download size={16}/>Download PDF</a></div>:null}

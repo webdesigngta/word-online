@@ -84,7 +84,6 @@ function contentNodes(page: HTMLElement) {
 }
 
 function pageOverflows(page: HTMLElement) {
-  if (page.clientHeight > 0 && page.scrollHeight > page.clientHeight + 1) return true;
   const nodes = contentNodes(page);
   const last = nodes[nodes.length - 1];
   return Boolean(last && nodeBottom(last) > contentLimit(page) + 1);
@@ -144,7 +143,10 @@ function splitElement(page: HTMLElement, nextPage: HTMLElement, element: HTMLEle
   const total = textLength(element);
   if (total <= 1) return false;
 
-  const limit = contentLimit(page);
+  const whole = document.createRange();
+  whole.selectNodeContents(element);
+  // Space below the last line counts too, or the cut lands one word too late again and again.
+  const limit = contentLimit(page) - Math.max(0, element.getBoundingClientRect().bottom - rangeBottom(whole));
   let low = 1;
   let high = total - 1;
   let best = 0;
@@ -181,6 +183,7 @@ function splitElement(page: HTMLElement, nextPage: HTMLElement, element: HTMLEle
   const continuation = element.cloneNode(false) as HTMLElement;
   continuation.removeAttribute('id');
   continuation.dataset.fwoBlockContinuation = 'true';
+  continuation.style.breakBefore = '';
   continuation.appendChild(fragment);
   prepend(nextPage, continuation);
   return true;
@@ -227,6 +230,19 @@ function flow(root: HTMLElement) {
   while (index < pages.length && guard < 1500) {
     const page = pages[index];
 
+    // A paragraph with a page break before it starts a new sheet, and everything after it moves along.
+    const nodes = contentNodes(page);
+    const start = nodes.findIndex((node, place) => place > 0 && node instanceof HTMLElement && node.style.breakBefore === 'page');
+    if (start > 0) {
+      const sheet = makePage();
+      page.insertAdjacentElement('afterend', sheet);
+      nodes.slice(start).forEach((node) => sheet.appendChild(node));
+      const footer = page.querySelector(':scope > [data-fwo-footer]');
+      if (footer) sheet.appendChild(footer);
+      pages = directPages(root);
+      changed = true;
+    }
+
     while (pageOverflows(page) && guard < 1500) {
       guard += 1;
       let nextPage = pages[index + 1];
@@ -241,6 +257,11 @@ function flow(root: HTMLElement) {
 
       if (movable.length === 1) {
         const only = movable[0];
+        if (only instanceof HTMLElement && only.tagName === 'DIV' && only.querySelector(':scope > :is(p,table,ul,ol,h1,h2,h3,h4,h5,h6,div)')) {
+          only.replaceWith(...Array.from(only.childNodes));
+          changed = true;
+          continue;
+        }
         if (only instanceof HTMLElement && splitElement(page, nextPage, only)) {
           changed = true;
           continue;
@@ -248,7 +269,23 @@ function flow(root: HTMLElement) {
         break;
       }
 
-      prepend(nextPage, movable[movable.length - 1]);
+      // Pasted content can arrive in one box, which has to be opened before it can run over two sheets.
+      const box = movable[movable.length - 1];
+      if (box instanceof HTMLElement && box.tagName === 'DIV' && box.querySelector(':scope > :is(p,table,ul,ol,h1,h2,h3,h4,h5,h6,div)')) {
+        box.replaceWith(...Array.from(box.childNodes));
+        changed = true;
+        continue;
+      }
+
+      // A long paragraph fills this sheet before it carries on, unless it is the one being typed in.
+      const last = movable[movable.length - 1];
+      const typing = snapshot ? last.contains(snapshot.focusNode) : false;
+      if (!typing && last instanceof HTMLElement && last.tagName === 'P' && last.getBoundingClientRect().top < contentLimit(page) - 60 && splitElement(page, nextPage, last)) {
+        changed = true;
+        continue;
+      }
+
+      prepend(nextPage, last);
       changed = true;
     }
 

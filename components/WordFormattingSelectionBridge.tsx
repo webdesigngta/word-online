@@ -223,6 +223,8 @@ export function WordFormattingSelectionBridge() {
       return bookmarkRef.current;
     };
 
+    let caret: Range | null = null;
+
     const restore = (focus = true) => {
       restoringRef.current = true;
       const ok = restoreBookmark(editor, bookmarkRef.current, focus);
@@ -285,7 +287,23 @@ export function WordFormattingSelectionBridge() {
       });
     };
 
+    /** With only a caret and no selected words, a format applies to what is typed next. */
+    const atCaret = () => {
+      const range = rangeInside(editor);
+      if (range) return range.collapsed;
+      if (bookmarkRef.current || !caret || !editor.contains(caret.startContainer)) return false;
+      editor.focus({ preventScroll: true });
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(caret);
+      return true;
+    };
+
     const runCommand = (command: string, value?: string) => {
+      if (atCaret()) {
+        document.execCommand(command, false, value);
+        return;
+      }
       if (!bookmarkRef.current) remember();
       if (!bookmarkRef.current || !restore(true)) return;
       document.execCommand(command, false, value);
@@ -295,6 +313,12 @@ export function WordFormattingSelectionBridge() {
 
     const applyFontSize = (requested: number) => {
       const size = Math.min(96, Math.max(6, Math.round(requested * 2) / 2));
+      if (atCaret()) {
+        document.execCommand('insertHTML', false, `<span style="font-size:${size}pt">\u200b</span>`);
+        setReactInputValue(originalSizeInput, sizeText(size));
+        if (sizeTrigger) sizeTrigger.textContent = sizeText(size);
+        return;
+      }
       if (!bookmarkRef.current) remember();
       if (!bookmarkRef.current || !restore(true)) return;
 
@@ -434,6 +458,12 @@ export function WordFormattingSelectionBridge() {
 
     const onSelectionChange = () => {
       if (restoringRef.current) return;
+      const range = rangeInside(editor);
+      if (range?.collapsed) {
+        caret = range.cloneRange();
+        bookmarkRef.current = null;
+        return;
+      }
       const bookmark = bookmarkSelection(editor);
       if (!bookmark) return;
       bookmarkRef.current = bookmark;
@@ -461,7 +491,7 @@ export function WordFormattingSelectionBridge() {
       if (!command) return;
       event.preventDefault();
       event.stopPropagation();
-      remember();
+      if (!rangeInside(editor)?.collapsed) remember();
       runCommand(command);
     };
 

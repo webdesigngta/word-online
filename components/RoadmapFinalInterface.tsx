@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Download, FileUp, Search, Sparkles } from 'lucide-react';
 import { trackToolEvent } from '@/lib/toolAnalytics';
 import { OfficeFileTool } from '@/components/OfficeFileTool';
+import { cleanPdfText } from '@/tools/shared/pdfText';
 
 export type RoadmapFinalMode =
   | 'doc-to-pdf' | 'doc-viewer' | 'doc-to-docx'
@@ -11,9 +12,6 @@ export type RoadmapFinalMode =
   | 'pptx-editor' | 'pptx-viewer' | 'ppt-viewer' | 'ppt-to-pdf'
   | 'pdf-summarizer';
 
-function cleanText(value: string) {
-  return value.replace(/\r/g, '').replace(/[\t ]+\n/g, '\n').replace(/\n{4,}/g, '\n\n\n').trim();
-}
 
 function baseName(name: string) { return name.replace(/\.[^.]+$/, '') || 'document'; }
 const SPELLING_FIXES: Record<string, string> = {
@@ -68,14 +66,18 @@ type SentenceItem={text:string;page:number;index:number;score:number};
 const STOP=new Set('the a an and or but if then than to of in on for from by with as at is are was were be been being it its this that these those he she they we you i me my our your their not no do does did can could should would may might will just into over under about after before between during through because while where when what which who whom whose'.split(' '));
 function summarize(pages:string[],length:'short'|'medium'|'detailed') {
   const sentences:SentenceItem[]=[];let index=0;
-  pages.forEach((page,pageIndex)=>(page.replace(/\s+/g,' ').match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[]).map((s)=>s.trim()).filter((s)=>s.length>=35&&s.length<=650).forEach((text)=>sentences.push({text,page:pageIndex+1,index:index++,score:0})));
+  // Headings and table rows have no full stop. They stay apart, so they do not run into the sentence below them.
+  const joined=(page:string)=>page.split('\n').map((line)=>line.replace(/\s+/g,' ').trim()).filter(Boolean).reduce<string[]>((list,line)=>{const last=list[list.length-1];if(last&&!/[.!?:]["”’)]?$/.test(last)&&(last.length>=60||/^[\p{Ll},;)]/u.test(line)))list[list.length-1]=`${last} ${line}`;else list.push(line);return list},[]);
+  const found=pages.flatMap((page,pageIndex)=>joined(page).flatMap((line)=>line.split(/(?<=[.!?]["”’)]?)\s+(?=["“‘(]?[\p{Lu}\p{N}])/u)).map((text)=>({text:text.trim(),page:pageIndex+1})).filter(({text})=>text.length>=35&&text.length<=650));
+  const whole=found.filter(({text})=>/[.!?]["”’)]?$/.test(text));
+  (whole.length?whole:found).forEach((item)=>sentences.push({...item,index:index++,score:0}));
   const freq=new Map<string,number>(); sentences.forEach((s)=>(s.text.toLowerCase().match(/[a-z][a-z'-]{2,}/g)||[]).forEach((w)=>{if(!STOP.has(w))freq.set(w,(freq.get(w)||0)+1)}));
   const max=Math.max(1,...freq.values()); sentences.forEach((s)=>{const words=s.text.toLowerCase().match(/[a-z][a-z'-]{2,}/g)||[];s.score=words.filter((w)=>!STOP.has(w)).reduce((n,w)=>n+(freq.get(w)||0)/max,0)/Math.max(8,words.length)+(s.index<3?.35:s.page===1?.15:0)});
   const limit=Math.min(sentences.length,length==='short'?5:length==='medium'?10:18); return [...sentences].sort((a,b)=>b.score-a.score).slice(0,limit).sort((a,b)=>a.index-b.index);
 }
 function PdfSummarizer({toolId}:{toolId:string}){
   const inputRef=useRef<HTMLInputElement>(null);const[fileName,setFileName]=useState('');const[busy,setBusy]=useState(false);const[status,setStatus]=useState('Choose a text-based PDF to create a local extractive summary.');const[pages,setPages]=useState<string[]>([]);const[length,setLength]=useState<'short'|'medium'|'detailed'>('medium');const summary=useMemo(()=>summarize(pages,length),[pages,length]);
-  const open=async(file?:File)=>{if(!file)return;if(!(file.type==='application/pdf'||/\.pdf$/i.test(file.name))){setStatus('Choose a PDF file.');return}setBusy(true);setPages([]);setFileName(file.name);setStatus('Reading your PDF…');try{const pdfjs=await import('pdfjs-dist/legacy/build/pdf.mjs');const pdf=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const next:string[]=[];for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n);const content=await page.getTextContent();next.push(cleanText(content.items.map((item:unknown)=>item&&typeof item==='object'&&'str'in item?String((item as{str?:string}).str||''):'').join(' ')))}(pdf as unknown as {destroy?:()=>void}).destroy?.();if(!next.some(Boolean))throw new Error('No extractable text was found. Scanned PDFs should be processed with PDF OCR first.');setPages(next);setStatus(`Read ${next.length} ${next.length===1?'page':'pages'}.`);trackToolEvent('tool_success',{toolId,fileType:'pdf',outputType:'summary'})}catch(error){setPages([]);setStatus(error instanceof Error?error.message:'Could not summarize this PDF.');trackToolEvent('tool_error',{toolId,fileType:'pdf'})}finally{setBusy(false);if(inputRef.current)inputRef.current.value=''}};
+  const open=async(file?:File)=>{if(!file)return;if(!(file.type==='application/pdf'||/\.pdf$/i.test(file.name))){setStatus('Choose a PDF file.');return}setBusy(true);setPages([]);setFileName(file.name);setStatus('Reading your PDF…');try{const pdfjs=await import('pdfjs-dist/legacy/build/pdf.mjs');const pdf=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const next:string[]=[];for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n);const content=await page.getTextContent();next.push(content.items.map((item)=>'str'in item?`${cleanPdfText(item.str)}${item.hasEOL?'\n':''}`:'').join(''))}(pdf as unknown as {destroy?:()=>void}).destroy?.();if(!next.some(Boolean))throw new Error('No extractable text was found. Scanned PDFs should be processed with PDF OCR first.');setPages(next);setStatus(`Read ${next.length} ${next.length===1?'page':'pages'}.`);trackToolEvent('tool_success',{toolId,fileType:'pdf',outputType:'summary'})}catch(error){setPages([]);setStatus(error instanceof Error?error.message:'Could not summarize this PDF.');trackToolEvent('tool_error',{toolId,fileType:'pdf'})}finally{setBusy(false);if(inputRef.current)inputRef.current.value=''}};
   const summaryText=summary.map((s)=>`[p. ${s.page}] ${s.text}`).join('\n\n');const save=()=>{const blob=new Blob([summaryText],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`${baseName(fileName)}-summary.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);trackToolEvent('tool_download',{toolId,outputType:'txt'})};
   return <div className="rfi-tool"><style>{css}</style><input hidden ref={inputRef} type="file" accept="application/pdf,.pdf" onChange={(e)=>void open(e.target.files?.[0])}/><div className="rfi-head"><div><strong>PDF Summarizer</strong><span>{status}</span></div><div className="rfi-actions"><select className="rfi-select" value={length} onChange={(e)=>setLength(e.target.value as typeof length)}><option value="short">Short</option><option value="medium">Medium</option><option value="detailed">Detailed</option></select><button className="rfi-btn primary" disabled={busy} onClick={()=>inputRef.current?.click()}><FileUp size={16}/>{busy?'Reading…':fileName?'Choose another':'Choose PDF'}</button></div></div><div className="rfi-note"><Sparkles size={16}/>These sentences are quoted from your PDF. Nothing has been reworded.</div>{summary.length?<><div className="rfi-summary">{summary.map((s)=><p key={`${s.page}-${s.index}`}><span>p. {s.page}</span>{s.text}</p>)}</div><button className="rfi-btn primary" onClick={save}><Download size={16}/>Download summary</button></>:<button className="rfi-empty" onClick={()=>inputRef.current?.click()}><Search/><strong>Summarize a PDF locally</strong><span>Use PDF OCR first for scanned pages.</span></button>}</div>;
 }

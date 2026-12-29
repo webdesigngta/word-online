@@ -71,7 +71,7 @@ function inlineHtml(nodes: readonly LegacyNode[]): string {
     value = value.replace(/\s?\b(?:PAGEREF|TOC|REF|SEQ|INCLUDEPICTURE|MERGEFORMAT)\b\s+(?:\\?[*\w"]+\s*)*/g, (match) => (/\\/.test(match) ? '' : match));
     if (!value) return before;
     const style = node.formatting ?? {};
-    const color = /^#[0-9a-f]{6}$/i.test(style.color ?? '') && !/^#000000$/.test(style.color!) ? style.color : '';
+    const color = /^#[0-9a-f]{6}$/i.test(style.color ?? '') && !/^#000000$/.test(style.color!) && !(!style.backgroundColor && /^#f[0-9a-f]f[0-9a-f]f[0-9a-f]$/i.test(style.color!)) ? style.color : ''; // White words are for a dark cell, which old files do not pass on.
     const size = parseFloat(style.size ?? '');
     let html = escapeHtml(value).replace(/\n/g, '<br>');
     if (style.superscript) html = `<sup>${html}</sup>`;

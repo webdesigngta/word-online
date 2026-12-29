@@ -40,6 +40,14 @@ export interface Paragraph {
   code?: boolean;
   quote?: boolean;
   /** `id` is shared by the items of one list, so numbering starts again in the next list. */
+  /** In points. */
+  before?: number;
+  after?: number;
+  indent?: number;
+  firstLine?: number;
+  /** Line height as a multiple of the text size. */
+  line?: number;
+  background?: string;
   list?: { ordered: boolean; level: number; id: number };
 }
 
@@ -48,12 +56,17 @@ export interface TableCell {
   columns: number;
   rows: number;
   header: boolean;
+  background?: string;
+  middle?: boolean;
 }
 
 export interface Table {
   kind: 'table';
   rows: TableCell[][];
   columns: number;
+  /** How much of the table each column takes, adding up to 1. */
+  widths?: number[];
+  borderless?: boolean;
 }
 
 export type Block = Paragraph | Table | { kind: 'line' } | { kind: 'page-break' };
@@ -107,6 +120,20 @@ function styleOf(element: HTMLElement, inherited: InlineStyle): InlineStyle {
   const font = (css.fontFamily || element.getAttribute('face') || '').split(',')[0].replace(/["']/g, '').trim();
   if (font && !/^(?:serif|sans-serif|monospace|system-ui|inherit|initial)$/i.test(font)) style.font = font;
   return style;
+}
+
+function spacingOf(element: HTMLElement): Pick<Paragraph, 'before' | 'after' | 'indent' | 'firstLine' | 'line' | 'background'> {
+  const css = element.style;
+  const size = (value: string) => {
+    const match = /^(-?[\d.]+)(pt|px)$/.exec(value);
+    return match ? Number(match[1]) * (match[2] === 'px' ? 0.75 : 1) : undefined;
+  };
+  const line = /^[\d.]+$/.test(css.lineHeight) ? Number(css.lineHeight) : /%$/.test(css.lineHeight) ? parseFloat(css.lineHeight) / 100 : 0;
+  const found = {
+    before: size(css.marginTop), after: size(css.marginBottom), indent: size(css.marginLeft) || undefined, firstLine: size(css.textIndent) || undefined,
+    line: line > 0.5 && line < 6 ? line : undefined, background: hexColor(css.backgroundColor),
+  };
+  return Object.fromEntries(Object.entries(found).filter(([, value]) => value !== undefined));
 }
 
 async function readPicture(element: HTMLImageElement): Promise<PicturePiece | null> {
@@ -168,7 +195,7 @@ export async function htmlToBlocks(html: string): Promise<Block[]> {
   const root = new DOMParser().parseFromString(html, 'text/html').body;
   let lists = 0;
 
-  type Context = Pick<Paragraph, 'heading' | 'align' | 'code' | 'quote' | 'list'>;
+  type Context = Pick<Paragraph, 'heading' | 'align' | 'code' | 'quote' | 'list' | 'before' | 'after' | 'indent' | 'firstLine' | 'line' | 'background'>;
 
   const readBlocks = async (parent: HTMLElement, context: Context, inherited: InlineStyle): Promise<Block[]> => {
     const blocks: Block[] = [];
@@ -223,6 +250,7 @@ export async function htmlToBlocks(html: string): Promise<Block[]> {
         if (/^(?:left|center|right|justify)$/.test(align)) inner.align = align as Alignment;
         const heading = /^h([1-6])$/.exec(tag);
         if (heading) inner.heading = Number(heading[1]);
+        Object.assign(inner, spacingOf(element));
         if (tag === 'pre') inner.code = true;
         if (tag === 'blockquote') inner.quote = true;
         const found = await readBlocks(element, inner, next);
@@ -245,7 +273,7 @@ export async function htmlToBlocks(html: string): Promise<Block[]> {
     const blocks: Block[] = [];
     for (const item of Array.from(element.children) as HTMLElement[]) {
       if (/^(?:UL|OL)$/.test(item.tagName)) blocks.push(...await readList(item, style, list));
-      else blocks.push(...await readBlocks(item, { list }, styleOf(item, style)));
+      else blocks.push(...await readBlocks(item, { list, ...spacingOf(item) }, styleOf(item, style)));
     }
     return blocks;
   };
@@ -260,6 +288,8 @@ export async function htmlToBlocks(html: string): Promise<Block[]> {
         const align = cell.style.textAlign || cell.getAttribute('align') || '';
         cells.push({
           header,
+          background: hexColor(cell.style.backgroundColor || cell.getAttribute('bgcolor') || ''),
+          middle: cell.style.verticalAlign === 'middle',
           columns: Math.max(1, Math.min(60, cell.colSpan || 1)),
           rows: Math.max(1, Math.min(1000, cell.rowSpan || 1)),
           blocks: await readBlocks(cell, /^(?:left|center|right|justify)$/.test(align) ? { align: align as Alignment } : {}, styleOf(cell, style)),
@@ -270,7 +300,11 @@ export async function htmlToBlocks(html: string): Promise<Block[]> {
     const before = caption ? await readBlocks(caption, {}, style) : [];
     if (!rows.length) return before;
     const columns = Math.max(...rows.map((row) => row.reduce((sum, cell) => sum + cell.columns, 0)));
-    return [...before, { kind: 'table', rows, columns }];
+    const parts = Array.from(element.querySelectorAll<HTMLElement>(':scope > colgroup > col')).map((column) => (/%$/.test(column.style.width) ? parseFloat(column.style.width) : 0));
+    const total = parts.reduce((sum, part) => sum + part, 0);
+    const widths = parts.length === columns && parts.every((part) => part > 0) ? parts.map((part) => part / total) : undefined;
+    const first = element.querySelector<HTMLElement>('td,th');
+    return [...before, { kind: 'table', rows, columns, widths, borderless: first?.style.borderStyle === 'none' || undefined }];
   };
 
   return readBlocks(root, {}, {});

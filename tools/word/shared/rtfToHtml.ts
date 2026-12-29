@@ -26,6 +26,7 @@ interface Picture {
   mime: string;
   hex: string;
   width: number;
+  scale: number;
 }
 
 const MAX_INPUT = 25 * 1024 * 1024;
@@ -200,7 +201,7 @@ export function rtfToHtml(input: string): { html: string; warnings: WordWarning[
       if (!warnings.some((item) => item.code === 'RTF_PICTURE_OMITTED')) warnings.push({ code: 'RTF_PICTURE_OMITTED', message: 'Some pictures use a format browsers cannot show and were omitted.' });
       return;
     }
-    const width = finished.width > 0 ? ` width="${Math.round(finished.width)}"` : '';
+    const width = finished.width > 0 ? ` width="${Math.round(finished.width * finished.scale)}"` : '';
     paragraph += `<img alt=""${width} src="data:${finished.mime};base64,${hexToBase64(finished.hex)}">`;
   };
 
@@ -274,9 +275,10 @@ export function rtfToHtml(input: string): { html: string; warnings: WordWarning[
     else if (word === 'fldrslt') {
       const link = /HYPERLINK\s+"([^"]+)"/i.exec(field)?.[1] ?? '';
       state.link = /^(?:https?:|mailto:)/i.test(link) ? link : '';
-    } else if (word === 'pict') picture = { depth: stack.length, mime: '', hex: '', width: 0 };
+    } else if (word === 'pict') picture = { depth: stack.length, mime: '', hex: '', width: 0, scale: 1 };
     else if (picture) {
-      if (word === 'pngblip') picture.mime = 'image/png';
+      if (word === 'picscalex' && value) picture.scale = value / 100;
+      else if (word === 'pngblip') picture.mime = 'image/png';
       else if (word === 'jpegblip') picture.mime = 'image/jpeg';
       else if (word === 'picwgoal' && value) picture.width = value / 15;
     } else if (word === 'b') state.bold = value !== 0;

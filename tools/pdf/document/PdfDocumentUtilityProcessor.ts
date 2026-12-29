@@ -110,12 +110,16 @@ export class PdfDocumentUtilityProcessor implements DocumentProcessor<PdfDocumen
         for (const pageNumber of pages) {
           const page = pdf.getPage(pageNumber - 1);
           const box = page.getCropBox();
-          const croppedWidth = box.width - margins.left - margins.right;
-          const croppedHeight = box.height - margins.top - margins.bottom;
+          // Pages saved sideways are turned back when shown, so the edges people see are not the stored ones.
+          const seen = [margins.top, margins.right, margins.bottom, margins.left];
+          const turns = ((Math.round(page.getRotation().angle / 90) % 4) + 4) % 4;
+          const [top, right, bottom, left] = seen.map((_, edge) => seen[(edge + turns) % 4]);
+          const croppedWidth = box.width - left - right;
+          const croppedHeight = box.height - top - bottom;
           if (croppedWidth < 36 || croppedHeight < 36) {
             throw new Error(`Crop margins are too large for page ${pageNumber}`);
           }
-          page.setCropBox(box.x + margins.left, box.y + margins.bottom, croppedWidth, croppedHeight);
+          page.setCropBox(box.x + left, box.y + bottom, croppedWidth, croppedHeight);
         }
         return { success: true, data: await pdf.save(), pageCount, fieldCount: 0, changedFields: 0, errors: [] };
       }

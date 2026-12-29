@@ -72,8 +72,20 @@ export function markdownToHtml(markdown: string) {
   let list: 'ul' | 'ol' | null = null;
   let code = false;
   const closeList = () => { if (list) { html.push(`</${list}>`); list = null; } };
+  const cells = (line: string) => line.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((cell) => cell.trim().replace(/\\\|/g, '|'));
 
-  for (const line of lines) {
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (!code && line.includes('|') && /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(lines[index + 1] ?? '') && (lines[index + 1] ?? '').includes('|')) {
+      closeList();
+      const head = cells(line);
+      const rows: string[][] = [];
+      index += 2;
+      while (index < lines.length && lines[index].includes('|')) { rows.push(cells(lines[index])); index += 1; }
+      index -= 1;
+      html.push(`<table><thead><tr>${head.map((cell) => `<th>${inlineMarkdown(cell)}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${head.map((_, column) => `<td>${inlineMarkdown(row[column] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
+      continue;
+    }
     if (/^```/.test(line)) {
       closeList();
       html.push(code ? '</code></pre>' : '<pre><code>');

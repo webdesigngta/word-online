@@ -1,5 +1,6 @@
 'use client';
 
+import { downloadLegacyDoc } from '@/components/LegacyDocDownload';
 import { ChevronDown, Download, FileText, FileType2, LayoutGrid, Printer } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -24,47 +25,6 @@ function legacyFileAction(label: string) {
       .find((button) => button.textContent?.trim() === label);
     item?.click();
   }, 0);
-}
-
-function downloadLegacyDoc() {
-  const editor = editorElement();
-  if (!editor) return;
-
-  const title = documentTitle();
-  const content = editor.innerHTML;
-  const safeTitle = title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const wordHtml = `<!DOCTYPE html>
-<html xmlns:o="urn:schemas-microsoft-com:office:office"
-      xmlns:w="urn:schemas-microsoft-com:office:word"
-      xmlns="http://www.w3.org/TR/REC-html40">
-<head>
-<meta charset="utf-8">
-<meta name="ProgId" content="Word.Document">
-<meta name="Generator" content="Free Word Online">
-<title>${safeTitle}</title>
-<style>
-  @page { size: 8.5in 11in; margin: 1in; }
-  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; color: #202124; }
-  table { border-collapse: collapse; }
-  td, th { border: 1px solid #c7c7c7; padding: 4px 6px; }
-  img { max-width: 100%; height: auto; }
-  .fwo-checklist { list-style: none; padding-left: 0; }
-  .fwo-checklist li[data-checked='true']::before { content: '☑ '; }
-  .fwo-checklist li[data-checked='false']::before { content: '☐ '; }
-</style>
-</head>
-<body>${content}</body>
-</html>`;
-
-  const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = `${title}.doc`;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function downloadText() {

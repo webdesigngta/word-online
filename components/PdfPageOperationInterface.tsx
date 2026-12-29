@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Download, FileOutput, FileUp, RotateCcw, Trash2 } from 'lucide-react';
+import { Download, FileOutput, FileUp, RotateCcw, RotateCw, Trash2 } from 'lucide-react';
+import { PdfPageGrid, usePdfPictures } from '@/components/PdfPagePictures';
 import { trackToolEvent } from '@/lib/toolAnalytics';
 
 export type PdfPageOperationMode = 'rotate-pdf' | 'delete-pdf-pages' | 'extract-pdf-pages' | 'organize-pdf';
@@ -16,12 +17,9 @@ function formatBytes(value: number) {
   return `${(value / 1024 / 1024).toFixed(1)} MB`;
 }
 
-function parsePageSelection(value: string, pageCount: number, allowAll = false): PageSelection {
+function parsePageSelection(value: string, pageCount: number): PageSelection {
   const normalized = value.trim().toLowerCase();
-  if (allowAll && normalized === 'all') {
-    return { pages: Array.from({ length: pageCount }, (_, index) => index + 1), error: null };
-  }
-  if (!normalized) return { pages: [], error: 'Enter one or more page numbers.' };
+  if (!normalized) return { pages: [], error: null };
   const pages: number[] = [];
   for (const token of normalized.split(',').map((part) => part.trim()).filter(Boolean)) {
     const rangeMatch = /^(\d+)\s*-\s*(\d+)$/.exec(token);
@@ -41,19 +39,32 @@ function parsePageSelection(value: string, pageCount: number, allowAll = false):
   return { pages, error: pages.length ? null : 'Enter one or more page numbers.' };
 }
 
+/** Writes 1,2,3,7 as 1-3,7. */
+function pageText(pages: readonly number[]): string {
+  const parts: string[] = [];
+  for (let index = 0; index < pages.length; index += 1) {
+    let end = index;
+    while (pages[end + 1] === pages[end] + 1) end += 1;
+    parts.push(end - index > 1 ? `${pages[index]}-${pages[end]}` : pages.slice(index, end + 1).join(','));
+    index = end;
+  }
+  return parts.join(',');
+}
+
 export function PdfPageOperationInterface({ mode, toolId }: { mode: PdfPageOperationMode; toolId: string }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [pageCount, setPageCount] = useState(0);
-  const [selectionText, setSelectionText] = useState(mode === 'rotate-pdf' ? 'all' : '1');
-  const [rotation, setRotation] = useState<90 | 180 | 270>(90);
+  const [selectionText, setSelectionText] = useState('');
+  const [turns, setTurns] = useState<Record<number, number>>({});
+  const pictures = usePdfPictures(file);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('Choose a PDF file to begin.');
   const [download, setDownload] = useState<DownloadState>(null);
 
   const selection = useMemo(
-    () => pageCount ? parsePageSelection(selectionText, pageCount, mode === 'rotate-pdf') : { pages: [], error: null },
-    [mode, pageCount, selectionText],
+    () => pageCount ? parsePageSelection(selectionText, pageCount) : { pages: [], error: null },
+    [pageCount, selectionText],
   );
 
   const organizeValid = mode !== 'organize-pdf' || (
@@ -85,8 +96,8 @@ export function PdfPageOperationInterface({ mode, toolId }: { mode: PdfPageOpera
       setFile(next);
       setPageCount(count);
       if (mode === 'organize-pdf') setSelectionText(Array.from({ length: count }, (_, index) => index + 1).join(','));
-      else if (mode === 'rotate-pdf') setSelectionText('all');
-      else setSelectionText('1');
+      else setSelectionText('');
+      setTurns({});
       setStatus(`${count} ${count === 1 ? 'page' : 'pages'} ready.`);
       trackToolEvent('tool_start', { toolId, fileType: 'pdf', metadata: { pageCount: count } });
     } catch (error) {
@@ -97,28 +108,46 @@ export function PdfPageOperationInterface({ mode, toolId }: { mode: PdfPageOpera
 
   function reset() {
     if (download) URL.revokeObjectURL(download.url);
-    setDownload(null); setFile(null); setPageCount(0); setSelectionText(mode === 'rotate-pdf' ? 'all' : '1'); setStatus('Choose a PDF file to begin.');
+    setDownload(null); setFile(null); setPageCount(0); setSelectionText(''); setTurns({}); setStatus('Choose a PDF file to begin.');
     if (inputRef.current) inputRef.current.value = '';
   }
 
+  function change(next: () => void) {
+    if (download) { URL.revokeObjectURL(download.url); setDownload(null); }
+    next();
+  }
+
+  function pick(page: number) {
+    const picked = selection.pages.includes(page) ? selection.pages.filter((item) => item !== page) : [...selection.pages, page].sort((a, b) => a - b);
+    change(() => setSelectionText(pageText(picked)));
+  }
+
+  function turn(pages: readonly number[], by: number) {
+    change(() => setTurns((current) => ({ ...current, ...Object.fromEntries(pages.map((page) => [page, (current[page] ?? 0) + by])) })));
+  }
+
+  const turned = [90, 180, 270].map((degrees) => ({ degrees: degrees as 90 | 180 | 270, pages: Object.keys(turns).map(Number).filter((page) => ((turns[page] % 360) + 360) % 360 === degrees) })).filter((item) => item.pages.length);
+  const everyPage = Array.from({ length: pageCount }, (_, index) => index + 1);
+  const ready = mode === 'rotate-pdf' ? turned.length > 0 : !selection.error && selection.pages.length > 0 && organizeValid;
+
   async function run() {
-    if (!file || !pageCount || selection.error || !organizeValid || busy) return;
+    if (!file || !pageCount || !ready || busy) return;
     if (mode === 'delete-pdf-pages' && selection.pages.length >= pageCount) {
       setStatus('At least one page must remain after deletion.');
       return;
     }
-    setBusy(true); setStatus('Processing pages in your browser…');
+    setBusy(true); setStatus('Making your new PDF…');
     if (download) { URL.revokeObjectURL(download.url); setDownload(null); }
     try {
       const { pdfEditorProcessor } = await import('@/tools/pdf');
-      const operation = mode === 'rotate-pdf'
-        ? { type: 'rotate-pages' as const, pages: selection.pages, degrees: rotation }
-        : mode === 'delete-pdf-pages'
+      const operations = mode === 'rotate-pdf'
+        ? turned.map((item) => ({ type: 'rotate-pages' as const, pages: item.pages, degrees: item.degrees }))
+        : [mode === 'delete-pdf-pages'
           ? { type: 'delete-pages' as const, pages: selection.pages }
           : mode === 'extract-pdf-pages'
             ? { type: 'extract-pages' as const, pages: selection.pages }
-            : { type: 'reorder-pages' as const, pages: selection.pages };
-      const result = await pdfEditorProcessor.process(file as never, { operations: [operation] });
+            : { type: 'reorder-pages' as const, pages: selection.pages }];
+      const result = await pdfEditorProcessor.process(file as never, { operations });
       if (!result.success || !result.output) throw new Error(result.errors[0]?.message || 'PDF operation failed.');
       const suffix = mode === 'rotate-pdf' ? 'rotated' : mode === 'delete-pdf-pages' ? 'pages-removed' : mode === 'extract-pdf-pages' ? 'extracted' : 'organized';
       const name = `${file.name.replace(/\.pdf$/i, '') || 'document'}-${suffix}.pdf`;
@@ -132,12 +161,15 @@ export function PdfPageOperationInterface({ mode, toolId }: { mode: PdfPageOpera
     } finally { setBusy(false); }
   }
 
-  const label = mode === 'rotate-pdf' ? 'Rotate pages' : mode === 'delete-pdf-pages' ? 'Delete pages' : mode === 'extract-pdf-pages' ? 'Extract pages' : 'Reorder pages';
-  const help = mode === 'organize-pdf'
-    ? `Enter every page exactly once in the new order. Example: ${pageCount >= 4 ? '4,1,2,3' : '2,1'}`
-    : mode === 'rotate-pdf'
-      ? 'Enter all, a page number, or ranges such as 1,3,5-7.'
-      : 'Enter page numbers or ranges such as 1,3,5-7.';
+  const label = mode === 'rotate-pdf' ? 'Save rotated PDF' : mode === 'delete-pdf-pages' ? 'Delete pages' : mode === 'extract-pdf-pages' ? 'Extract pages' : 'Save new order';
+  const count = selection.pages.length;
+  const guide = mode === 'rotate-pdf'
+    ? 'Click a page to turn it, or turn every page at once.'
+    : mode === 'organize-pdf'
+      ? 'Drag a page to its new place, or use the arrows.'
+      : mode === 'delete-pdf-pages'
+        ? count ? `${count} ${count === 1 ? 'page' : 'pages'} will be removed.` : 'Click the pages you want to remove.'
+        : count ? `${count} ${count === 1 ? 'page' : 'pages'} will be saved.` : 'Click the pages you want to keep.';
 
   return <div className="pdf-page-op">
     <style>{`
@@ -146,8 +178,22 @@ export function PdfPageOperationInterface({ mode, toolId }: { mode: PdfPageOpera
     <input ref={inputRef} hidden type="file" accept="application/pdf,.pdf" onChange={(event)=>void chooseFile(event.target.files)} />
     <div className="pdf-page-op-drop"><FileUp/><h2>Choose a PDF file</h2><p>Read the page count, choose the pages, and create a new PDF without changing the original.</p><button type="button" className="pdf-page-op-button primary" disabled={busy} onClick={()=>inputRef.current?.click()}><FileUp size={16}/>{file?'Choose other files':'Choose PDF'}</button></div>
     {file?<div className="pdf-page-op-file"><div><strong>{file.name}</strong><span>{formatBytes(file.size)} · {pageCount} {pageCount===1?'page':'pages'}</span></div><button type="button" className="pdf-page-op-button" disabled={busy} onClick={reset}><Trash2 size={15}/>Clear</button></div>:null}
-    {file?<div className="pdf-page-op-controls"><div className="pdf-page-op-field"><label htmlFor={`${toolId}-pages`}>{mode==='organize-pdf'?'New page order':'Pages'}</label><input id={`${toolId}-pages`} value={selectionText} onChange={(event)=>setSelectionText(event.target.value)} disabled={busy} placeholder={mode==='rotate-pdf'?'all or 1,3,5-7':'1,3,5-7'}/></div>{mode==='rotate-pdf'?<div className="pdf-page-op-field"><label htmlFor={`${toolId}-rotation`}>Rotation</label><select id={`${toolId}-rotation`} value={rotation} onChange={(event)=>setRotation(Number(event.target.value) as 90|180|270)} disabled={busy}><option value={90}>90° clockwise</option><option value={180}>180°</option><option value={270}>270° clockwise</option></select></div>:<div/>}<div className="pdf-page-op-help">{help}</div>{selection.error?<div className="pdf-page-op-error">{selection.error}</div>:null}{mode==='organize-pdf'&&!organizeValid&&!selection.error?<div className="pdf-page-op-error">The new order must contain every page exactly once.</div>:null}</div>:null}
-    <div className="pdf-page-op-actions"><button type="button" className="pdf-page-op-button primary" disabled={!file||busy||Boolean(selection.error)||!organizeValid} onClick={()=>void run()}>{busy?<RotateCcw size={16}/>:<FileOutput size={16}/>} {busy?'Processing…':label}</button><span className="pdf-page-op-status" aria-live="polite">{status}</span></div>
+    {file ? <div className="pgs-tools">
+      <p>{guide}</p>
+      {mode === 'rotate-pdf' ? <><button type="button" className="pdf-page-op-button" disabled={busy} onClick={() => turn(everyPage, -90)}><RotateCcw size={16} />Turn all left</button><button type="button" className="pdf-page-op-button" disabled={busy} onClick={() => turn(everyPage, 90)}><RotateCw size={16} />Turn all right</button></> : null}
+      {mode === 'organize-pdf' ? <button type="button" className="pdf-page-op-button" disabled={busy} onClick={() => change(() => setSelectionText([...everyPage].reverse().join(',')))}>Reverse order</button> : null}
+    </div> : null}
+    {file && pictures ? (
+      mode === 'rotate-pdf' ? <PdfPageGrid kind="turn" pdf={pictures} turns={turns} disabled={busy} onTurn={(page) => turn([page], 90)} />
+        : mode === 'organize-pdf' ? <PdfPageGrid kind="order" pdf={pictures} order={organizeValid ? selection.pages : everyPage} disabled={busy} onOrder={(order) => change(() => setSelectionText(order.join(',')))} />
+          : <PdfPageGrid kind="pick" pdf={pictures} picked={selection.pages} tone={mode === 'delete-pdf-pages' ? 'remove' : 'keep'} disabled={busy} onPick={pick} />
+    ) : null}
+    {file && mode !== 'rotate-pdf' ? <div className="pdf-page-op-field">
+      <label htmlFor={`${toolId}-pages`}>{mode === 'organize-pdf' ? 'Or type the new order' : 'Or type page numbers'}</label>
+      <input id={`${toolId}-pages`} value={selectionText} onChange={(event) => change(() => setSelectionText(event.target.value))} disabled={busy} placeholder={mode === 'organize-pdf' ? '3,1,2' : '1,3,5-7'} />
+      {selection.error ? <div className="pdf-page-op-error">{selection.error}</div> : mode === 'organize-pdf' && !organizeValid ? <div className="pdf-page-op-error">The new order must contain every page exactly once.</div> : null}
+    </div> : null}
+    <div className="pdf-page-op-actions"><button type="button" className="pdf-page-op-button primary" disabled={!file||busy||!ready} onClick={()=>void run()}>{busy?<RotateCcw size={16}/>:<FileOutput size={16}/>} {busy?'Processing…':label}</button><span className="pdf-page-op-status" aria-live="polite">{status}</span></div>
     {download?<div className="pdf-page-op-output"><div className="pdf-page-op-output-main"><FileOutput size={20}/><div><strong>{download.name}</strong><span>{formatBytes(download.size)}</span></div></div><a className="pdf-page-op-button success" href={download.url} download={download.name} onClick={()=>trackToolEvent('tool_download',{toolId,outputType:'pdf'})}><Download size={16}/>Download PDF</a></div>:null}
   </div>;
 }

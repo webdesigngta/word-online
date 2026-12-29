@@ -1,4 +1,4 @@
-import { addHiddenText, isPlainLatin, textPicture } from '@/tools/shared/pdfTextLayer';
+import { addHiddenText, isPlainLatin, textPicture, seenPageMatrix } from '@/tools/shared/pdfTextLayer';
 import type { DocumentProcessor, DocumentRegistry } from '../../../core/document-engine/registry/documentRegistry';
 import type { File } from '../../../core/document-engine/types/File';
 import { MAX_PDF_FILE_SIZE, validatePdfFile } from '../shared/pdfValidator';
@@ -110,6 +110,14 @@ async function reorderPages(pdfDocument: any, pages: readonly number[]): Promise
 async function applyOperation(pdfDocument: any, operation: PdfEditorOperation, pageCount: number): Promise<any> {
   const pdfLib = await import('pdf-lib');
   const pages = pdfDocument.getPages();
+  if ('seen' in operation && operation.seen && pages[operation.page - 1]) {
+    const page = pages[operation.page - 1];
+    const [a, b, c, d, e, f] = seenPageMatrix(page);
+    page.pushOperators(pdfLib.pushGraphicsState(), pdfLib.concatTransformationMatrix(a, b, c, d, e, f));
+    const result = await applyOperation(pdfDocument, { ...operation, seen: false }, pageCount);
+    page.pushOperators(pdfLib.popGraphicsState());
+    return result;
+  }
   switch (operation.type) {
     case 'rotate-pages': {
       const selected = pageNumbers(operation.pages, pageCount);
