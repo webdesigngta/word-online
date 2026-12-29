@@ -81,7 +81,7 @@ export function LegacyFormatInterface({ mode }: { mode: LegacyFormatMode }) {
     setBusy(true);
     setStatus('Building your updated document…');
     try {
-      const result = config.odt ? await saveHtmlAsOdt(currentHtml(), fileName) : saveHtmlAsRtf(currentHtml(), fileName);
+      const result = config.odt ? await saveHtmlAsOdt(currentHtml(), fileName) : await saveHtmlAsRtf(currentHtml(), fileName);
       downloadDocumentBlob(result.blob, result.name);
       setWarnings([...result.warnings]);
       setDirty(false);

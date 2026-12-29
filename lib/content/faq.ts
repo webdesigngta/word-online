@@ -55,8 +55,8 @@ export const pageFaq: Record<string, ContentFaq[]> = {
     'How much data is shown?|Up to 1,000 rows and 100 columns.',
   ]),
   '/delete-pdf-pages': qa([
-    'How do I delete pages from a PDF?|Choose the PDF, type the pages you want to remove and select Delete pages.',
-    'Can I delete several pages at once?|Yes. Mix single pages and ranges, for example 2,4-6,9.',
+    'How do I delete pages from a PDF?|Choose the PDF, click the pages you want to remove and select Delete pages.',
+    'Can I delete several pages at once?|Yes. Click each one, or type single pages and ranges, for example 2,4-6,9.',
     'Can I delete every page?|No. At least one page has to stay in the PDF.',
   ]),
   '/doc-to-docx': qa([
@@ -85,8 +85,8 @@ export const pageFaq: Record<string, ContentFaq[]> = {
     'Which image formats can it find?|PNG, JPG, GIF, WebP, BMP and TIFF.',
   ]),
   '/extract-pdf-pages': qa([
-    'Can I save only certain pages of a PDF?|Yes. Type the pages you want and download them as a new PDF.',
-    'Can I pick pages that are not next to each other?|Yes. For example, type 1,4,8-10.',
+    'Can I save only certain pages of a PDF?|Yes. Click the pages you want and download them as a new PDF.',
+    'Can I pick pages that are not next to each other?|Yes. Click any pages you like, or type them, for example 1,4,8-10.',
     'Are the pages removed from my original?|No. Your original PDF is not changed.',
   ]),
   '/find-and-replace': qa([
@@ -189,12 +189,12 @@ export const pageFaq: Record<string, ContentFaq[]> = {
   ]),
   '/ppt-viewer': qa([
     'Can I open an old .ppt file online?|Yes. The text of files from PowerPoint 97 to 2003 is shown slide by slide.',
-    'Will the slides look the same as in PowerPoint?|No. You see the text only, without pictures, drawings or animations.',
-    'Can I save what I see?|Yes. Use PowerPoint to PDF to keep a copy of the text.',
+    'Will the slides look the same as in PowerPoint?|PPTX files are shown with their pictures, tables and colors. Old .ppt files show the text only.',
+    'Can I save what I see?|Yes. Use PowerPoint to PDF to keep a copy.',
   ]),
   '/pptx-viewer': qa([
-    'Can I open a PPTX without PowerPoint?|Yes. The text of every slide is shown in your browser.',
-    'Will I see pictures and animations?|No. This is a text view for reading the content quickly.',
+    'Can I open a PPTX without PowerPoint?|Yes. Every slide is shown in your browser.',
+    'Will I see pictures and animations?|Pictures, tables, shapes and colors are shown. Animations do not play, and charts may be missing.',
     'Can I change the text?|Not here. Use the PPTX Editor.',
   ]),
   '/presentation-maker': qa([
@@ -223,8 +223,8 @@ export const pageFaq: Record<string, ContentFaq[]> = {
     'Can I download the clean text?|Yes. Copy it or save it as a TXT file.',
   ]),
   '/rotate-pdf': qa([
-    'Can I rotate just one page?|Yes. Type its page number before you rotate.',
-    'Can I rotate every page at once?|Yes. Leave the page box set to all.',
+    'Can I rotate just one page?|Yes. Click that page until it is the right way up.',
+    'Can I rotate every page at once?|Yes. Use Turn all left or Turn all right.',
     'Does this change my original PDF?|No. You download a new copy.',
   ]),
   '/rtf-editor': qa([
@@ -243,9 +243,9 @@ export const pageFaq: Record<string, ContentFaq[]> = {
     'Can I search the text afterwards?|Not yet. Run the PDF through PDF OCR to make it searchable.',
   ]),
   '/sign-pdf': qa([
-    'How do I add my signature to a PDF?|Choose the PDF, add a picture of your signature, pick the page and position, and download the signed copy.',
+    'How do I add my signature to a PDF?|Choose the PDF, draw, type or upload your signature, drag it into place and download the signed copy.',
     'Is this a digital signature?|No. It is a picture of your signature, without a certificate behind it. Some organizations ask for a certified signature.',
-    'Can I choose where it goes?|Yes. Pick the page, the position and the width.',
+    'Can I choose where it goes?|Yes. Go to the right page, drag the signature into place and pull its corner to change the size.',
   ]),
   '/sort-text': qa([
     'Can I sort a list alphabetically?|Yes. Choose A to Z, or Z to A for the reverse.',
@@ -263,9 +263,9 @@ export const pageFaq: Record<string, ContentFaq[]> = {
     'Is my text uploaded?|No. The check runs in your browser.',
   ]),
   '/split-pdf': qa([
-    'How do I split a PDF?|Choose the PDF, type the pages you want and select Split PDF. You can also save every page as its own file.',
-    'Can I take out pages 1, 3 and 5 to 7?|Yes. Type 1,3,5-7.',
-    'What happens when I separate every page?|You get one PDF for each page, together in a ZIP.',
+    'How do I split a PDF?|Choose the PDF, click the pages you want and select Split PDF. You can also save every page as its own file.',
+    'Can I take out pages 1, 3 and 5 to 7?|Yes. Click them, or type 1,3,5-7.',
+    'What happens when I save every page as its own PDF?|You get one PDF for each page, together in a ZIP.',
   ]),
   '/split-word-document': qa([
     'Where does the document split?|A new file starts at each heading of the level you choose.',
@@ -313,28 +313,28 @@ export const pageFaq: Record<string, ContentFaq[]> = {
     'Is my Word file changed?|No. You download new images.',
   ]),
   '/xls-viewer': qa([
-    'Can I open an XLS file without Excel?|Yes. The first worksheet opens as a table in your browser.',
+    'Can I open an XLS file without Excel?|Yes. It opens as a table in your browser.',
     'Does it change my file?|No. It is for reading only.',
     'Will I see charts and colors?|No. You see the values in the cells.',
   ]),
   '/xlsx-editor': qa([
-    'Can I edit an Excel file online?|Yes. Change the values on the first worksheet and download a new file.',
-    'Are formulas and formatting kept?|No. The new file holds the values only, so keep your original.',
-    'What happens to the other sheets?|They are not included in the download.',
+    'Can I edit an Excel file online?|Yes. Change the values on any sheet and download a new copy.',
+    'Are formulas and formatting kept?|Yes. Only the cells you change are updated. If you type over a formula, your value replaces it.',
+    'What happens to the other sheets?|They stay in the file. You can switch between sheets and edit each one.',
   ]),
   '/xlsx-to-csv': qa([
-    'Can I convert Excel to CSV online?|Yes. Choose an XLSX file and download the first worksheet as CSV.',
-    'What if my workbook has several sheets?|Only the first is converted. Move the sheet you need to the front in Excel and save first.',
+    'Can I convert Excel to CSV online?|Yes. Choose an XLSX file, pick a sheet and download it as CSV.',
+    'What if my workbook has several sheets?|Choose the sheet you need. A CSV file can hold only one, so download each sheet on its own.',
     'Is formatting kept?|No. A CSV holds values only, without colors, formulas or charts.',
   ]),
   '/xlsx-to-html': qa([
-    'Can I convert Excel to HTML?|Yes. The first worksheet becomes an HTML table you can download.',
+    'Can I convert Excel to HTML?|Yes. The sheet you pick becomes an HTML table you can download.',
     'Are colors and formulas kept?|No. You get a plain table with the values.',
     'Can special characters break the page?|No. They are converted so the browser shows them as text.',
   ]),
   '/xlsx-viewer': qa([
-    'Can I open an XLSX file without Excel?|Yes. The first worksheet opens as a table in your browser.',
+    'Can I open an XLSX file without Excel?|Yes. It opens as a table in your browser.',
     'Does it change my workbook?|No. It is for reading only.',
-    'Can I see every sheet?|Not yet. Only the first one is shown.',
+    'Can I see every sheet?|Yes. Use the buttons above the table to switch between sheets.',
   ]),
 };

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Download, FileArchive, FileSpreadsheet, FileUp, Presentation, RefreshCw } from 'lucide-react';
 import { trackToolEvent } from '@/lib/toolAnalytics';
 import { buildSimplePptx } from '@/tools/presentation/simplePptx';
+import { cellValue, pageRows, type PdfTextItem } from '@/tools/pdf/shared/pdfTables';
 
 export type OfficeConversionMode = 'pdf-to-excel' | 'pdf-to-ppt' | 'epub-to-pdf';
 
@@ -53,41 +54,6 @@ function bytesToDataUrl(bytes: Uint8Array, mime: string) {
   return `data:${mime};base64,${btoa(binary)}`;
 }
 
-function pageRows(items: any[]) {
-  const lines: Array<{ y: number; items: Array<{ x: number; end: number; text: string }> }> = [];
-  items.forEach((item) => {
-    const text = String(item.str ?? '').trim();
-    if (!text) return;
-    const x = Number(item.transform?.[4] ?? 0);
-    const y = Number(item.transform?.[5] ?? 0);
-    const width = Number(item.width ?? Math.max(8, text.length * 4));
-    let line = lines.find((candidate) => Math.abs(candidate.y - y) <= 3);
-    if (!line) {
-      line = { y, items: [] };
-      lines.push(line);
-    }
-    line.items.push({ x, end: x + width, text });
-  });
-  return lines.sort((a, b) => b.y - a.y).map((line) => {
-    const sorted = line.items.sort((a, b) => a.x - b.x);
-    const cells: string[] = [];
-    let current = '';
-    let previousEnd = -Infinity;
-    sorted.forEach((item) => {
-      const gap = item.x - previousEnd;
-      if (current && gap > 28) {
-        cells.push(current.trim());
-        current = item.text;
-      } else {
-        current += `${current ? ' ' : ''}${item.text}`;
-      }
-      previousEnd = Math.max(previousEnd, item.end);
-    });
-    if (current) cells.push(current.trim());
-    return cells;
-  }).filter((row) => row.some(Boolean));
-}
-
 async function convertPdfToExcel(file: File) {
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
   const XLSX = await import('xlsx');
@@ -97,8 +63,10 @@ async function convertPdfToExcel(file: File) {
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
       const page = await pdf.getPage(pageNumber);
       const content = await page.getTextContent();
-      const rows = pageRows(content.items as any[]);
-      const sheet = XLSX.utils.aoa_to_sheet(rows.length ? rows : [['No extractable text found on this page.']]);
+      const rows = pageRows(content.items as PdfTextItem[]);
+      const sheet = XLSX.utils.aoa_to_sheet(rows.length ? rows.map((row) => row.map((text) => (text ? cellValue(text) : null))) : [['No text was found on this page.']]);
+      const tableRows = rows.filter((row) => row.length > 1);
+      sheet['!cols'] = Array.from({ length: Math.max(1, ...rows.map((row) => row.length)) }, (_, column) => ({ wch: Math.min(60, Math.max(10, ...tableRows.map((row) => (row[column]?.length ?? 0) + 2))) }));
       XLSX.utils.book_append_sheet(workbook, sheet, `Page ${pageNumber}`.slice(0, 31));
     }
     const output = XLSX.write(workbook, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer;
@@ -117,7 +85,7 @@ async function convertPdfToPpt(file: File) {
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
   const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
   try {
-    const slides: Array<{ png: Uint8Array }> = [];
+    const slides: Array<{ png: Uint8Array; width: number; height: number }> = [];
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
       const page = await pdf.getPage(pageNumber);
       const viewport = page.getViewport({ scale: 1.7 });
@@ -129,7 +97,7 @@ async function convertPdfToPpt(file: File) {
       context.fillStyle = '#ffffff';
       context.fillRect(0, 0, canvas.width, canvas.height);
       await page.render({ canvas, canvasContext: context, viewport }).promise;
-      slides.push({ png: await canvasPngBytes(canvas) });
+      slides.push({ png: await canvasPngBytes(canvas), width: viewport.width / 1.7, height: viewport.height / 1.7 });
     }
     return { blob: await buildSimplePptx(slides, safeBase(file.name)), pageCount: pdf.numPages };
   } finally {

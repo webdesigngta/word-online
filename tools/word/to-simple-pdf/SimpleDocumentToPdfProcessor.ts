@@ -1,6 +1,6 @@
 import type { DocumentProcessor } from '../../../core/document-engine/registry/documentRegistry';
 import type { File } from '../../../core/document-engine/types/File';
-import { renderHtmlToPdf } from '@/tools/shared/renderHtmlToPdf';
+import { DOCUMENT_CSS, renderHtmlToPdf } from '@/tools/shared/renderHtmlToPdf';
 import { rtfToHtml } from '../shared/batchHelpers';
 
 export type SimpleDocumentPdfMode = 'txt' | 'rtf';
@@ -83,6 +83,7 @@ export class SimpleDocumentToPdfProcessor implements DocumentProcessor<SimpleDoc
         margin: options.margin,
         pageFormat: options.pageFormat,
         orientation: options.orientation,
+        css: DOCUMENT_CSS,
       });
 
       if (!blob.size) throw new Error('The document renderer did not produce a PDF');

@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { FileText, FolderOpen, RefreshCw, Trash2 } from 'lucide-react';
 import { PdfPages } from '@/components/PdfPages';
+import { DocxPaper } from '@/components/DocxPaper';
 import { trackToolEvent } from '@/lib/toolAnalytics';
 
 type PreviewState =
   | { kind: 'html'; html: string }
-  | { kind: 'pdf'; url: string }
+  | { kind: 'pdf'; url: string } | { kind: 'docx'; data: ArrayBuffer }
   | { kind: 'image'; url: string; alt: string }
   | null;
 
@@ -84,11 +85,7 @@ export function DocumentViewerInterface({ toolId }: { toolId: string }) {
       if (file.size <= 0 || file.size > 50 * 1024 * 1024) throw new Error('Files must be between 1 byte and 50 MB.');
 
       if (ext === 'docx') {
-        const { docxViewerProcessor } = await import('@/tools/word');
-        const result = await docxViewerProcessor.process(file as never);
-        if (!result.success || !result.output) throw new Error(result.errors[0]?.message || 'Could not open this DOCX file.');
-        setPreview({ kind: 'html', html: sanitizePreview(await result.output.blob.text()) });
-        setWarnings(result.warnings.map((item) => item.message));
+        setPreview({ kind: 'docx', data: await file.arrayBuffer() });
         setStatus('DOCX opened.');
       } else if (ext === 'pdf' || file.type === 'application/pdf') {
         const url = URL.createObjectURL(file);
@@ -115,11 +112,13 @@ export function DocumentViewerInterface({ toolId }: { toolId: string }) {
       } else if (ext === 'csv' || ext === 'xlsx') {
         const xlsx = await import('xlsx');
         const workbook = xlsx.read(await file.arrayBuffer(), { type: 'array', raw: false });
-        const firstSheet = workbook.SheetNames[0];
-        if (!firstSheet) throw new Error('The spreadsheet does not contain a readable sheet.');
-        const html = xlsx.utils.sheet_to_html(workbook.Sheets[firstSheet], { header: '', footer: '' });
-        setPreview({ kind: 'html', html: sanitizePreview(`<h2>${firstSheet}</h2>${html}`) });
-        if (workbook.SheetNames.length > 1) setWarnings([`Showing the first sheet, ${firstSheet}. This workbook contains ${workbook.SheetNames.length} sheets.`]);
+        if (!workbook.SheetNames.length) throw new Error('The spreadsheet does not contain a readable sheet.');
+        const sheets = workbook.SheetNames.map((sheet) => {
+          const heading = document.createElement('h2');
+          heading.textContent = sheet;
+          return `${ext === 'csv' ? '' : heading.outerHTML}${xlsx.utils.sheet_to_html(workbook.Sheets[sheet], { header: '', footer: '' })}`;
+        });
+        setPreview({ kind: 'html', html: sanitizePreview(sheets.join('')) });
         setStatus(`${ext.toUpperCase()} opened.`);
       } else {
         throw new Error('Supported formats are DOCX, PDF, TXT, HTML, RTF, JPG, PNG, CSV, and XLSX.');
@@ -156,6 +155,7 @@ export function DocumentViewerInterface({ toolId }: { toolId: string }) {
 
       {warnings.length ? <div className="document-viewer-warnings">{warnings.slice(0, 3).join(' · ')}</div> : null}
       {preview?.kind === 'html' ? <div className="document-viewer-frame"><article className="document-viewer-page" dangerouslySetInnerHTML={{ __html: preview.html }} /></div> : null}
+      {preview?.kind === 'docx' ? <div className="document-viewer-frame"><DocxPaper data={preview.data} onError={(message) => { setPreview(null); setStatus(message); }} /></div> : null}
       {preview?.kind === 'pdf' ? <div className="document-viewer-frame"><PdfPages url={preview.url} /></div> : null}
       {preview?.kind === 'image' ? <div className="document-viewer-frame"><img className="document-viewer-image" src={preview.url} alt={preview.alt} /></div> : null}
       {!preview ? <div className="document-viewer-empty"><button className="document-viewer-button" type="button" disabled={busy} onClick={() => inputRef.current?.click()}>{busy ? <RefreshCw /> : <FolderOpen />}{busy ? 'Opening…' : 'Choose files'}</button></div> : null}

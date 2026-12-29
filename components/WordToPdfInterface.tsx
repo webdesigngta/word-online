@@ -64,7 +64,7 @@ export function WordToPdfInterface({ label = 'Word to PDF' }: { label?: string }
         <div>
           <FileText />
           <h2>{label}</h2>
-          <p>Upload a DOCX file. The existing Word conversion engine renders the document and creates the PDF directly in your browser.</p>
+          <p>Choose a DOCX file. The PDF is made in your browser and keeps your layout.</p>
           <button type="button" className="fwo-convert-button" disabled={busy} onClick={() => inputRef.current?.click()}>
             {busy ? <RefreshCw /> : <FileDown />}{busy ? 'Converting…' : sourceName ? 'Convert another DOCX' : 'Choose DOCX file'}
           </button>

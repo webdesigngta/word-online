@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { FileText, FolderOpen, RefreshCw, Trash2 } from 'lucide-react';
+import { DocxPaper } from '@/components/DocxPaper';
 import { trackToolEvent } from '@/lib/toolAnalytics';
 
 function sanitizePreview(html: string) {
@@ -29,6 +30,7 @@ export function WordViewerInterface({ toolId }: { toolId: string }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState('');
   const [html, setHtml] = useState('');
+  const [paper, setPaper] = useState<ArrayBuffer | null>(null);
   const [status, setStatus] = useState('Open a DOCX, RTF, or ODT document.');
   const [warnings, setWarnings] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -36,6 +38,7 @@ export function WordViewerInterface({ toolId }: { toolId: string }) {
   function reset() {
     setName('');
     setHtml('');
+    setPaper(null);
     setWarnings([]);
     setStatus('Open a DOCX, RTF, or ODT document.');
     if (inputRef.current) inputRef.current.value = '';
@@ -46,34 +49,31 @@ export function WordViewerInterface({ toolId }: { toolId: string }) {
     const ext = extension(file.name);
     setBusy(true);
     setHtml('');
+    setPaper(null);
     setWarnings([]);
     setName(file.name);
     setStatus(`Opening ${file.name}…`);
     trackToolEvent('tool_start', { toolId, fileType: ext || file.type, metadata: { size: file.size } });
     try {
-      if (!['docx', 'rtf', 'odt'].includes(ext)) throw new Error('Supported Word-compatible formats are DOCX, RTF, and ODT.');
+      if (!['docx', 'rtf', 'odt'].includes(ext)) throw new Error('Choose a DOCX, RTF or ODT file.');
       if (file.size <= 0 || file.size > 50 * 1024 * 1024) throw new Error('Files must be between 1 byte and 50 MB.');
 
       if (ext === 'docx') {
-        const { docxViewerProcessor } = await import('@/tools/word');
-        const result = await docxViewerProcessor.process(file as never);
-        if (!result.success || !result.output) throw new Error(result.errors[0]?.message || 'Could not open this DOCX file.');
-        setHtml(sanitizePreview(await result.output.blob.text()));
-        setWarnings(result.warnings.map((warning) => warning.message));
+        setPaper(await file.arrayBuffer());
         setStatus('Your document is open. It cannot be edited here.');
       } else if (ext === 'rtf') {
         const { rtfToHtml } = await import('@/tools/word/shared/batchHelpers');
         const result = rtfToHtml(await file.text());
         setHtml(sanitizePreview(result.html));
         setWarnings(result.warnings.map((warning) => warning.message));
-        setStatus('RTF opened in read-only Word-compatible view.');
+        setStatus('Your document is open. It cannot be edited here.');
       } else {
         const { odtHtml } = await import('@/tools/word/shared/batchHelpers');
         const result = await odtHtml(file as never) as any;
         if (!result?.html) throw new Error(result?.errors?.[0]?.message || 'Could not open this ODT file.');
         setHtml(sanitizePreview(result.html));
         setWarnings((result.warnings || []).map((warning: any) => warning.message || String(warning)));
-        setStatus('ODT opened in read-only Word-compatible view.');
+        setStatus('Your document is open. It cannot be edited here.');
       }
       trackToolEvent('tool_success', { toolId, fileType: ext, outputType: 'preview' });
     } catch (error) {
@@ -93,6 +93,6 @@ export function WordViewerInterface({ toolId }: { toolId: string }) {
 
     {name || html ? <div className="wvt-top"><div className="wvt-file"><div className="wvt-icon"><FileText/></div><div className="wvt-copy"><strong>{name}</strong><span>{status}</span></div></div><div className="wvt-actions"><button className="wvt-btn" disabled={busy} type="button" onClick={() => inputRef.current?.click()}>{busy ? <RefreshCw size={16}/> : <FolderOpen size={16}/>} {busy ? 'Opening…' : 'Open another'}</button>{name ? <button className="wvt-btn secondary" type="button" onClick={reset}><Trash2 size={16}/>Clear</button> : null}</div></div> : null}
     {warnings.length ? <div className="wvt-warning">{warnings.slice(0,3).join(' · ')}</div> : null}
-    {html ? <div className="wvt-frame"><article className="wvt-page" dangerouslySetInnerHTML={{__html:html}} /></div> : <div className="wvt-empty wvt-picker"><button className="wvt-btn" disabled={busy} type="button" onClick={() => inputRef.current?.click()}>{busy ? <RefreshCw size={16}/> : <FolderOpen size={16}/>} {busy ? 'Opening…' : 'Choose files'}</button></div>}
+    {paper ? <div className="wvt-frame"><DocxPaper data={paper} onError={(message) => { setPaper(null); setStatus(message); }} /></div> : html ? <div className="wvt-frame"><article className="wvt-page" dangerouslySetInnerHTML={{__html:html}} /></div> : <div className="wvt-empty wvt-picker"><button className="wvt-btn" disabled={busy} type="button" onClick={() => inputRef.current?.click()}>{busy ? <RefreshCw size={16}/> : <FolderOpen size={16}/>} {busy ? 'Opening…' : 'Choose files'}</button></div>}
   </div>;
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Clipboard, Download, FileOutput, FileUp, RefreshCw, Trash2 } from 'lucide-react';
+import { PdfPageGrid, usePdfPictures } from '@/components/PdfPagePictures';
 import { trackToolEvent } from '@/lib/toolAnalytics';
 
 export type PdfToolMode = 'pdf-to-word' | 'compress-pdf' | 'merge-pdf' | 'split-pdf' | 'pdf-ocr';
@@ -52,13 +53,23 @@ export function PdfToolInterface({ mode, toolId }: { mode: PdfToolMode; toolId: 
   const [compressionLevel, setCompressionLevel] = useState<'low' | 'medium' | 'high'>('medium');
   const [preservePageBreaks, setPreservePageBreaks] = useState(true);
   const [splitEveryPage, setSplitEveryPage] = useState(false);
-  const [splitSelection, setSplitSelection] = useState('1');
+  const [splitSelection, setSplitSelection] = useState('');
+  const pictures = usePdfPictures(mode === 'split-pdf' ? files[0] ?? null : null);
   const [ocrText, setOcrText] = useState('');
   const [ocrConfidence, setOcrConfidence] = useState<number | null>(null);
 
   const multiple = mode === 'merge-pdf';
   const ready = multiple ? files.length >= 2 : files.length === 1;
   const splitParsed = useMemo(() => parseSplitSelection(splitSelection), [splitSelection]);
+  const splitPages = useMemo(() => [...new Set([...(splitParsed?.pages ?? []), ...(splitParsed?.ranges ?? []).flatMap((range) => {
+    const [from, to] = range.split('-').map(Number);
+    return Array.from({ length: Math.min(5000, Math.max(0, to - from + 1)) }, (_, index) => from + index);
+  })])].sort((a, b) => a - b), [splitParsed]);
+
+  function pickSplitPage(page: number) {
+    setSplitSelection((splitPages.includes(page) ? splitPages.filter((item) => item !== page) : [...splitPages, page].sort((a, b) => a - b)).join(','));
+    replaceDownloads([]);
+  }
 
   useEffect(() => () => {
     downloads.forEach((item) => URL.revokeObjectURL(item.url));
@@ -117,7 +128,7 @@ export function PdfToolInterface({ mode, toolId }: { mode: PdfToolMode; toolId: 
   async function run() {
     if (!ready || busy) return;
     if (mode === 'split-pdf' && !splitEveryPage && !splitParsed) {
-      setStatus('Enter pages such as 1,3,5-7 or choose Separate every page.');
+      setStatus('Click the pages you want, or choose to save every page as its own PDF.');
       return;
     }
 
@@ -246,7 +257,14 @@ export function PdfToolInterface({ mode, toolId }: { mode: PdfToolMode; toolId: 
 
       {mode === 'compress-pdf' ? <div className="pdf-tool-controls"><label htmlFor="compression-level">Compression</label><select id="compression-level" className="pdf-tool-select" value={compressionLevel} onChange={(event) => setCompressionLevel(event.target.value as typeof compressionLevel)} disabled={busy}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div> : null}
       {mode === 'pdf-to-word' ? <div className="pdf-tool-controls"><label><input type="checkbox" checked={preservePageBreaks} onChange={(event) => setPreservePageBreaks(event.target.checked)} disabled={busy} /> Keep the page breaks</label></div> : null}
-      {mode === 'split-pdf' ? <div className="pdf-tool-controls"><label><input type="checkbox" checked={splitEveryPage} onChange={(event) => setSplitEveryPage(event.target.checked)} disabled={busy} /> Separate every page</label>{!splitEveryPage ? <><label htmlFor="split-pages">Pages</label><input id="split-pages" className="pdf-tool-text" value={splitSelection} onChange={(event) => setSplitSelection(event.target.value)} placeholder="1,3,5-7" disabled={busy} /></> : null}</div> : null}
+      {mode === 'split-pdf' && files.length ? <>
+        <div className="pdf-tool-controls"><label><input type="checkbox" checked={splitEveryPage} onChange={(event) => setSplitEveryPage(event.target.checked)} disabled={busy} /> Save every page as its own PDF</label></div>
+        {splitEveryPage ? null : <>
+          <div className="pgs-tools"><p>{splitPages.length ? `${splitPages.length} ${splitPages.length === 1 ? 'page' : 'pages'} will be saved together in one PDF.` : 'Click the pages you want to take out.'}</p></div>
+          {pictures ? <PdfPageGrid kind="pick" pdf={pictures} picked={splitPages} disabled={busy} onPick={pickSplitPage} /> : null}
+          <div className="pdf-tool-controls"><label htmlFor="split-pages">Or type page numbers</label><input id="split-pages" className="pdf-tool-text" value={splitSelection} onChange={(event) => setSplitSelection(event.target.value)} placeholder="1,3,5-7" disabled={busy} /></div>
+        </>}
+      </> : null}
       {mode === 'pdf-ocr' ? <div className="pdf-tool-controls"><span className="pdf-tool-status">Reads English text on every page and makes a searchable PDF.</span></div> : null}
 
       <div className="pdf-tool-action-row">

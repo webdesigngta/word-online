@@ -1,10 +1,11 @@
+import { sharePicture } from '@/lib/toolPictures';
 import { absoluteUrl } from '@/lib/site';
 
 export function SiteJsonLd() {
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Organization', '@id': absoluteUrl('/#organization'), name: 'DOC321', url: absoluteUrl('/'), logo: absoluteUrl('/app-icon.svg') },
+      { '@type': 'Organization', '@id': absoluteUrl('/#organization'), name: 'DOC321', url: absoluteUrl('/'), logo: absoluteUrl('/icon-512.png') },
       { '@type': 'WebSite', '@id': absoluteUrl('/#website'), name: 'DOC321', url: absoluteUrl('/'), publisher: { '@id': absoluteUrl('/#organization') } },
     ],
   };
@@ -60,6 +61,7 @@ export function ToolJsonLd({ name, description, path }: { name: string; descript
     name,
     description,
     url: absoluteUrl(path),
+    image: absoluteUrl(sharePicture(path)),
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Any',
     browserRequirements: 'Requires JavaScript',

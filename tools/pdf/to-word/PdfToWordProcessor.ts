@@ -1,10 +1,11 @@
+import { cleanPdfText } from '@/tools/shared/pdfText';
 import type { PDFOperatorList, PDFPageProxy } from 'pdfjs-dist/types/src/display/api';
 import { loadPdfJs } from '@/lib/pdfjs';
 import type { DocumentProcessor, DocumentRegistry } from '../../../core/document-engine/registry/documentRegistry';
 import type { File } from '../../../core/document-engine/types/File';
 import { MAX_PDF_FILE_SIZE, validatePdfFile } from '../shared/pdfValidator';
 import type { PdfFile } from '../shared/pdfTypes';
-import { bodyTextSize, headingSizes, pageBlocks, type ImageBlock, type PositionedText, type TextRunData, type TextStyle } from './pdfLayout';
+import { bodyTextSize, headingSizes, pageBlocks, takeRepeatedText, type ImageBlock, type PositionedText, type RepeatedText, type TextRunData, type TextStyle } from './pdfLayout';
 import type { PdfToWordOptions } from './PdfToWordOptions';
 import type {
   PdfToWordError,
@@ -86,7 +87,7 @@ function textStyle(fontName: string, fallbackFamily: string): TextStyle {
   const described = /sans/i.test(name) ? name.replace(/serif/gi, '') : name;
   const family = FONT_FAMILIES.find(([pattern]) => pattern.test(described))?.[1]
     ?? (fallbackFamily === 'serif' && !name ? 'Times New Roman' : 'Arial');
-  return { bold: /bold|black|heavy|semibold|cmbx/i.test(name), italic: /italic|oblique/i.test(name), font: family };
+  return { color: '000000', bold: /bold|black|heavy|semibold|cmbx/i.test(name), italic: /italic|oblique/i.test(name), font: family };
 }
 
 function multiply(a: Matrix, b: Matrix): Matrix {
@@ -177,7 +178,9 @@ async function extractPdf(data: Uint8Array): Promise<{ pages: ExtractedPage[]; p
       const styles = new Map<string, TextStyle>();
       const items: PositionedText[] = [];
       for (const item of content.items) {
-        if (!('str' in item) || !item.str.trim()) continue;
+        if (!('str' in item)) continue;
+        const text = cleanPdfText(item.str);
+        if (!text.trim()) continue;
         let style = styles.get(item.fontName);
         if (!style) {
           const font = page.commonObjs.has(item.fontName) ? page.commonObjs.get(item.fontName) as { name?: string } : null;
@@ -185,8 +188,10 @@ async function extractPdf(data: Uint8Array): Promise<{ pages: ExtractedPage[]; p
           styles.set(item.fontName, style);
         }
         const size = Math.hypot(item.transform[2], item.transform[3]) || item.height || 11;
-        items.push({ ...style, text: item.str.replace(/\s+/g, ' '), size, x: item.transform[4] - left, y: item.transform[5] - bottom, width: item.width });
+        items.push({ ...style, text, size, x: item.transform[4] - left, y: item.transform[5] - bottom, width: item.width });
       }
+      await addColors(page, items);
+      await addLinks(page, items, { x: left, y: bottom });
       const found = await extractImages(page, operators, pdfjs.OPS, { x: left, y: bottom }, MAX_IMAGES - imageCount);
       const area = (right - left) * (top - bottom);
       // A picture covering a page that also has text is a background, not content.
@@ -202,12 +207,76 @@ async function extractPdf(data: Uint8Array): Promise<{ pages: ExtractedPage[]; p
   }
 }
 
+const SAMPLE_SCALE = 1.6;
+
+/** Draws the page small and reads the ink and paper color behind each piece of text, since a PDF does not list them with the words. */
+async function addColors(page: PDFPageProxy, items: PositionedText[]): Promise<void> {
+  if (!items.length) return;
+  const viewport = page.getViewport({ scale: SAMPLE_SCALE, rotation: 0 });
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil(viewport.width);
+  canvas.height = Math.ceil(viewport.height);
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  if (!context) return;
+  try {
+    await page.render({ canvas, canvasContext: context, viewport, background: '#ffffff' }).promise;
+    const code = (color: readonly number[]) => color.map((value) => Math.round(value).toString(16).padStart(2, '0')).join('').toUpperCase();
+    for (const item of items) {
+      const left = Math.max(0, Math.floor(item.x * SAMPLE_SCALE));
+      const top = Math.max(0, Math.floor(canvas.height - (item.y + item.size * 0.75) * SAMPLE_SCALE));
+      const width = Math.min(canvas.width - left, Math.max(1, Math.min(400, Math.ceil(item.width * SAMPLE_SCALE))));
+      const height = Math.min(canvas.height - top, Math.max(1, Math.ceil(item.size * 0.8 * SAMPLE_SCALE)));
+      if (width < 1 || height < 1) continue;
+      const { data } = context.getImageData(left, top, width, height);
+      const counts = new Map<number, number>();
+      for (let index = 0; index < data.length; index += 4) {
+        const key = ((data[index] >> 3) << 10) | ((data[index + 1] >> 3) << 5) | (data[index + 2] >> 3);
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+      const [paperKey, paperCount] = [...counts].reduce((best, entry) => (entry[1] > best[1] ? entry : best));
+      const paper = [paperKey >> 10, (paperKey >> 5) & 31, paperKey & 31].map((value) => (value << 3) | (value >> 2));
+      const distance = (index: number) => Math.hypot(data[index] - paper[0], data[index + 1] - paper[1], data[index + 2] - paper[2]);
+      let strongest = 0;
+      for (let index = 0; index < data.length; index += 4) strongest = Math.max(strongest, distance(index));
+      if (strongest < 40) continue;
+      const total = [0, 0, 0];
+      let used = 0;
+      for (let index = 0; index < data.length; index += 4) {
+        if (distance(index) < strongest * 0.88) continue;
+        used += 1;
+        for (let channel = 0; channel < 3; channel += 1) total[channel] += data[index + channel];
+      }
+      const ink = total.map((value) => value / used);
+      // Small dark text never reaches full black when it is drawn this small.
+      item.color = Math.max(...ink) < 90 && Math.max(...ink) - Math.min(...ink) < 24 ? '000000' : code(ink);
+      if (Math.min(...paper) < 244 && paperCount > (width * height) * 0.3) item.shade = code(paper);
+    }
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+  }
+}
+
+async function addLinks(page: PDFPageProxy, items: PositionedText[], origin: { x: number; y: number }): Promise<void> {
+  const notes = await page.getAnnotations() as { subtype?: string; url?: string; rect?: number[] }[];
+  notes.forEach(({ subtype, url, rect }) => {
+    if (subtype !== 'Link' || !rect || !/^(?:https?:|mailto:)/i.test(url ?? '')) return;
+    items.forEach((item) => {
+      const middle = item.x + origin.x + item.width / 2;
+      const line = item.y + origin.y + item.size * 0.25;
+      if (middle > rect[0] && middle < rect[2] && line > rect[1] && line < rect[3]) item.link = url;
+    });
+  });
+}
+
 const TWIPS_PER_POINT = 20;
 const PIXELS_PER_POINT = 96 / 72;
 const BULLET_LIST = 'pdf-bullets';
+const BULLET_SIGNS = ['\u2022', '\u25e6', '\u25aa'];
 
 async function buildDocx(pages: readonly ExtractedPage[], preservePageBreaks: boolean): Promise<Blob> {
   const docx = await import('docx');
+  const repeated = takeRepeatedText(pages);
   const pageItems = pages.map((page) => page.items);
   const bodySize = bodyTextSize(pageItems);
   const headings = headingSizes(pageItems, bodySize);
@@ -215,15 +284,30 @@ async function buildDocx(pages: readonly ExtractedPage[], preservePageBreaks: bo
   const leftEdges = pages.flatMap((page) => (page.items.length ? [Math.min(...page.items.map((item) => item.x))] : []));
   const margin = Math.min(90, Math.max(36, leftEdges.length ? Math.min(...leftEdges) : 72));
   const contentWidth = Math.max(72, width - margin * 2);
+  const topEdges = pages.flatMap((page) => (page.items.length ? [page.height - Math.max(...page.items.map((item) => item.y + item.size))] : []));
+  const topMargin = Math.min(108, Math.max(repeated.header.length ? 60 : 36, topEdges.length ? Math.min(...topEdges) : 54));
 
-  const textRuns = (runs: readonly TextRunData[]) => runs.map((run) => new docx.TextRun({
-    text: run.text,
+  const look = (run: TextRunData, cellShade?: string) => ({
     bold: run.bold,
     italics: run.italic,
     font: run.font,
     size: Math.max(2, Math.round(run.size * 2)),
-    color: '000000',
-  }));
+    color: run.color,
+    superScript: run.script === 'super' || undefined,
+    subScript: run.script === 'sub' || undefined,
+    shading: run.shade && run.shade !== cellShade ? { type: docx.ShadingType.CLEAR, color: 'auto', fill: run.shade } : undefined,
+  });
+  const textRuns = (runs: readonly TextRunData[], cellShade?: string) => runs.map((run) => (run.link
+    ? new docx.ExternalHyperlink({ link: run.link, children: [new docx.TextRun({ ...look(run, cellShade), text: run.text, underline: {} })] })
+    : new docx.TextRun({ ...look(run, cellShade), text: run.text })));
+  const edgeText = (lines: RepeatedText['header']) => lines.map((parts) => {
+    const style = parts.find((part): part is TextRunData => typeof part === 'object');
+    return new docx.Paragraph({
+      tabStops: [{ type: docx.TabStopType.RIGHT, position: Math.round(contentWidth * TWIPS_PER_POINT) }],
+      children: parts.map((part) => (part === 'page' ? new docx.TextRun({ ...(style ? look(style) : {}), children: [docx.PageNumber.CURRENT] })
+        : part === '\t' ? new docx.TextRun({ children: [new docx.Tab()] }) : new docx.TextRun({ ...look(part), text: part.text }))),
+    });
+  });
   const headingLevels = [docx.HeadingLevel.HEADING_1, docx.HeadingLevel.HEADING_2, docx.HeadingLevel.HEADING_3];
 
   const children: Array<InstanceType<typeof docx.Paragraph> | InstanceType<typeof docx.Table>> = [];
@@ -234,22 +318,33 @@ async function buildDocx(pages: readonly ExtractedPage[], preservePageBreaks: bo
       children.push(new docx.Paragraph({ pageBreakBefore: true, spacing: { after: 0 } }));
       breakBefore = false;
     }
-    blocks.forEach((block) => {
+    const bulletEdge = Math.min(...blocks.map((block) => (block.kind === 'paragraph' && block.bullet ? block.left : Infinity)));
+    blocks.forEach((block, blockIndex) => {
+      const next = blocks[blockIndex + 1];
+      const nextTop = next ? next.top : null;
+      const blockEnd = block.kind === 'image' ? block.top - block.height : block.bottom;
+      const lineSpace = block.kind === 'paragraph' ? block.size * 0.3 : 0;
+      const after = nextTop === null ? 0 : Math.round(Math.min(30, Math.max(0, blockEnd - nextTop - lineSpace)) * TWIPS_PER_POINT);
       if (block.kind === 'table') {
+        const total = block.widths.reduce((sum, value) => sum + value, 0);
         children.push(new docx.Table({
           width: { size: 100, type: docx.WidthType.PERCENTAGE },
+          columnWidths: block.widths.map((value) => Math.round((value / total) * contentWidth * TWIPS_PER_POINT)),
           rows: block.rows.map((row) => new docx.TableRow({
-            children: row.map((cell) => new docx.TableCell({
+            children: row.map((cell, column) => new docx.TableCell({
+              width: { size: Math.round((block.widths[column] / total) * contentWidth * TWIPS_PER_POINT), type: docx.WidthType.DXA },
+              shading: cell[0]?.shade ? { type: docx.ShadingType.CLEAR, color: 'auto', fill: cell[0].shade } : undefined,
               margins: { top: 40, bottom: 40, left: 80, right: 80 },
-              children: [new docx.Paragraph({ children: textRuns(cell) })],
+              children: [new docx.Paragraph({ alignment: block.right[column] ? docx.AlignmentType.RIGHT : undefined, children: textRuns(cell, cell[0]?.shade) })],
             })),
           })),
         }));
-        children.push(new docx.Paragraph({ spacing: { after: 60 } }));
+        children.push(new docx.Paragraph({ spacing: { after: Math.max(0, after - 160) }, children: [new docx.TextRun({ text: '', size: 8 })] }));
       } else if (block.kind === 'image') {
         const scale = Math.min(1, contentWidth / block.width);
         children.push(new docx.Paragraph({
-          spacing: { after: 120 },
+          spacing: { after },
+          alignment: block.x > margin + 20 && Math.abs(block.x + block.width / 2 - page.width / 2) < 6 ? docx.AlignmentType.CENTER : undefined,
           children: [new docx.ImageRun({
             type: 'png',
             data: block.png,
@@ -261,9 +356,9 @@ async function buildDocx(pages: readonly ExtractedPage[], preservePageBreaks: bo
           children: textRuns(block.runs),
           heading: block.heading ? headingLevels[block.heading - 1] : undefined,
           alignment: block.centered ? docx.AlignmentType.CENTER : undefined,
-          numbering: block.bullet ? { reference: BULLET_LIST, level: 0 } : undefined,
+          numbering: block.bullet ? { reference: BULLET_LIST, level: Math.min(2, Math.max(0, Math.round((block.left - bulletEdge) / 18))) } : undefined,
           pageBreakBefore: breakBefore,
-          spacing: { before: block.heading ? 160 : 0, after: block.bullet ? 40 : 120 },
+          spacing: { before: 0, after },
         }));
         breakBefore = false;
       }
@@ -275,22 +370,24 @@ async function buildDocx(pages: readonly ExtractedPage[], preservePageBreaks: bo
     numbering: {
       config: [{
         reference: BULLET_LIST,
-        levels: [{
-          level: 0,
+        levels: BULLET_SIGNS.map((text, level) => ({
+          level,
           format: docx.LevelFormat.BULLET,
-          text: '\u2022',
+          text,
           alignment: docx.AlignmentType.LEFT,
-          style: { paragraph: { indent: { left: 480, hanging: 240 } } },
-        }],
+          style: { paragraph: { indent: { left: 480 + level * 360, hanging: 240 } } },
+        })),
       }],
     },
     sections: [{
       properties: {
         page: {
           size: { width: Math.round(width * TWIPS_PER_POINT), height: Math.round(height * TWIPS_PER_POINT) },
-          margin: { top: 1080, bottom: 1080, left: Math.round(margin * TWIPS_PER_POINT), right: Math.round(margin * TWIPS_PER_POINT) },
+          margin: { top: Math.round(topMargin * TWIPS_PER_POINT), bottom: 1080, left: Math.round(margin * TWIPS_PER_POINT), right: Math.round(margin * TWIPS_PER_POINT) },
         },
       },
+      headers: repeated.header.length ? { default: new docx.Header({ children: edgeText(repeated.header) }) } : undefined,
+      footers: repeated.footer.length ? { default: new docx.Footer({ children: edgeText(repeated.footer) }) } : undefined,
       children,
     }],
   }));

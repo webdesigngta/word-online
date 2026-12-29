@@ -7,7 +7,7 @@ export const pdfContent: Record<string, ToolContent> = {
     'Download the DOCX|Save the Word file and open it in Microsoft Word, Google Docs or LibreOffice.',
   ], [
     'Paragraphs, not loose lines|Many converters leave a line break after every line. This one joins lines back into paragraphs, so the text reflows when you edit it.',
-    'Headings, lists, tables and pictures|Headings, bold and italic text, bullet lists, simple tables, pictures and the page size carry over to the Word file.',
+    'Headings, lists, tables and pictures|Headings, bold and italic text, colors, links, bullet lists, tables, pictures and the page size carry over to the Word file. Repeated headers, footers and page numbers become real ones.',
     'What may need tidying|Multi-column pages, forms, charts drawn as shapes and tables with merged cells may need some clean-up in Word.',
   ]),
   '/compress-pdf': copy('Make a PDF smaller so it is easier to email, upload or store. Pages are not turned into low-quality images.', [
@@ -34,7 +34,7 @@ export const pdfContent: Record<string, ToolContent> = {
   ]),
   '/split-pdf': copy('Take the pages you need out of a PDF, or save every page as its own file.', [
     'Choose your PDF|Pick the document you want to split.',
-    'Choose how to split it|Type page numbers such as 1,3,5-7, or tick the option to separate every page.',
+    'Click the pages you want|They are saved together as one new PDF. Or choose to save every page as its own PDF.',
     'Download your files|A single PDF downloads directly. Several files arrive together in a ZIP.',
   ]),
   '/edit-pdf': copy('Click text in a PDF and change it on the page, then download the edited copy.', [
@@ -52,12 +52,16 @@ export const pdfContent: Record<string, ToolContent> = {
   ]),
   '/rotate-pdf': copy('Turn sideways or upside-down PDF pages the right way up.', [
     'Choose your PDF|Pick the file with pages that need turning.',
-    'Choose the pages and angle|Rotate every page, or type the page numbers you want, by 90, 180 or 270 degrees.',
+    'Click the pages to turn|Each click turns a page by a quarter. You can also turn every page at once.',
     'Download the result|Save the corrected PDF.',
+  ], [
+    'See it before you save|Every page is shown as a picture, so you know which way up it will be.',
+    'Each page on its own|Turn one page left and another upside down in the same go.',
+    'Nothing else changes|The text and pictures keep their full quality. Only the direction of the page is different.',
   ]),
   '/crop-pdf': copy('Trim the margins of a PDF, on every page or only the ones you choose.', [
     'Choose your PDF|Pick the document you want to trim.',
-    'Set the margins|Enter how many millimeters to trim from the top, right, bottom and left, and which pages to change.',
+    'Set the margins|Enter how many millimeters to trim from each side. The page shows what will be left.',
     'Download the cropped PDF|Save the new copy and check the edges.',
   ], [
     'All pages or just a few|Use the word all, single pages such as 1,3,5, or a range such as 2-6.',
@@ -65,27 +69,27 @@ export const pdfContent: Record<string, ToolContent> = {
     'Cropped parts are hidden, not erased|Cropping changes the visible area. Content outside it can still be in the file, so do not use cropping to remove private information.',
   ]),
   '/organize-pdf': copy('Change the order of the pages in a PDF.', [
-    'Choose your PDF|The current page order is filled in for you.',
-    'Type the new order|Rearrange the numbers, for example 3,1,2. Every page must appear once.',
+    'Choose your PDF|Every page appears as a small picture.',
+    'Drag the pages into order|Move a page with your mouse, use the arrows, or type the order, for example 3,1,2.',
     'Download the reordered PDF|Save the new file and check the sequence.',
   ], [
-    'See the current order first|The page sequence appears as soon as the PDF opens, so you only change what needs to move.',
+    'See every page|You move pictures of the pages, so you do not have to remember which number is which.',
     'No page gets lost|The tool checks that every original page appears exactly once before it creates the file.',
     'Need fewer pages?|Use Extract PDF Pages to keep a selection, or Delete PDF Pages to remove some.',
   ], [
-    'How do I reorder PDF pages?|Open the PDF, edit the list of page numbers and select Reorder pages.',
+    'How do I reorder PDF pages?|Open the PDF, drag the pages into the order you want and select Save new order.',
     'Can I leave out a page here?|No. Use Delete PDF Pages or Extract PDF Pages when you want fewer pages.',
     'Can I repeat a page?|No. Each page has to appear exactly once.',
   ]),
   '/delete-pdf-pages': copy('Remove the pages you do not need from a PDF and keep the rest.', [
     'Choose your PDF|Pick the document with pages to remove.',
-    'Type the pages to delete|Use single pages and ranges, for example 2,4-6.',
+    'Click the pages to delete|They turn red. You can also type page numbers, for example 2,4-6.',
     'Download the shorter PDF|Save a new copy without those pages.',
   ]),
   '/extract-pdf-pages': copy('Save only the pages you want from a PDF as a new file.', [
     'Choose your PDF|Pick the document that holds the pages you need.',
-    'Type the pages to keep|Use single pages and ranges, for example 1,4,8-10.',
-    'Download the new PDF|Pages are saved in the order you typed them.',
+    'Click the pages to keep|You can also type page numbers, for example 1,4,8-10.',
+    'Download the new PDF|It holds only the pages you picked.',
   ]),
   '/number-pdf-pages': copy('Add page numbers to every page of a PDF.', [
     'Choose your PDF|Pick the document that needs numbers.',
@@ -102,24 +106,24 @@ export const pdfContent: Record<string, ToolContent> = {
   ]),
   '/watermark-pdf': copy('Put a word such as DRAFT or CONFIDENTIAL across every page of a PDF.', [
     'Choose your PDF|Pick the document you want to mark.',
-    'Write your watermark|Enter the text, then set its size and how see-through it is.',
+    'Write your watermark|Enter the text, then set its size, its direction and how see-through it is.',
     'Download the marked PDF|The watermark appears on every page of the new copy.',
   ], [
     'The same mark on every page|One setting applies to the whole document, so nothing is missed.',
     'As light or bold as you like|Lower the opacity to keep the page readable, or raise it to make the mark hard to miss.',
-    'Centered and horizontal|The text sits in the middle of the page. Slanted watermarks are not available yet.',
+    'Slanted or straight|Run the text from corner to corner, or straight across the middle of the page. Any language works.',
   ], [
     'Is the watermark added to every page?|Yes. It appears in the same place on each page.',
     'Can I make it lighter?|Yes. Use the opacity setting before you create the file.',
-    'Can I use a diagonal watermark?|Not on PDFs yet. The Word watermark tool does add a diagonal one to DOCX files.',
+    'Can I use a diagonal watermark?|Yes. Corner to corner is the usual setting, and you can switch to straight across.',
   ]),
-  '/sign-pdf': copy('Place a picture of your signature on a PDF page and download the signed copy.', [
+  '/sign-pdf': copy('Draw, type or upload your signature, place it on the page and download the signed PDF.', [
     'Choose your PDF|Pick the document you need to sign.',
-    'Add your signature image|Upload a PNG or JPG, then choose the page, position and width.',
+    'Add your signature|Draw it, type your name or upload a picture. Then drag it to the right place.',
     'Download the signed PDF|Save the new copy and send it.',
   ], [
-    'Use your own handwriting|Sign a white sheet of paper, take a photo and upload it. A PNG with a clear background looks best.',
-    'Lands inside the page|Position and width are worked out from the page size, so the signature will not run off the edge.',
+    'Use your own handwriting|Sign with your mouse, finger or pen. You can also sign white paper, take a photo and upload it, and the paper color is removed.',
+    'Exactly where you put it|You see the page while you place your signature. Drag it anywhere, change its size, or add it to every page.',
     'A visible signature|This adds your signature as an image. It is not a certificate-based digital signature.',
   ]),
   '/protect-pdf': copy('Lock a PDF with a password so only people who know it can open the file.', [
@@ -219,11 +223,11 @@ export const pdfContent: Record<string, ToolContent> = {
   ], [
     'Mix photos and scans|JPG and PNG images can go in the same document.',
     'Match the paper order|Move pages up or down so the PDF reads like the original.',
-    'Pages stay as pictures|To search or copy the text later, run the finished file through PDF OCR.',
+    'Sideways photos are turned|Pictures from a phone are placed the right way up. To search or copy the text later, run the finished file through PDF OCR.',
   ]),
   '/pdf-to-excel': copy('Pull tables out of a PDF into an Excel workbook.', [
     'Choose your PDF|Files with clear tables and selectable text work best.',
-    'Convert it|Text is placed in rows and columns based on where it sits on the page.',
+    'Convert it|Text is placed in rows and columns based on where it sits on the page. Amounts become numbers you can add up.',
     'Download the XLSX|Each PDF page becomes its own worksheet.',
   ], [
     'One sheet per page|Page 1 goes to the first worksheet, page 2 to the next, so it is easy to check against the PDF.',
@@ -232,7 +236,7 @@ export const pdfContent: Record<string, ToolContent> = {
   ]),
   '/pdf-to-ppt': copy('Turn each page of a PDF into a PowerPoint slide.', [
     'Choose your PDF|Pick the document you want to present.',
-    'Convert it|Every page is placed on its own widescreen slide.',
+    'Convert it|Every page is placed on its own slide, in the same shape as the page.',
     'Download the PPTX|Open it in PowerPoint, Keynote or Google Slides.',
   ], [
     'Looks like the original|Each page is placed on the slide as a sharp picture, so fonts and layout do not shift.',
@@ -245,12 +249,12 @@ export const pdfContent: Record<string, ToolContent> = {
     'Download and check|For legal or official use, test the file with a PDF/A validator.',
   ], [
     'What PDF/A is for|It is a version of PDF meant to look the same many years from now, without relying on outside fonts or scripts.',
-    'Pages become images|Forms, scripts and layers are removed, and the text can no longer be selected or searched.',
+    'Pages become images|Forms, scripts and layers are removed. The words stay behind each page, so you can still search and copy them.',
     'Check official files|If a court, bank or government office needs PDF/A, run the result through a validator such as veraPDF first.',
   ], [
-    'Can I still search the text?|No. Pages are stored as images so they always look the same.',
+    'Can I still search the text?|Yes. Pages are stored as images so they always look the same, with a hidden copy of the text behind them. Scans need PDF OCR first.',
     'Is the file guaranteed to pass validation?|No. The file is built as PDF/A-2B, but you should validate it before any official use.',
-    'Should I keep the original?|Yes. Keep it for searching, copying and editing.',
+    'Should I keep the original?|Yes. Keep it for editing, because the archive copy is made of page images.',
   ]),
   '/pdf-ocr': copy('Make a scanned PDF searchable and copy the text out of it.', [
     'Choose your scanned PDF|Pick a file made of page images.',
@@ -310,7 +314,7 @@ export const pdfContent: Record<string, ToolContent> = {
     'Download the PDF|Save it, then print or share it.',
   ], [
     'Ready to share|A PDF keeps its layout on phones, tablets and computers, and it is harder to change by accident.',
-    'Text stays selectable|Readers can search and copy English and other Latin text in the finished PDF.',
+    'Looks like your document|Fonts, colors, tables, pictures, headers, footers and page numbers are placed as they are in Word. Readers can still search and copy the text, in any language.',
     'Check complex layouts|Text boxes, unusual fonts and detailed designs can shift a little. Look the PDF over before you send it.',
   ], [
     'How do I convert Word to PDF?|Choose your DOCX file, wait a moment and download the PDF.',
@@ -376,11 +380,11 @@ export const pdfContent: Record<string, ToolContent> = {
     'Set up the page|Choose A4 or Letter, upright or sideways.',
     'Download the PDF|Save a copy anyone can open.',
   ], [
-    'Common formatting is kept|Bold, italic and underlined text and paragraphs carry over to the PDF.',
+    'Common formatting is kept|Headings, lists, tables, links, colors and bold, italic or underlined text carry over to the PDF.',
     'Good for old files|RTF can look different in each program. A PDF fixes the layout so everyone sees the same page.',
-    'What may be left out|Pictures and advanced layout inside the RTF can be simplified.',
+    'What may be left out|Headers, footers, drawings and advanced layout inside the RTF can be simplified.',
   ], [
-    'Does it keep my formatting?|Common text formatting is kept. Advanced layout and pictures may be simplified.',
+    'Does it keep my formatting?|Common formatting is kept, with lists and tables. Advanced layout may be simplified.',
     'Do I need Microsoft Word?|No. The file is read in your browser.',
     'Can I convert a .doc file here?|Use DOC to PDF for old Word files.',
   ]),
@@ -390,7 +394,7 @@ export const pdfContent: Record<string, ToolContent> = {
     'Download the PDF|Share it with people who do not have LibreOffice.',
   ], [
     'No LibreOffice needed|Handy when someone sends you an ODT and your computer cannot open it.',
-    'Text first|Headings, paragraphs, lists and common formatting are kept.',
+    'Keeps your content|Headings, paragraphs, lists, tables, links and pictures are kept.',
     'Complex pages may change|Frames, columns and special styles can be simplified, so check the result.',
   ], [
     'Can I convert ODT to PDF without LibreOffice?|Yes. Everything happens in your browser.',
@@ -399,27 +403,27 @@ export const pdfContent: Record<string, ToolContent> = {
   ]),
   '/doc-to-pdf': copy('Turn an old Word .doc file into a PDF.', [
     'Choose your DOC|Files from Word 97 to 2003 are supported.',
-    'Let it convert|The readable text is recovered and laid out on pages.',
+    'Let it convert|Text, headings, lists, tables and links are read and laid out on pages.',
     'Download the PDF|Save a copy that opens anywhere.',
   ], [
     'Open files from old computers|Useful when current software refuses to open a .doc file.',
-    'The text is what matters here|Recovered text goes into a clean PDF. Pictures, fields and exact page layout may not carry over.',
+    'Structure is kept|Headings, lists, tables, links, bold text and colors go into a clean PDF. Pictures and exact page layout do not carry over.',
     'Macros never run|Code stored in old Word files is ignored.',
   ], [
     'Which files can I use?|Word 97 to 2003 documents that end in .doc.',
-    'Will it keep the layout?|Not fully. The aim is to save the readable text.',
+    'Will it keep the layout?|Not fully. The text, headings, lists and tables are kept. Pictures, headers and footers are not.',
     'Can I edit the text instead?|Yes. Convert it with DOC to DOCX, then open it in Word.',
   ]),
-  '/ppt-to-pdf': copy('Turn the text of a PowerPoint file into a PDF, one page per slide.', [
+  '/ppt-to-pdf': copy('Turn a PowerPoint file into a PDF, one page per slide.', [
     'Choose your presentation|PPT and PPTX files both work.',
-    'Let it convert|Slide titles and bullet points are placed on widescreen pages.',
-    'Download the PDF|Share it as a handout or keep it as notes.',
+    'Let it convert|Each slide is drawn on its own page, in the same shape as the slide.',
+    'Download the PDF|Share it as a handout, print it or keep it as notes.',
   ], [
-    'Good for handouts|You get a clean page for each slide with its title and points.',
-    'Old and new files|Use .pptx files, or .ppt files from PowerPoint 97 to 2003.',
-    'Text only|Pictures, charts, animations and your slide design are not included.',
+    'Keeps your design|PPTX slides keep their text, pictures, tables, shapes, colors and background.',
+    'Old and new files|Use .pptx files, or .ppt files from PowerPoint 97 to 2003. The older .ppt files give plain pages with the text only.',
+    'What may be missing|Charts, SmartArt diagrams and videos may be left out. You are told when something could not be drawn.',
   ], [
-    'Will my slides look the same?|No. This tool keeps the slide text, not the design. Export from PowerPoint if you need the exact look.',
+    'Will my slides look the same?|PPTX slides come out very close. Special effects and fonts missing on your device can look a little different. Old .ppt files keep the text only.',
     'Can I convert old .ppt files?|Yes, when their text can be read.',
     'Are animations kept?|No. A PDF cannot play animations.',
   ]),

@@ -95,7 +95,7 @@ export function PdfSmartEditLoader({ toolId }: { toolId: string }) {
       <div data-native-upload-ui="true" className="spe-engine-state" aria-live="polite">
         <LoaderCircle className="spe-engine-spinner" size={34} />
         <strong>Loading PDF editor...</strong>
-        <span>Preparing the PDF renderer and OCR engine.</span>
+        <span>Getting the editor ready.</span>
         <style jsx>{`
           .spe-engine-state{display:grid;justify-items:center;gap:9px;padding:28px 18px;border:2px dashed #d4d9e1;border-radius:18px;background:#f8fafd;text-align:center;color:#202124}
           .spe-engine-state>svg{color:#0b57d0}.spe-engine-state span{color:#5f6368;font-size:13px}.spe-engine-spinner{animation:spe-spin .9s linear infinite}@keyframes spe-spin{to{transform:rotate(360deg)}}

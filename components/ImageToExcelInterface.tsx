@@ -1,6 +1,7 @@
 'use client';
 
 import { ocrWorkerOptions } from '@/lib/ocrWorker';
+import { cellImage, prepareImage, type PreparedImage } from '@/tools/ocr/prepareImage';
 import NextImage from 'next/image';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ClipboardPaste, Download, FileSpreadsheet, FileUp, Plus, RefreshCw, Sparkles } from 'lucide-react';
@@ -242,6 +243,34 @@ function toGrid(words: OcrWord[], imageWidth: number) {
   return cleaned.map((row) => row.slice(0, lastColumn + 1));
 }
 
+/** Puts every word in the table cell it was found in. Text above and below the table keeps its own rows. */
+async function linedGrid(words: OcrWord[], { rows: edges, columns }: NonNullable<PreparedImage['grid']>, readCell: (box: { left: number; top: number; right: number; bottom: number }) => Promise<string>) {
+  const slot = (list: number[], value: number) => list.findIndex((edge, index) => index < list.length - 1 && value >= edge && value < list[index + 1]);
+  const cells: OcrWord[][][] = edges.slice(1).map(() => columns.slice(1).map(() => []));
+  const above: OcrWord[] = [];
+  const below: OcrWord[] = [];
+  words.forEach((word) => {
+    const row = slot(edges, (word.y0 + word.y1) / 2);
+    const column = slot(columns, (word.x0 + word.x1) / 2);
+    if (row >= 0 && column >= 0) cells[row][column].push(word);
+    else if (word.confidence >= 50) (word.y1 <= edges[0] + 10 ? above : below).push(word);
+  });
+  const lines = (list: OcrWord[]) => (list.length ? groupRows(list).map((row) => row.words.map((word) => word.text).join(' ')) : []);
+  // Short values such as "3" are easy to miss on a full page, so cells that look empty are read again on their own.
+  const table: string[][] = [];
+  for (const [row, list] of cells.entries()) {
+    const values: string[] = [];
+    for (const [column, cell] of list.entries()) {
+      const sure = cell.length > 0 && cell.every((word) => word.confidence >= 60);
+      const again = sure ? '' : await readCell({ left: columns[column], right: columns[column + 1], top: edges[row], bottom: edges[row + 1] });
+      values.push(again || lines(cell).join(' ').trim());
+    }
+    if (values.some(Boolean)) table.push(values);
+  }
+  const used = columns.slice(1).map((_, column) => table.some((row) => row[column]));
+  return [...lines(above).map((text) => [text]), ...table.map((row) => row.filter((_, column) => used[column])), ...lines(below).map((text) => [text])];
+}
+
 function fallbackTextGrid(text: string) {
   return text
     .replace(/\r/g, '')
@@ -334,7 +363,11 @@ export function ImageToExcelInterface({ toolId }: { toolId: string }) {
     let canvas: HTMLCanvasElement | undefined;
 
     try {
-      canvas = await renderImage(file);
+      const picture = await renderImage(file);
+      const prepared = prepareImage(picture);
+      canvas = prepared.canvas;
+      picture.width = 0;
+      picture.height = 0;
       const tesseract = await import('tesseract.js');
       worker = await tesseract.createWorker('eng', 1, {
         ...ocrWorkerOptions(),
@@ -344,9 +377,26 @@ export function ImageToExcelInterface({ toolId }: { toolId: string }) {
           }
         },
       } as any);
+      // Reads the picture as separate pieces of text, so short cells such as "3" are found too.
+      if (prepared.grid) await worker.setParameters({ tessedit_pageseg_mode: '11' });
       const recognized: any = await worker.recognize(canvas, {}, { blocks: true } as any);
       const words = collectWords(recognized.data?.blocks);
-      let grid = words.length ? toGrid(words, canvas.width) : fallbackTextGrid(recognized.data?.text || '');
+      let single = false;
+      const readCell = async (box: { left: number; top: number; right: number; bottom: number }) => {
+        const cell = cellImage(prepared.canvas, box);
+        if (!cell) return '';
+        if (!single) await worker.setParameters({ tessedit_pageseg_mode: '6' });
+        single = true;
+        let { data } = await worker.recognize(cell);
+        if (!data.text.trim() && cell.width < 100) {
+          // A lone digit needs to be read as one letter, not as a line of text.
+          await worker.setParameters({ tessedit_pageseg_mode: '10' });
+          ({ data } = await worker.recognize(cell));
+          single = false;
+        }
+        return data.confidence >= 30 ? data.text.replace(/\s+/g, ' ').trim() : '';
+      };
+      let grid = words.length ? (prepared.grid ? await linedGrid(words, prepared.grid, readCell) : toGrid(words, canvas.width)) : fallbackTextGrid(recognized.data?.text || '');
       if (!grid.length) throw new Error('No readable table text was detected. Try a clearer, straighter image with larger text.');
 
       const maxColumns = Math.max(...grid.map((row) => row.length));

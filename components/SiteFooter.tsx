@@ -7,7 +7,7 @@ export function SiteFooter() {
       <div className="sf-inner">
         <div className="sf-about">
           <Link href="/" aria-label="DOC321 home">
-            <img src="/doc321-logo.svg" width="244" height="52" alt="DOC321" loading="lazy" decoding="async" />
+            <img src="/doc321-logo.svg" width="232" height="52" alt="DOC321" loading="lazy" decoding="async" />
           </Link>
           <p>Free tools for PDF, Word, Excel and everyday documents. The work happens in your browser, so your files are never sent to our servers.</p>
         </div>

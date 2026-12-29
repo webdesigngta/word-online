@@ -1,4 +1,6 @@
 import { loadPdfJs } from '@/lib/pdfjs';
+import { cleanPdfText } from '@/tools/shared/pdfText';
+import { addHiddenText } from '@/tools/shared/pdfTextLayer';
 import { srgbProfile } from './srgbProfile';
 
 const producer = 'Doc321';
@@ -41,7 +43,18 @@ export async function pdfToPdfA(file: File, onPage: (page: number, total: number
       canvas.height = Math.ceil(viewport.height);
       await page.render({ canvas, viewport, background: '#ffffff' }).promise;
       const image = await output.embedJpg(await jpeg(canvas));
-      output.addPage([size.width, size.height]).drawImage(image, { x: 0, y: 0, width: size.width, height: size.height });
+      const outputPage = output.addPage([size.width, size.height]);
+      outputPage.drawImage(image, { x: 0, y: 0, width: size.width, height: size.height });
+      // The words go back in as an invisible layer, so the file can still be searched and copied from.
+      const { items } = await page.getTextContent();
+      await addHiddenText(output, outputPage, items.flatMap((item) => {
+        if (!('str' in item)) return [];
+        const [a, b, c, d, x, y] = size.transform;
+        const [ta, tb, , , tx, ty] = item.transform as number[];
+        // Text printed at an angle is left out, because the layer can only hold level lines.
+        if (Math.abs(b * ta + d * tb) > Math.abs(a * ta + c * tb) * 0.05) return [];
+        return [{ text: `${cleanPdfText(item.str)}${item.hasEOL ? ' ' : ''}`, x: a * tx + c * ty + x, y: size.height - (b * tx + d * ty + y), width: item.width, size: item.height || 10 }];
+      }));
       canvas.width = 0;
       canvas.height = 0;
     }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { joinedDocument } from '@/tools/word/shared/editorContent';
 
 const PAGE_SELECTOR = ':scope > .fwo-page-sheet';
 const LEGACY_PAGE_BREAK_SELECTOR = '[data-fwo-page-break]';
@@ -497,12 +498,5 @@ export function A4Pagination() {
 
 /** Removes visual page containers while retaining the original document blocks. */
 export function serializableEditorHtml(root: HTMLElement) {
-  const clone = root.cloneNode(true) as HTMLElement;
-  clone.querySelectorAll(LEGACY_PAGE_BREAK_SELECTOR).forEach((marker) => marker.remove());
-  const pages = Array.from(clone.querySelectorAll<HTMLElement>(PAGE_SELECTOR));
-  if (!pages.length) return clone.innerHTML;
-  const fragment = document.createDocumentFragment();
-  pages.forEach((page) => fragment.append(...Array.from(page.childNodes)));
-  clone.replaceChildren(fragment);
-  return clone.innerHTML;
+  return joinedDocument(root).innerHTML;
 }

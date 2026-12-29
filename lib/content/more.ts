@@ -33,49 +33,49 @@ export const moreContent: Record<string, ToolContent> = {
     'Can I go back to CSV?|Yes. Use XLSX to CSV.',
   ]),
   '/xlsx-to-csv': copy('Save an Excel sheet as a CSV file.', [
-    'Choose your XLSX|The first worksheet is used.',
-    'Check the table|Make sure it is the sheet you want.',
+    'Choose your XLSX|Every sheet in the workbook is read.',
+    'Check the table|Pick the sheet you want if there are several.',
     'Download the CSV|Import it into your shop, CRM or database.',
   ], [
     'Ready to import|Most apps and online services accept CSV.',
-    'First sheet only|If you need another sheet, move it to the front in Excel and save first.',
+    'Any sheet|If the workbook has several sheets, choose which one to save. Each CSV file holds one sheet.',
     'Values only|Colors, formulas and charts are not part of a CSV file.',
   ]),
   '/xlsx-to-html': copy('Turn an Excel sheet into an HTML table for a web page.', [
-    'Choose your XLSX|The first worksheet is used.',
+    'Choose your XLSX|Every sheet in the workbook is read.',
     'Check the table|Make sure the values look right.',
     'Download the HTML|Open it in a browser or copy the table into your site.',
   ], [
     'Ready for a web page|You get a plain, tidy table that takes on the style of your site.',
     'Safe text|Special characters in your cells are handled, so they cannot break the page.',
-    'Values only|Colors, formulas, charts and other sheets are left out.',
+    'Values only|Colors, formulas and charts are left out. Choose a sheet to save it on its own.',
   ]),
   '/xlsx-viewer': copy('Open an Excel file and read it without Excel.', [
-    'Choose your XLSX|The first worksheet opens as a table.',
+    'Choose your XLSX|Your workbook opens as a table, with a button for each sheet.',
     'Scroll through the data|Move across rows and columns.',
     'Open the editor if needed|Use the XLSX Editor to change values.',
   ], [
     'No Excel needed|Check a price list or report on any device.',
     'Nothing changes|The view is read-only.',
-    'What is shown|Values from the first sheet, up to 1,000 rows and 100 columns. Charts are not shown.',
+    'What is shown|Values from every sheet, up to 1,000 rows and 100 columns at a time. Charts are not shown.',
   ]),
   '/xls-viewer': copy('Open an old Excel .xls file without Excel.', [
     'Choose your XLS|Files from Excel 97 to 2003 work.',
-    'Scroll through the data|The first worksheet opens as a table.',
+    'Scroll through the data|It opens as a table, with a button for each sheet.',
     'Close the page when done|The file is not changed.',
   ], [
     'For older workbooks|Read .xls files that newer apps and phones may refuse to open.',
     'Macros never run|Code inside old workbooks is ignored.',
-    'What is shown|Values from the first sheet. Charts, colors and other sheets are left out.',
+    'What is shown|Values from every sheet. Charts and colors are left out.',
   ]),
   '/xlsx-editor': copy('Change values in an Excel file and save it, without Excel.', [
-    'Choose your XLSX|The first worksheet opens in a grid.',
+    'Choose your XLSX|It opens in a grid, with a button for each sheet.',
     'Edit the cells|Change values, or add rows and columns.',
-    'Download XLSX or CSV|You get a new file with your changes.',
+    'Download XLSX or CSV|You get a copy of your file with your changes in it.',
   ], [
     'For quick corrections|Fix a price, name or date when Excel is not at hand.',
-    'Saves values only|Formulas, colors, charts and other sheets are not kept in the new file.',
-    'Keep your original|Use this for simple tables, and Excel for complex workbooks.',
+    'The rest stays the same|Only the cells you change are updated. Formulas, colors, charts and other sheets stay as they are.',
+    'Sums are worked out again|Excel updates your formulas when it opens the file. The grid here shows their last results.',
   ]),
   '/spreadsheet-online': copy('Start a simple spreadsheet in your browser and save it as Excel or CSV.', [
     'Type into the grid|Start blank, or open a CSV or XLSX file.',
@@ -113,13 +113,13 @@ export const moreContent: Record<string, ToolContent> = {
     'Can I open an existing presentation?|Not here. Use the PPTX Editor to change the text of an existing file.',
     'Can I add animations or charts?|No. Add those in PowerPoint after you download the file.',
   ]),
-  '/pptx-viewer': copy('Read the text of a PowerPoint file without PowerPoint.', [
+  '/pptx-viewer': copy('Open and look through a PowerPoint file without PowerPoint.', [
     'Choose your PPTX|The slides open on this page.',
-    'Read slide by slide|Titles and text are shown for each slide.',
+    'Read slide by slide|Every slide is shown with its text, pictures, tables and colors.',
     'Close the page when done|The file is not changed.',
   ], [
     'Read the content quickly|See what a presentation says on any computer.',
-    'Text view|Titles and text are shown. Pictures, colors and animations are not.',
+    'See the real slides|Pictures, tables, shapes and backgrounds are shown. Animations do not play, and charts may be missing.',
     'Nothing changes|The view is read-only.',
   ]),
   '/ppt-viewer': copy('Read the text of an old PowerPoint .ppt file.', [
@@ -128,20 +128,20 @@ export const moreContent: Record<string, ToolContent> = {
     'Save it as a PDF if you like|Use PowerPoint to PDF to keep a copy.',
   ], [
     'For older presentations|Get to the text when newer apps will not open the file.',
-    'Text view|Pictures, drawings and animations are not shown.',
+    'Text view for .ppt files|Each slide is shown as plain text. PPTX files show their full design.',
     'Macros never run|Code inside old files is ignored.',
   ]),
   '/pptx-editor': copy('Change the text on PowerPoint slides without PowerPoint.', [
     'Choose your PPTX|Titles and text are read from each slide.',
     'Edit the words|Change titles and bullet points.',
-    'Download the new PPTX|You get a clean file with your text.',
+    'Download the new PPTX|It is your own file with the new words in it.',
   ], [
     'For text changes|Update names, dates and bullet points from any computer.',
-    'The design is not kept|The new file has clean title-and-bullet slides. Pictures, charts, themes and animations are left out.',
-    'Keep your original|You can copy the new text back into it later.',
+    'Your design stays|Only the words change. Pictures, charts, themes and animations stay as they are in your file.',
+    'See it as you go|Each slide is shown next to its text, and the picture updates when you save.',
   ], [
-    'Can I edit a PPTX online?|Yes, the text of it. Titles and bullet points can be changed and saved.',
-    'Will my design be kept?|No. The new file has plain slides with your text.',
+    'Can I edit a PPTX online?|Yes, the text of it. Titles, bullet points and words in tables can be changed and saved.',
+    'Will my design be kept?|Yes. The file you download is your own presentation with the words changed.',
     'Can I start a new presentation?|Yes. Use PowerPoint Online or the Presentation Maker.',
   ]),
   '/word-count': copy('Count the words in your text or Word document as you type.', [

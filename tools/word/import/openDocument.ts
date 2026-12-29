@@ -62,10 +62,11 @@ export async function openWordDocument(file: File): Promise<WordImportResult> {
   const title = getTitle(file.name);
 
   if (extension === 'docx') {
-    const mammoth = await import('mammoth');
-    const result = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
+    const { docxToHtml } = await import('../shared/docxToHtml');
+    const result = await docxToHtml(await file.arrayBuffer(), { forEditing: true });
+    const region = (name: 'header' | 'footer', text: string) => (text ? `<div data-fwo-${name}="true" contenteditable="false">${text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>')}</div>` : '');
     return {
-      html: sanitizeImportedHtml(result.value || '<p></p>'),
+      html: sanitizeImportedHtml(`${region('header', result.header)}${result.html || '<p><br></p>'}${region('footer', result.footer)}`),
       title,
       format: 'docx',
       warnings: docxNotes(result.messages).map((message) => message),

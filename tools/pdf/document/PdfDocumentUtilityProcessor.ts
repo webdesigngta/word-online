@@ -1,3 +1,5 @@
+import type { PDFDocument, PDFTextField } from 'pdf-lib';
+import { isPlainLatin, textPicture } from '@/tools/shared/pdfTextLayer';
 import type { DocumentProcessor } from '../../../core/document-engine/registry/documentRegistry';
 import type { File } from '../../../core/document-engine/types/File';
 import { MAX_PDF_FILE_SIZE, validatePdfFile } from '../shared/pdfValidator';
@@ -49,6 +51,34 @@ function hasSelection(value: PdfFormValue): boolean {
   return String(value).length > 0;
 }
 
+/** Draws an answer with the fonts on this device. The words themselves stay in the form, so they can still be changed. */
+async function drawAnswer(pdf: PDFDocument, field: PDFTextField): Promise<void> {
+  const text = field.getText() ?? '';
+  for (const widget of field.acroField.getWidgets()) {
+    const { width, height } = widget.getRectangle();
+    const size = field.isMultiline() ? 11 : Math.min(12, height * 0.65);
+    const picture = await textPicture(text.replace(/\s+/g, ' '), size);
+    const image = await pdf.embedPng(picture.png);
+    await image.embed();
+    const scale = Math.min(1, (width - 6) / picture.width);
+    const bottom = field.isMultiline() ? height - picture.height * scale - 2 : (height - picture.height * scale) / 2;
+    const border = widget.getAppearanceCharacteristics()?.getBorderColor()?.length ? `0 G 1 w 0.5 0.5 ${width - 1} ${height - 1} re S ` : '';
+    const drawing = `${border}q ${picture.width * scale} 0 0 ${picture.height * scale} 3 ${bottom} cm /Answer Do Q`;
+    const stream = pdf.context.flateStream(drawing, { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, width, height], Resources: { XObject: { Answer: image.ref } } });
+    widget.setNormalAppearance(pdf.context.register(stream));
+  }
+}
+
+/** Turns the answers into part of the page and removes the links to the boxes they were in, which some PDF readers report as damage. */
+function flattenForm(pdf: PDFDocument, updateFieldAppearances = true): void {
+  pdf.getForm().flatten({ updateFieldAppearances });
+  pdf.getPages().forEach((page) => {
+    const notes = page.node.Annots();
+    if (!notes) return;
+    for (let index = notes.size() - 1; index >= 0; index -= 1) if (!pdf.context.lookup(notes.get(index))) notes.remove(index);
+  });
+}
+
 export class PdfDocumentUtilityProcessor implements DocumentProcessor<PdfDocumentUtilityResult> {
   type = 'pdf' as const;
 
@@ -80,12 +110,16 @@ export class PdfDocumentUtilityProcessor implements DocumentProcessor<PdfDocumen
         for (const pageNumber of pages) {
           const page = pdf.getPage(pageNumber - 1);
           const box = page.getCropBox();
-          const croppedWidth = box.width - margins.left - margins.right;
-          const croppedHeight = box.height - margins.top - margins.bottom;
+          // Pages saved sideways are turned back when shown, so the edges people see are not the stored ones.
+          const seen = [margins.top, margins.right, margins.bottom, margins.left];
+          const turns = ((Math.round(page.getRotation().angle / 90) % 4) + 4) % 4;
+          const [top, right, bottom, left] = seen.map((_, edge) => seen[(edge + turns) % 4]);
+          const croppedWidth = box.width - left - right;
+          const croppedHeight = box.height - top - bottom;
           if (croppedWidth < 36 || croppedHeight < 36) {
             throw new Error(`Crop margins are too large for page ${pageNumber}`);
           }
-          page.setCropBox(box.x + margins.left, box.y + margins.bottom, croppedWidth, croppedHeight);
+          page.setCropBox(box.x + left, box.y + bottom, croppedWidth, croppedHeight);
         }
         return { success: true, data: await pdf.save(), pageCount, fieldCount: 0, changedFields: 0, errors: [] };
       }
@@ -96,7 +130,7 @@ export class PdfDocumentUtilityProcessor implements DocumentProcessor<PdfDocumen
       if (!fieldCount) return failure('NO_FORM_FIELDS', 'This PDF does not contain interactive form fields', pageCount, 0);
 
       if (options.mode === 'flatten') {
-        form.flatten();
+        flattenForm(pdf);
         return { success: true, data: await pdf.save(), pageCount, fieldCount, changedFields: fieldCount, errors: [] };
       }
 
@@ -126,9 +160,14 @@ export class PdfDocumentUtilityProcessor implements DocumentProcessor<PdfDocumen
       }
       if (!changedFields) return failure('NO_VALUES_CHANGED', 'No supported form fields were changed', pageCount, fieldCount);
       const font = await pdf.embedFont(pdfLib.StandardFonts.Helvetica);
-      form.updateFieldAppearances(font);
-      if (options.flattenAfterFill) form.flatten();
-      return { success: true, data: await pdf.save(), pageCount, fieldCount, changedFields, errors: [] };
+      // The built-in font has no letters for some languages. Those answers are drawn as a picture.
+      const otherLetters = fields.filter((field) => field instanceof pdfLib.PDFTextField && !isPlainLatin(field.getText() ?? ''));
+      fields.filter((field) => !otherLetters.includes(field)).forEach((field) => {
+        if (field.needsAppearancesUpdate()) field.defaultUpdateAppearances(font);
+      });
+      for (const field of otherLetters) await drawAnswer(pdf, field as PDFTextField);
+      if (options.flattenAfterFill) flattenForm(pdf, false);
+      return { success: true, data: await pdf.save({ updateFieldAppearances: false }), pageCount, fieldCount, changedFields, errors: [] };
     } catch (error) {
       return failure('PDF_DOCUMENT_OPERATION_FAILED', error instanceof Error ? error.message : 'PDF document operation failed');
     }

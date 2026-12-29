@@ -216,7 +216,7 @@ export function TextUtilityInterface({
       ) : null}
 
       {mode === 'remove-formatting' ? (
-        <div className="text-utility-note">Paste formatted text below. A textarea stores plain text only, so font, color, links, and other rich formatting are stripped automatically.</div>
+        <div className="text-utility-note">Paste your text below. Fonts, colors, links and other formatting are taken out straight away.</div>
       ) : null}
 
       {mode === 'notepad' ? (

@@ -1,3 +1,4 @@
+import { addHiddenText, isPlainLatin, textPicture, seenPageMatrix } from '@/tools/shared/pdfTextLayer';
 import type { DocumentProcessor, DocumentRegistry } from '../../../core/document-engine/registry/documentRegistry';
 import type { File } from '../../../core/document-engine/types/File';
 import { MAX_PDF_FILE_SIZE, validatePdfFile } from '../shared/pdfValidator';
@@ -109,6 +110,14 @@ async function reorderPages(pdfDocument: any, pages: readonly number[]): Promise
 async function applyOperation(pdfDocument: any, operation: PdfEditorOperation, pageCount: number): Promise<any> {
   const pdfLib = await import('pdf-lib');
   const pages = pdfDocument.getPages();
+  if ('seen' in operation && operation.seen && pages[operation.page - 1]) {
+    const page = pages[operation.page - 1];
+    const [a, b, c, d, e, f] = seenPageMatrix(page);
+    page.pushOperators(pdfLib.pushGraphicsState(), pdfLib.concatTransformationMatrix(a, b, c, d, e, f));
+    const result = await applyOperation(pdfDocument, { ...operation, seen: false }, pageCount);
+    page.pushOperators(pdfLib.popGraphicsState());
+    return result;
+  }
   switch (operation.type) {
     case 'rotate-pages': {
       const selected = pageNumbers(operation.pages, pageCount);
@@ -137,7 +146,26 @@ async function applyOperation(pdfDocument: any, operation: PdfEditorOperation, p
       if (![operation.x, operation.y].every(isFiniteNumber)) throw new Error('Text coordinates must be finite numbers');
       const fontSize = operation.fontSize ?? 12;
       if (!isFiniteNumber(fontSize) || fontSize <= 0) throw new Error('Text font size must be positive');
-      pages[operation.page - 1].drawText(operation.text, { x: operation.x, y: operation.y, size: fontSize, font: await pdfDocument.embedFont(pdfLib.StandardFonts.Helvetica), color: colorValue(operation.color, pdfLib.rgb), opacity: opacityValue(operation.opacity) });
+      const page = pages[operation.page - 1];
+      const color = colorValue(operation.color, pdfLib.rgb) as { red: number; green: number; blue: number };
+      const opacity = opacityValue(operation.opacity);
+      const angle = operation.angle ?? 0;
+      const turn = (angle * Math.PI) / 180;
+      const start = (width: number) => (operation.angle === undefined ? { x: operation.x, y: operation.y } : {
+        x: operation.x - (Math.cos(turn) * width) / 2 + (Math.sin(turn) * fontSize) * 0.35,
+        y: operation.y - (Math.sin(turn) * width) / 2 - (Math.cos(turn) * fontSize) * 0.35,
+      });
+      if (isPlainLatin(operation.text)) {
+        const font = await pdfDocument.embedFont(pdfLib.StandardFonts.Helvetica);
+        page.drawText(operation.text, { ...start(font.widthOfTextAtSize(operation.text, fontSize)), size: fontSize, font, color, opacity, rotate: pdfLib.degrees(angle) });
+        return pdfDocument;
+      }
+      // The built-in PDF font holds Western letters only, so other writing is drawn with the fonts on this device.
+      const picture = await textPicture(operation.text, fontSize, `rgb(${[color.red, color.green, color.blue].map((value) => Math.round(value * 255)).join(',')})`);
+      const { x, y } = start(picture.width);
+      const drop = picture.height - picture.ascent;
+      page.drawImage(await pdfDocument.embedPng(picture.png), { x: x + Math.sin(turn) * drop, y: y - Math.cos(turn) * drop, width: picture.width, height: picture.height, opacity, rotate: pdfLib.degrees(angle) });
+      if (!angle) await addHiddenText(pdfDocument, page, [{ text: operation.text, x, y, width: picture.width, size: fontSize }]);
       return pdfDocument;
     }
     case 'add-shape': {

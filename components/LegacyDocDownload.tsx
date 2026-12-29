@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect } from 'react';
+import { joinedDocument } from '@/tools/word/shared/editorContent';
+import { htmlToDoc } from '@/tools/word/shared/htmlToDoc';
 
 function editorElement() {
   return document.querySelector<HTMLElement>('.editor-page');
@@ -12,36 +14,15 @@ function documentTitle() {
   return clean || 'Untitled document';
 }
 
-function downloadLegacyDoc() {
+/** Saves the open document as a .doc file for older versions of Word. */
+export function downloadLegacyDoc() {
   const editor = editorElement();
   if (!editor) return;
-
+  const content = joinedDocument(editor);
+  content.querySelectorAll('[data-fwo-header],[data-fwo-footer]').forEach((region) => region.remove());
+  content.querySelectorAll<HTMLElement>('.fwo-checklist > li').forEach((item) => item.prepend(item.dataset.checked === 'true' ? '\u2611\u00a0' : '\u2610\u00a0'));
   const title = documentTitle();
-  const content = editor.innerHTML;
-  const wordHtml = `<!DOCTYPE html>
-<html xmlns:o="urn:schemas-microsoft-com:office:office"
-      xmlns:w="urn:schemas-microsoft-com:office:word"
-      xmlns="http://www.w3.org/TR/REC-html40">
-<head>
-<meta charset="utf-8">
-<meta name="ProgId" content="Word.Document">
-<meta name="Generator" content="Free Word Online">
-<title>${title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</title>
-<style>
-  @page { size: 8.5in 11in; margin: 1in; }
-  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; color: #202124; }
-  table { border-collapse: collapse; }
-  td, th { border: 1px solid #c7c7c7; padding: 4px 6px; }
-  img { max-width: 100%; height: auto; }
-  .fwo-checklist { list-style: none; padding-left: 0; }
-  .fwo-checklist li[data-checked='true']::before { content: '☑ '; }
-  .fwo-checklist li[data-checked='false']::before { content: '☐ '; }
-</style>
-</head>
-<body>${content}</body>
-</html>`;
-
-  const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
+  const blob = htmlToDoc(content.innerHTML, title, { font: 'Arial', css: 'h1{font-size:28pt}h2{font-size:22pt}h3{font-size:18pt}.fwo-checklist{list-style:none}' });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
