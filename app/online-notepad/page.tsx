@@ -22,7 +22,7 @@ export default function Page() {
   return (
     <>
       <ToolViewAnalytics toolId={tool.id} route={route} />
-      <SiteHeader contextTitle="Online Notebook" contextMetaId={saveStatusId} contextMeta="Saved locally" />
+      <SiteHeader contextTitle="Online Notepad" contextMetaId={saveStatusId} contextMeta="Saved on this device" />
       <NotepadPlainPaste />
       <NotepadHeaderBridge targetId={saveStatusId} />
       <main className="notepad-native-page">
@@ -55,7 +55,7 @@ export default function Page() {
             height:auto;
             overflow:visible;
             padding:3px 46px 80px 98px;
-            font-size:16px;
+            font-size:18px;
             line-height:28px;
             background-color:#fff;
             background-image:
@@ -91,7 +91,7 @@ export default function Page() {
             .notepad-is-shell .np-editor{min-height:540px}
             .notepad-is-shell .np-editor{
               padding:1px 22px 64px 70px;
-              font-size:15px;
+              font-size:17px;
               line-height:27px;
               background-image:
                 linear-gradient(to right,transparent 0,transparent 54px,rgba(232,83,83,.34) 54px,rgba(232,83,83,.34) 55px,transparent 55px),

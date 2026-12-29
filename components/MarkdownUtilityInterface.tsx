@@ -93,7 +93,7 @@ export function MarkdownUtilityInterface({ mode }: { mode: MarkdownUtilityMode }
 
       {mode !== 'markdown-editor' && !fileName ? (
         <div className="fwo-md-empty fwo-md-picker">
-          <button className="fwo-md-btn primary" type="button" disabled={busy} onClick={() => inputRef.current?.click()}>{busy ? <RefreshCw /> : <FolderOpen />}{busy ? 'Working…' : 'Choose Files'}</button>
+          <button className="fwo-md-btn primary" type="button" disabled={busy} onClick={() => inputRef.current?.click()}>{busy ? <RefreshCw /> : <FolderOpen />}{busy ? 'Working…' : 'Choose files'}</button>
         </div>
       ) : (
         <div className="fwo-md-work">

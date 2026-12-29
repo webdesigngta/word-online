@@ -365,7 +365,7 @@ export function FunctionalMainMenus() {
         .docs-title-stack { position:relative; }
         .fwo-main-menu-row { position:absolute; left:0; bottom:0; height:28px; display:flex; align-items:center; z-index:5200; white-space:nowrap; font-family:Arial,Helvetica,sans-serif; }
         .fwo-main-menu-wrap { position:relative; }
-        .fwo-main-menu-trigger { height:28px; padding:0 7px; border:0; border-radius:4px; background:transparent; color:#444746; font-size:14px; cursor:pointer; }
+        .fwo-main-menu-trigger { height:28px; padding:0 7px; border:0; border-radius:4px; background:transparent; color:#444746; font-size:15px; cursor:pointer; }
         .fwo-main-menu-trigger:hover,.fwo-main-menu-trigger[aria-expanded='true'] { background:#e9eef6; }
         .fwo-menu-layer { position:fixed; z-index:1000; font-family:Arial,Helvetica,sans-serif; }
         .fwo-main-menu-panel { width:286px; padding:6px; overflow:visible; border:1px solid #e0e3e7; border-radius:9px; background:#fff; box-shadow:0 8px 26px rgba(60,64,67,.22); }

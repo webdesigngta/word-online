@@ -229,10 +229,10 @@ export function WordSingleFileProcessorInterface({
         setStatus(`${completed.length} of ${validFiles.length} files completed. ${failedCount} ${failedCount === 1 ? 'file' : 'files'} could not be processed.`);
       } else if (validFiles.length === 1) {
         setStatus(processorId === 'docx-to-html'
-          ? 'Conversion complete. Your HTML file is ready to download.'
-          : 'Your output file is ready.');
+          ? 'Your HTML file is ready to download.'
+          : 'Your file is ready to download.');
       } else if (processorId === 'docx-to-html') {
-        setStatus(`Conversion complete. ${completed.length} HTML files are ready to download.`);
+        setStatus(`${completed.length} HTML files are ready to download.`);
       } else {
         setStatus(`${completed.length} files are ready to download.`);
       }
@@ -277,7 +277,7 @@ export function WordSingleFileProcessorInterface({
     ? 'Working on your files…'
     : dragging
       ? `Drop up to ${MAX_FILES} files to start`
-      : `or drag & drop up to ${MAX_FILES} files here`;
+      : `or drop up to ${MAX_FILES} files here`;
 
   return (
     <div className="fwo-single-processor" data-native-upload-ui="true">
@@ -310,7 +310,7 @@ export function WordSingleFileProcessorInterface({
             onClick={() => inputRef.current?.click()}
           >
             {busy ? <RefreshCw aria-hidden="true" /> : <FileUp aria-hidden="true" />}
-            <span>{busy ? actionLabel : 'Choose Files'}</span>
+            <span>{busy ? actionLabel : fileName ? 'Choose other files' : 'Choose files'}</span>
           </button>
           <span className="fwo-single-drop-hint">{helperText}</span>
           {(fileName || status) ? (

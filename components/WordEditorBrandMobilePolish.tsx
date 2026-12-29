@@ -161,7 +161,7 @@ export function WordEditorBrandMobilePolish() {
           border-radius: 18px !important;
         }
         .editor-route .fwo-header-download-button .fwo-header-download-chevron { display: none !important; }
-        .editor-route .fwo-main-menu-trigger { height: 28px !important; padding: 0 7px !important; font-size: 13px !important; }
+        .editor-route .fwo-main-menu-trigger { height: 28px !important; padding: 0 7px !important; font-size: 14px !important; }
         .editor-route .docs-toolbar {
           box-sizing: border-box !important;
           width: calc(100% - 8px) !important;

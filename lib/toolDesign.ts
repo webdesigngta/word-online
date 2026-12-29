@@ -21,13 +21,13 @@ export type ToolDirectoryGroup = {
 };
 
 export const DIRECTORY_GROUPS: readonly ToolDirectoryGroup[] = [
-  { id: 'word', label: 'Word & DOCX', description: 'Create, edit, view, protect and manage Word documents.', family: 'word' },
+  { id: 'word', label: 'Word tools', description: 'Create, edit, view, protect and manage Word documents.', family: 'word' },
   { id: 'pdf', label: 'PDF tools', description: 'Edit, organize, sign, protect, read and work directly with PDFs.', family: 'pdf' },
   { id: 'pdf-convert', label: 'PDF converters', description: 'Convert between PDF and Word, images, spreadsheets, presentations and more.', family: 'pdf' },
   { id: 'spreadsheets', label: 'Spreadsheets', description: 'Open, edit and convert XLSX, XLS and CSV files.', family: 'sheet' },
   { id: 'presentations', label: 'Presentations', description: 'Create, view, edit and convert PowerPoint presentations.', family: 'slides' },
-  { id: 'images-ocr', label: 'Images & OCR', description: 'Turn images and scans into editable documents and searchable text.', family: 'image' },
-  { id: 'writing', label: 'Text & writing', description: 'Write, clean, check, count, summarize and transform text.', family: 'text' },
+  { id: 'images-ocr', label: 'Images and scans', description: 'Turn images and scans into editable documents and searchable text.', family: 'image' },
+  { id: 'writing', label: 'Text and writing', description: 'Write, clean, check, count, summarize and transform text.', family: 'text' },
   { id: 'create', label: 'Create documents', description: 'Make practical business and personal documents from guided forms.', family: 'create' },
   { id: 'formats', label: 'More document formats', description: 'Work with ODT, RTF, Markdown, HTML, EPUB and accessibility tools.', family: 'other' },
 ] as const;

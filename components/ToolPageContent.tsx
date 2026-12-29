@@ -1,16 +1,12 @@
 import Link from 'next/link';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { FaqList } from '@/components/FaqList';
 import { ToolVisual } from '@/components/ToolVisual';
 import type { ToolContent } from '@/lib/content';
 import { relatedTools } from '@/lib/relatedTools';
-import { toolHeading, toolSection } from '@/lib/toolHeading';
+import { howToTitle } from '@/lib/howTo';
+import { toolSection } from '@/lib/toolHeading';
 import type { PlatformToolDefinition } from '@/tools/platform/catalog';
-
-function howToTitle(tool: PlatformToolDefinition) {
-  const heading = toolHeading(tool, tool.name);
-  if (/^convert /i.test(heading)) return `How to ${heading.charAt(0).toLowerCase()}${heading.slice(1)}`;
-  return `How to use ${heading}`;
-}
 
 export function ToolPageContent({ tool, content }: { tool: PlatformToolDefinition; content: ToolContent }) {
   const section = toolSection(tool);
@@ -37,14 +33,7 @@ export function ToolPageContent({ tool, content }: { tool: PlatformToolDefinitio
       {content.faq?.length ? (
         <section className="tc-faq" aria-labelledby="faq-title">
           <h2 id="faq-title">Questions and answers</h2>
-          <div>
-            {content.faq.map((item, index) => (
-              <details key={item.question} open={index === 0}>
-                <summary><h3>{item.question}</h3><ChevronDown size={20} aria-hidden="true" /></summary>
-                <p>{item.answer}</p>
-              </details>
-            ))}
-          </div>
+          <FaqList items={content.faq} />
         </section>
       ) : null}
 

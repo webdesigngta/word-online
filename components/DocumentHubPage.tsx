@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { FaqList } from '@/components/FaqList';
 import { FaqJsonLd } from '@/components/JsonLd';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
@@ -35,7 +36,7 @@ export function DocumentHubPage({ title, description, path, tools, advice, faq }
           <ToolGroups tools={tools} />
           <section className="hub-faq" aria-labelledby="hub-faq-title">
             <h2 id="hub-faq-title">Questions and answers</h2>
-            {faq.map((item) => <div key={item.question}><h3>{item.question}</h3><p>{item.answer}</p></div>)}
+            <FaqList items={faq} />
           </section>
         </div>
       </main>

@@ -20,7 +20,7 @@ export function SiteHeader({ contextTitle, contextMetaId, contextMeta = '' }: Si
           {contextTitle ? (
             <div className="sh-context">
               <strong>{contextTitle}</strong>
-              <span id={contextMetaId}>{contextMeta || 'Saved locally'}</span>
+              <span id={contextMetaId}>{contextMeta || 'Saved on this device'}</span>
             </div>
           ) : null}
         </div>

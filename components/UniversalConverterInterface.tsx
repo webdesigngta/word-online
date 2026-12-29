@@ -144,7 +144,7 @@ export function UniversalConverterInterface({ mode, toolId }: { mode: UniversalC
     setFile(next);
     setInputFormat(detected);
     setTarget(targets[0] ?? null);
-    setStatus(`${formatLabels[detected]} detected. Choose the output format and convert.`);
+    setStatus(`This is a ${formatLabels[detected]} file. Pick a new format, then select Convert.`);
     trackToolEvent('tool_start', { toolId, fileType: detected, metadata: { mode, size: next.size } });
   }
 

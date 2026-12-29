@@ -38,6 +38,8 @@ function parsePageSelection(value: string, pageCount: number): number[] | null {
   return [...new Set(pages)];
 }
 
+const MIN_ZOOM = 0.3;
+
 export function PdfReaderImageInterface({ mode, toolId }: { mode: PdfReaderImageMode; toolId: string }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -75,9 +77,12 @@ export function PdfReaderImageInterface({ mode, toolId }: { mode: PdfReaderImage
     const canvas = canvasRef.current;
     if (!canvas) return;
     const page = await pdf.getPage(nextPage);
-    const viewport = page.getViewport({ scale: nextZoom });
+    // Draw at the screen's own resolution so small print stays sharp on phones and laptops.
+    const density = Math.min(2, window.devicePixelRatio || 1);
+    const viewport = page.getViewport({ scale: nextZoom * density });
     canvas.width = Math.ceil(viewport.width);
     canvas.height = Math.ceil(viewport.height);
+    canvas.style.width = `${Math.ceil(viewport.width / density)}px`;
     const context = canvas.getContext('2d', { alpha: false });
     if (!context) throw new Error('Could not create the PDF preview canvas.');
     context.fillStyle = '#ffffff';
@@ -108,7 +113,15 @@ export function PdfReaderImageInterface({ mode, toolId }: { mode: PdfReaderImage
         setPageNumber(1);
         setPageSelection('all');
       });
-      if (mode === 'pdf-reader') await renderPage(pdf, 1, zoom);
+      if (mode === 'pdf-reader') {
+        // Start with the full width of the page in view.
+        const wrap = canvasRef.current?.parentElement;
+        const pageWidth = (await pdf.getPage(1)).getViewport({ scale: 1 }).width;
+        const room = wrap ? wrap.clientWidth - 2 * parseFloat(getComputedStyle(wrap).paddingLeft) : pageWidth;
+        const fit = Math.min(1.25, Math.max(MIN_ZOOM, Math.floor((room / pageWidth) * 100) / 100));
+        setZoom(fit);
+        await renderPage(pdf, 1, fit);
+      }
       setStatus(mode === 'pdf-reader' ? `Opened ${pdf.numPages} ${pdf.numPages === 1 ? 'page' : 'pages'}.` : `Ready to convert ${pdf.numPages} ${pdf.numPages === 1 ? 'page' : 'pages'} to JPG.`);
       trackToolEvent('tool_start', { toolId, fileType: 'pdf', metadata: { pageCount: pdf.numPages } });
     } catch (error) {
@@ -135,7 +148,7 @@ export function PdfReaderImageInterface({ mode, toolId }: { mode: PdfReaderImage
 
   async function changeZoom(delta: number) {
     if (!pdfRef.current || busy) return;
-    const next = Math.min(2.5, Math.max(0.65, Number((zoom + delta).toFixed(2))));
+    const next = Math.min(2.5, Math.max(MIN_ZOOM, Number((zoom + delta).toFixed(2))));
     setBusy(true);
     try {
       await renderPage(pdfRef.current, pageNumber, next);
@@ -219,9 +232,9 @@ export function PdfReaderImageInterface({ mode, toolId }: { mode: PdfReaderImage
             <button className="pri-btn" type="button" onClick={() => goToPage(pageNumber - 1)} disabled={busy || pageNumber <= 1}><ChevronLeft size={16} />Previous</button>
             <span>Page {pageNumber} of {pageCount}</span>
             <button className="pri-btn" type="button" onClick={() => goToPage(pageNumber + 1)} disabled={busy || pageNumber >= pageCount}>Next<ChevronRight size={16} /></button>
-            <button className="pri-btn" type="button" onClick={() => changeZoom(-0.15)} disabled={busy || zoom <= 0.65}><ZoomOut size={16} /></button>
+            <button className="pri-btn" type="button" onClick={() => changeZoom(-0.15)} disabled={busy || zoom <= MIN_ZOOM} aria-label="Zoom out"><ZoomOut size={16} /></button>
             <span>{Math.round(zoom * 100)}%</span>
-            <button className="pri-btn" type="button" onClick={() => changeZoom(0.15)} disabled={busy || zoom >= 2.5}><ZoomIn size={16} /></button>
+            <button className="pri-btn" type="button" onClick={() => changeZoom(0.15)} disabled={busy || zoom >= 2.5} aria-label="Zoom in"><ZoomIn size={16} /></button>
           </div>
           <div className="pri-canvas-wrap"><canvas ref={canvasRef} /></div>
         </div>

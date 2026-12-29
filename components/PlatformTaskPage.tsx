@@ -9,6 +9,7 @@ import { ToolPageContent } from '@/components/ToolPageContent';
 import { ToolViewAnalytics } from '@/components/ToolViewAnalytics';
 import { ToolWorkspace } from '@/components/ToolWorkspace';
 import { toolContent, type ToolContent } from '@/lib/content';
+import { howToTitle } from '@/lib/howTo';
 import { nextTools } from '@/lib/relatedTools';
 import { toolPalette } from '@/lib/toolDesign';
 import { toolHeading, toolSection } from '@/lib/toolHeading';
@@ -64,7 +65,7 @@ export function PlatformTaskPage({
       </main>
       <SiteFooter />
       {content.faq?.length ? <FaqJsonLd items={content.faq} /> : null}
-      {current && content.steps.length ? <HowToJsonLd name={`How to use ${heading}`} description={content.tagline} steps={content.steps} path={current.route} /> : null}
+      {current && content.steps.length ? <HowToJsonLd name={howToTitle(current)} description={content.tagline} steps={content.steps} path={current.route} /> : null}
       {current ? <ToolJsonLd name={current.name} description={content.tagline} path={current.route} /> : null}
     </>
   );

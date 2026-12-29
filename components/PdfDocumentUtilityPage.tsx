@@ -6,13 +6,13 @@ const content: Record<PdfDocumentUtilityMode, { details: Array<{ title: string; 
   'crop-pdf': {
     details: [
       { title: 'Crop selected PDF pages', text: 'Apply top, right, bottom, and left margins to every page or only the page numbers you choose.' },
-      { title: 'Millimetre controls', text: 'Enter crop margins in millimetres while the processor converts them to PDF points accurately.' },
+      { title: 'Millimetre controls', text: 'Enter crop margins in millimeters while the processor converts them to PDF points accurately.' },
       { title: 'Original stays unchanged', text: 'The tool creates a new PDF with updated crop boxes and never overwrites the selected source file.' },
     ],
     faq: [
       { question: 'Does cropping permanently delete hidden PDF content?', answer: 'No. This tool changes the PDF crop box that controls the visible page area. Content outside that box may still exist in the file.' },
       { question: 'Can I crop only some pages?', answer: 'Yes. Use all, individual page numbers such as 1,3,5, or a range such as 2-6.' },
-      { question: 'What units are crop margins?', answer: 'The interface accepts millimetres and converts them to PDF points for processing.' },
+      { question: 'What units are crop margins?', answer: 'The interface accepts millimeters and converts them to PDF points for processing.' },
     ],
   },
   'pdf-form-filler': {

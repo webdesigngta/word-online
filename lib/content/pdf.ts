@@ -26,7 +26,7 @@ export const pdfContent: Record<string, ToolContent> = {
   '/merge-pdf': copy('Combine several PDFs into one file, in the order you want.', [
     'Choose your PDFs|Select two or more files, or drop them in together.',
     'Put them in order|Move files up or down until the list matches the order you need.',
-    'Merge and download|Select Merge PDF and save the combined file.',
+    'Merge and download|Select Merge PDFs and save the combined file.',
   ], [
     'You control the order|The merged file follows the list on screen from top to bottom. Rearrange it as often as you like before merging.',
     'Pages stay as they are|Pages are copied across whole, so text stays selectable and pictures keep their quality.',
@@ -57,11 +57,11 @@ export const pdfContent: Record<string, ToolContent> = {
   ]),
   '/crop-pdf': copy('Trim the margins of a PDF, on every page or only the ones you choose.', [
     'Choose your PDF|Pick the document you want to trim.',
-    'Set the margins|Enter how many millimetres to trim from the top, right, bottom and left, and which pages to change.',
+    'Set the margins|Enter how many millimeters to trim from the top, right, bottom and left, and which pages to change.',
     'Download the cropped PDF|Save the new copy and check the edges.',
   ], [
     'All pages or just a few|Use the word all, single pages such as 1,3,5, or a range such as 2-6.',
-    'Exact measurements|Margins are set in millimetres, so you can trim the same amount from every page.',
+    'Exact measurements|Margins are set in millimeters, so you can trim the same amount from every page.',
     'Cropped parts are hidden, not erased|Cropping changes the visible area. Content outside it can still be in the file, so do not use cropping to remove private information.',
   ]),
   '/organize-pdf': copy('Change the order of the pages in a PDF.', [
@@ -136,7 +136,7 @@ export const pdfContent: Record<string, ToolContent> = {
     'Enter its password|You need the current password to unlock the file.',
     'Download the unlocked PDF|Save a copy that opens normally.',
   ], [
-    'For files you can already open|Handy for bank statements, payslips and reports that ask for a password every time.',
+    'For files you can already open|Handy for bank statements, pay slips and reports that ask for a password every time.',
     'It does not guess passwords|If you do not know the password, this tool cannot open the file.',
     'The locked file stays locked|You get a separate unlocked copy, and the original keeps its password.',
   ]),
@@ -169,7 +169,7 @@ export const pdfContent: Record<string, ToolContent> = {
   ], [
     'Finds the fields for you|Text boxes, checkboxes, option buttons, dropdowns and lists are picked up automatically.',
     'Lock it when you are done|Turn on flattening if you do not want anyone to change your answers.',
-    'No fields found?|The PDF may be a scan or a plain document. Use Annotate PDF or Edit PDF to add text instead.',
+    'No fields found?|The PDF may be a scan or a plain document. Use the PDF Annotator or Edit PDF to add text instead.',
   ], [
     'Which forms work?|PDFs with standard interactive fields: text boxes, checkboxes, option buttons, dropdowns and lists.',
     'Why does my form show no fields?|It may be a scan, or use the older XFA format, which is not supported.',
@@ -191,7 +191,7 @@ export const pdfContent: Record<string, ToolContent> = {
   ], [
     'No app to install|Useful on a shared or work computer without a PDF reader.',
     'Zoom in on small print|Enlarge contracts, plans and footnotes without changing the file.',
-    'Reading only|To mark up the file use Annotate PDF. To change the text use Edit PDF.',
+    'Reading only|To mark up the file use the PDF Annotator. To change the text use Edit PDF.',
   ]),
   '/pdf-to-jpg': copy('Save the pages of a PDF as JPG pictures.', [
     'Choose your PDF|Pick the document you want as images.',

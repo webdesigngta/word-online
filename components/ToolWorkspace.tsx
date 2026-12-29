@@ -22,7 +22,7 @@ function accepts(input: HTMLInputElement, file: File) {
   return tokens.some((token) => (token.startsWith('.') ? name.endsWith(token) : token.endsWith('/*') ? type.startsWith(token.slice(0, -1)) : type === token));
 }
 
-const pickAgain = /^(choose|open|select|convert|add) (again|another\b.*|files?|pdf|docx|a file)$/i;
+const pickAgain = /^(choose|open|select|convert|add) (again|other files|another\b.*|files?|pdf|docx|a file)$/i;
 const resetLabel = /^(reset|clear|remove|close pdf)$/i;
 
 /**

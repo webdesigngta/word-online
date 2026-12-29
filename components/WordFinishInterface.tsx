@@ -18,7 +18,7 @@ const modeInfo: Record<WordFinishMode, ModeInfo> = {
   'page-numbers': { heading: 'Add page numbers to Word', intro: 'Add a live PAGE field to the footer of each DOCX section.', suffix: 'page-numbers', action: 'Add page numbers' },
   signature: { heading: 'Add signature to Word', intro: 'Append a visible PNG or JPG signature image to the document without changing the original file.', suffix: 'signed', action: 'Add signature' },
   watermark: { heading: 'Add watermark to Word', intro: 'Add a light diagonal text watermark through the document header.', suffix: 'watermarked', action: 'Add watermark' },
-  'header-footer': { heading: 'Add header and footer to Word', intro: 'Add text to the default header, footer, or both across DOCX sections.', suffix: 'header-footer', action: 'Add header / footer' },
+  'header-footer': { heading: 'Add header and footer to Word', intro: 'Add text to the default header, footer, or both across DOCX sections.', suffix: 'header-footer', action: 'Add header and footer' },
   redact: { heading: 'Redact Word document', intro: 'Permanently replace specified text with block characters in document text, headers, footers, notes, and comments.', suffix: 'redacted', action: 'Redact document' },
 };
 
@@ -173,7 +173,7 @@ export function WordFinishInterface({ mode, toolId }: { mode: WordFinishMode; to
 
       <div className="wft-drop"><FileText /><h2>{info.heading}</h2><p>{info.intro}</p><button className="wft-btn primary" type="button" disabled={busy} onClick={() => docxInputRef.current?.click()}><FolderOpen size={17}/>{file ? 'Choose another DOCX' : 'Choose DOCX'}</button></div>
 
-      {file ? <div className="wft-file"><div><strong>{file.name}</strong><span>{formatBytes(file.size)} · Original file remains unchanged</span></div><button className="wft-btn" type="button" disabled={busy} onClick={() => { clearDownload(); setFile(null); setStatus('Choose a DOCX file to begin.'); }}><RefreshCw size={16}/>Reset</button></div> : null}
+      {file ? <div className="wft-file"><div><strong>{file.name}</strong><span>{formatBytes(file.size)} · Your original file is not changed</span></div><button className="wft-btn" type="button" disabled={busy} onClick={() => { clearDownload(); setFile(null); setStatus('Choose a DOCX file to begin.'); }}><RefreshCw size={16}/>Reset</button></div> : null}
 
       {file ? <div className="wft-panel">
         {mode === 'page-numbers' ? <div className="wft-field"><label>Page-number alignment</label><select className="wft-select" value={alignment} onChange={(event) => setAlignment(event.target.value as typeof alignment)}><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></div> : null}

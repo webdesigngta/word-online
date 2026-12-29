@@ -85,6 +85,6 @@ export function odtContentToHtml(doc: Document): { html: string; warnings: WordW
 
   const text = doc.getElementsByTagName('office:text')[0];
   const html = Array.from(text?.children ?? []).map(block).join('');
-  const warnings = Array.from(unsupported).map((name) => ({ code: 'UNSUPPORTED_ODT_FEATURE', message: `ODT ${name} content was not included.` }));
+  const warnings = Array.from(unsupported).map((name) => ({ code: 'UNSUPPORTED_ODT_FEATURE', message: `${({ image: "Pictures", frame: "Text frames" } as Record<string, string>)[name] ?? `Items of type "${name}"`} in this file were left out.` }));
   return { html, warnings };
 }

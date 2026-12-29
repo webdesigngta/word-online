@@ -190,7 +190,7 @@ export function SpeechDocumentInterface({ mode }: { mode: SpeechDocumentMode }) 
         <span>{words(text)} words · {text.length} characters</span>
         {!speechToText ? <label className="fwo-speech-rate">Speed <input type="range" min="0.5" max="2" step="0.1" value={rate} disabled={speaking} onChange={(event) => setRate(Number(event.target.value))} /><strong>{rate.toFixed(1)}×</strong></label> : null}
       </div>
-      <div className="fwo-speech-note">{speechToText ? 'Speech recognition uses your browser’s speech service and requires microphone permission. Availability and processing behavior depend on the browser and device.' : 'Text-to-speech uses voices available through your browser or operating system. Voice quality and language support depend on the device.'}</div>
+      <div className="fwo-speech-note">{speechToText ? 'This uses the speech service built into your browser, and it asks for your microphone. It works best in Chrome and Edge.' : 'The voices come from your browser or device, so the choice of voices and languages varies.'}</div>
     </div>
   );
 }

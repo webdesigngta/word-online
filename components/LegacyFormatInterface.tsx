@@ -61,7 +61,7 @@ export function LegacyFormatInterface({ mode }: { mode: LegacyFormatMode }) {
       setHtml(loaded.html);
       setWarnings([...loaded.warnings]);
       setFileName(file.name);
-      setStatus(`${config.extension.toUpperCase()} loaded locally in your browser.`);
+      setStatus(`Your ${config.extension.toUpperCase()} file is open.`);
     } catch (error) {
       setHtml('');
       setFileName('');
@@ -130,7 +130,7 @@ export function LegacyFormatInterface({ mode }: { mode: LegacyFormatMode }) {
 
       {!html ? (
         <div className="fwo-legacy-empty fwo-legacy-picker">
-          <button className="fwo-legacy-btn primary" type="button" disabled={busy} onClick={() => inputRef.current?.click()}>{busy ? <RefreshCw /> : <FolderOpen />}{busy ? 'Working…' : 'Choose Files'}</button>
+          <button className="fwo-legacy-btn primary" type="button" disabled={busy} onClick={() => inputRef.current?.click()}>{busy ? <RefreshCw /> : <FolderOpen />}{busy ? 'Working…' : 'Choose files'}</button>
         </div>
       ) : config.editor ? (
         <div ref={editorRef} className="fwo-legacy-paper" contentEditable suppressContentEditableWarning onInput={() => setDirty(true)} />

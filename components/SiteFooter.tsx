@@ -9,7 +9,7 @@ export function SiteFooter() {
           <Link href="/" aria-label="DOC321 home">
             <img src="/doc321-logo.svg" width="244" height="52" alt="DOC321" loading="lazy" decoding="async" />
           </Link>
-          <p>Free tools for PDF, Word, Excel and everyday documents. Your files are worked on in your browser, not on our servers.</p>
+          <p>Free tools for PDF, Word, Excel and everyday documents. The work happens in your browser, so your files are never sent to our servers.</p>
         </div>
         {footerColumns.map((column) => (
           <nav key={column.title} aria-label={column.title}>

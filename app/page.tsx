@@ -27,7 +27,7 @@ const jobs = [
     routes: ['/compress-pdf', '/merge-pdf', '/sign-pdf', '/protect-pdf'],
   },
   {
-    title: 'Edit what you cannot type into',
+    title: 'Edit a PDF or a scan',
     text: 'Turn PDFs, scans and photos into Word or Excel files, then change what you need.',
     routes: ['/pdf-to-word', '/pdf-to-excel', '/scan-to-word', '/image-to-excel'],
   },
@@ -44,7 +44,7 @@ const jobs = [
 ];
 
 const sections = [
-  ['Convert files', '/convert'], ['Edit documents', '/edit'], ['View documents', '/view'], ['Create documents', '/create'],
+  ['Convert files', '/convert'], ['Edit files', '/edit'], ['View files', '/view'], ['Create files', '/create'],
 ] as const;
 
 export default function HomePage() {
@@ -84,7 +84,7 @@ export default function HomePage() {
         <section className="home-wrap home-private" aria-labelledby="private-title">
           <div>
             <h2 id="private-title">Your files stay with you</h2>
-            <p>Many document sites copy your file to their servers to work on it. Doc321 does the work inside your browser instead. Your contract, payslip or homework is not uploaded, so there is nothing for us to store or delete.</p>
+            <p>Many document sites copy your file to their servers to work on it. Doc321 does the work inside your browser instead. Your contract, pay slip or homework is not uploaded, so there is nothing for us to store or delete.</p>
             <Link href="/security">How your files are handled<ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
           <dl>

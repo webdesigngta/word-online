@@ -104,7 +104,7 @@ export function PdfDocumentUtilityInterface({ mode, toolId }: { mode: PdfDocumen
       } else if (mode === 'flatten-pdf') {
         setStatus(inspected.fields.length ? `Found ${inspected.fields.length} interactive ${inspected.fields.length === 1 ? 'field' : 'fields'} ready to flatten.` : 'There is nothing to flatten.');
       } else {
-        setStatus(`Ready to crop ${inspected.pageCount} ${inspected.pageCount === 1 ? 'page' : 'pages'}. Margins are in millimetres.`);
+        setStatus(`Ready to crop ${inspected.pageCount} ${inspected.pageCount === 1 ? 'page' : 'pages'}. Margins are in millimeters.`);
       }
       trackToolEvent('tool_start', { toolId, fileType: 'pdf', metadata: { mode, pageCount: inspected.pageCount, fieldCount: inspected.fields.length } });
     } catch (error) {

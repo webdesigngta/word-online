@@ -47,6 +47,7 @@ type VisualMeta = {
 function visualMeta(tool: PlatformToolDefinition): VisualMeta {
   const value = `${tool.id} ${tool.route} ${tool.name} ${tool.kind} ${tool.primaryIntent}`.toLowerCase();
 
+  if (tool.route === '/pdf-to-word') return { icon: FileText };
   if (/compress|shrink|reduce file/.test(value)) return { icon: Minimize2 };
   if (/merge|combine/.test(value)) return { icon: Files };
   if (/split|extract page/.test(value)) return { icon: Scissors };

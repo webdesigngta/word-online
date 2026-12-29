@@ -158,7 +158,7 @@ export function DocumentViewerInterface({ toolId }: { toolId: string }) {
       {preview?.kind === 'html' ? <div className="document-viewer-frame"><article className="document-viewer-page" dangerouslySetInnerHTML={{ __html: preview.html }} /></div> : null}
       {preview?.kind === 'pdf' ? <div className="document-viewer-frame"><PdfPages url={preview.url} /></div> : null}
       {preview?.kind === 'image' ? <div className="document-viewer-frame"><img className="document-viewer-image" src={preview.url} alt={preview.alt} /></div> : null}
-      {!preview ? <div className="document-viewer-empty"><button className="document-viewer-button" type="button" disabled={busy} onClick={() => inputRef.current?.click()}>{busy ? <RefreshCw /> : <FolderOpen />}{busy ? 'Opening…' : 'Choose Files'}</button></div> : null}
+      {!preview ? <div className="document-viewer-empty"><button className="document-viewer-button" type="button" disabled={busy} onClick={() => inputRef.current?.click()}>{busy ? <RefreshCw /> : <FolderOpen />}{busy ? 'Opening…' : 'Choose files'}</button></div> : null}
     </div>
   );
 }

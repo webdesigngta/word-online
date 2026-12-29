@@ -183,10 +183,10 @@ export function SpreadsheetUtilityInterface({ mode }: { mode: SpreadsheetUtility
               <tbody>{rows.map((row, rowIndex) => <tr key={rowIndex}><td className="fwo-sheet-rowhead">{rowIndex + 1}</td>{row.map((cell, columnIndex) => <td key={columnIndex}>{editable ? <input className="fwo-sheet-cell" value={cell} onChange={(event) => setCell(rowIndex, columnIndex, event.target.value)} /> : <div className="fwo-sheet-read">{cell}</div>}</td>)}</tr>)}</tbody>
             </table>
           </div>
-          <div className="fwo-sheet-summary"><span>{rows.length} rows · {columnCount} columns · {sheetName}</span>{editable ? <span className="fwo-sheet-actions"><button className="fwo-sheet-btn" type="button" onClick={downloadCsv}><Download />Download CSV</button><button className="fwo-sheet-btn primary" type="button" onClick={downloadXlsx}><Download />Download XLSX</button></span> : null}</div>
+          <div className="fwo-sheet-summary"><span>{rows.length} {rows.length === 1 ? 'row' : 'rows'} · {columnCount} {columnCount === 1 ? 'column' : 'columns'} · {sheetName}</span>{editable ? <span className="fwo-sheet-actions"><button className="fwo-sheet-btn" type="button" onClick={downloadCsv}><Download />Download CSV</button><button className="fwo-sheet-btn primary" type="button" onClick={downloadXlsx}><Download />Download XLSX</button></span> : null}</div>
         </>
       ) : (
-        <div className="fwo-sheet-convert"><strong>{rows.length} rows ready</strong><p>{columnCount} columns detected in {sheetName}.</p><button className="fwo-sheet-btn primary" type="button" onClick={convert}><Download />{convertLabel}</button></div>
+        <div className="fwo-sheet-convert"><strong>{rows.length} {rows.length === 1 ? 'row' : 'rows'} ready</strong><p>{columnCount} {columnCount === 1 ? 'column' : 'columns'} found in {sheetName}.</p><button className="fwo-sheet-btn primary" type="button" onClick={convert}><Download />{convertLabel}</button></div>
       )}
     </div>
   );

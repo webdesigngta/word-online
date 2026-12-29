@@ -125,7 +125,7 @@ export const moreContent: Record<string, ToolContent> = {
   '/ppt-viewer': copy('Read the text of an old PowerPoint .ppt file.', [
     'Choose your PPT|Files from PowerPoint 97 to 2003 work, and so does PPTX.',
     'Read slide by slide|The text that can be recovered is shown.',
-    'Save it as a PDF if you like|Use PPT to PDF to keep a copy.',
+    'Save it as a PDF if you like|Use PowerPoint to PDF to keep a copy.',
   ], [
     'For older presentations|Get to the text when newer apps will not open the file.',
     'Text view|Pictures, drawings and animations are not shown.',
@@ -266,7 +266,7 @@ export const moreContent: Record<string, ToolContent> = {
     'Download it|Save as DOCX, PDF or TXT.',
   ], [
     'Set out like a proper letter|Date, greeting, paragraphs and sign-off are placed for you.',
-    'Keep it to one page|Pick one or two achievements that match the job advert.',
+    'Keep it to one page|Pick one or two achievements that match the job ad.',
     'Pasting into an online form?|Download the TXT version for clean text.',
   ], [
     'How long should a cover letter be?|About three or four short paragraphs on one page.',
@@ -302,7 +302,7 @@ export const moreContent: Record<string, ToolContent> = {
   '/agenda-maker': copy('Plan a meeting with topics, times and owners, and share the agenda.', [
     'Add the meeting details|Title, date, place, facilitator and who is coming.',
     'List the topics|One per line, with a time and an owner.',
-    'Download it|Save as DOCX or PDF and send it round.',
+    'Download it|Save as DOCX or PDF and send it around.',
   ], [
     'Keep meetings on time|A time and an owner for each topic shows people when they are up.',
     'Say why you are meeting|The objectives section tells people what should be decided.',
@@ -331,7 +331,7 @@ export const moreContent: Record<string, ToolContent> = {
     'Download it|Print the PDF or keep the Word version to edit.',
   ], [
     'Boxes to tick|Every line gets its own checkbox.',
-    'Use it again|Good for packing, cleaning, moving house, events and staff training.',
+    'Use it again|Good for packing, cleaning, moving, events and staff training.',
     'Short items work best|Start each one with a verb, such as "Call the venue".',
   ], [
     'Can I print the checklist?|Yes. Download the PDF and print it.',

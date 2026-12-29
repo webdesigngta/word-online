@@ -1,7 +1,7 @@
 import { FaqJsonLd, HowToJsonLd, ToolJsonLd } from '@/components/JsonLd';
 import { ToolPageContent } from '@/components/ToolPageContent';
 import { toolContent } from '@/lib/content';
-import { toolHeading } from '@/lib/toolHeading';
+import { howToTitle } from '@/lib/howTo';
 import { getAllPlatformToolByRoute } from '@/tools/platform/allTools';
 
 /** The written part of pages where the editor itself fills the top of the screen. */
@@ -9,7 +9,6 @@ export function NativeToolEditorial({ route, showHeading = false }: { route: str
   const tool = getAllPlatformToolByRoute(route);
   const content = toolContent(route);
   if (!tool || !content) return null;
-  const heading = toolHeading(tool, tool.name);
 
   return (
     <>
@@ -20,7 +19,7 @@ export function NativeToolEditorial({ route, showHeading = false }: { route: str
         </div>
       </div>
       {content.faq?.length ? <FaqJsonLd items={content.faq} /> : null}
-      <HowToJsonLd name={`How to use ${heading}`} description={content.tagline} steps={content.steps} path={tool.route} />
+      <HowToJsonLd name={howToTitle(tool)} description={content.tagline} steps={content.steps} path={tool.route} />
       <ToolJsonLd name={tool.name} description={content.tagline} path={tool.route} />
     </>
   );
