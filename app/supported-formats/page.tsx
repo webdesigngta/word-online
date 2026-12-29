@@ -52,10 +52,15 @@ export default function SupportedFormatsPage() {
           links: [['ODT to DOCX', '/odt-to-docx'], ['ODT to PDF', '/odt-to-pdf'], ['RTF to DOCX', '/rtf-to-docx'], ['RTF to PDF', '/rtf-to-pdf']],
         },
         {
-          title: 'Pictures: JPG and PNG',
+          title: 'Pictures: JPG, PNG and TIFF',
           body: 'Combine photos into a PDF, or read the text in a picture and put it into Word or Excel.',
           items: ['Sharp, straight photos of printed text give the best results. Handwriting is not reliable.'],
-          links: [['JPG to PDF', '/jpg-to-pdf'], ['PNG to PDF', '/png-to-pdf'], ['Image to Word', '/image-to-word'], ['Image to Excel', '/image-to-excel']],
+          links: [['JPG to PDF', '/jpg-to-pdf'], ['PNG to PDF', '/png-to-pdf'], ['TIFF to PDF', '/tiff-to-pdf'], ['Image to Word', '/image-to-word'], ['Image to Excel', '/image-to-excel']],
+        },
+        {
+          title: 'Emails and notebooks: EML, MSG and IPYNB',
+          body: 'Save emails from Outlook, Gmail and Apple Mail, or Jupyter notebooks, as PDF files.',
+          links: [['Email to PDF', '/eml-to-pdf'], ['Jupyter Notebook to PDF', '/ipynb-to-pdf']],
         },
         {
           title: 'Text and web: TXT, Markdown, HTML and EPUB',

@@ -5,6 +5,7 @@ import { Document, Packer, Paragraph } from 'docx';
 import JSZip from 'jszip';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { chromium } from 'playwright';
+import UTIF from 'utif2';
 
 const base = (process.argv[2] || 'http://127.0.0.1:4173').replace(/\/$/, '');
 const PHRASE = 'Converter check';
@@ -29,7 +30,15 @@ const pdf = { name: 'sample.pdf', mimeType: 'application/pdf', buffer: await sam
 const pdf2 = { name: 'second.pdf', mimeType: 'application/pdf', buffer: await samplePdf(['Second file']) };
 const rtf = `{\\rtf1\\ansi{\\fonttbl{\\f0 Hidden Font;}}\\f0 ${PHRASE}\\par}`;
 
+const notebook = JSON.stringify({ nbformat: 4, nbformat_minor: 5, metadata: {}, cells: [{ cell_type: 'markdown', metadata: {}, source: [`# ${PHRASE}\n`, 'Formula $x^2$'] }] });
+const eml = `From: Ana <ana@example.com>\r\nTo: sam@example.com\r\nSubject: ${PHRASE}\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHello`;
+const tiff = { name: 'sample.tiff', mimeType: 'image/tiff', buffer: Buffer.from(UTIF.encodeImage(new Uint8Array(200 * 200 * 4).map((_, index) => (index % 4 === 3 ? 255 : 20)), 200, 200)) };
+
 const cases = [
+  { route: 'tiff-to-pdf', files: [tiff], button: 'Convert to PDF', check: 'pdf' },
+  { route: 'eml-to-pdf', files: [text('sample.eml', 'message/rfc822', eml)], button: 'Convert to PDF', check: 'pdf' },
+  { route: 'ipynb-to-pdf', files: [text('sample.ipynb', 'application/json', notebook)], button: 'Convert to PDF', check: 'pdf' },
+  { route: 'pdf-to-text', files: [pdf], check: 'text' },
   { route: 'word-to-pdf', files: [word], check: 'pdf' },
   { route: 'txt-to-pdf', files: [text('sample.txt', 'text/plain', PHRASE)], button: 'Convert TXT to PDF', check: 'pdf' },
   { route: 'rtf-to-pdf', files: [text('sample.rtf', 'application/rtf', rtf)], button: 'Convert RTF to PDF', check: 'pdf' },
@@ -95,6 +104,7 @@ async function run(browser, item) {
       const xml = await (await JSZip.loadAsync(data)).file('word/document.xml').async('string');
       if (!xml.includes(PHRASE)) throw new Error('the scanned words were not read');
     }
+    if (item.check === 'text' && !data.toString('utf8').includes(PHRASE)) throw new Error('the text is missing');
     if (item.check === 'merge') {
       const count = (await PDFDocument.load(data)).getPageCount();
       if (count !== 2) throw new Error(`expected 2 pages, got ${count}`);

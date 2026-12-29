@@ -9,6 +9,7 @@ export const headerMenu: readonly NavGroup[] = [
       ['PDF to Word', '/pdf-to-word'], ['PDF to Excel', '/pdf-to-excel'], ['PDF to PowerPoint', '/pdf-to-ppt'], ['PDF to JPG', '/pdf-to-jpg'],
       ['Word to PDF', '/word-to-pdf'], ['Excel to PDF', '/excel-to-pdf'], ['PowerPoint to PDF', '/ppt-to-pdf'], ['JPG to PDF', '/jpg-to-pdf'],
       ['PNG to PDF', '/png-to-pdf'], ['HTML to PDF', '/html-to-pdf'], ['Image to Word', '/image-to-word'], ['Image to Excel', '/image-to-excel'],
+      ['PDF to Text', '/pdf-to-text'], ['TIFF to PDF', '/tiff-to-pdf'], ['Email to PDF', '/eml-to-pdf'], ['Jupyter to PDF', '/ipynb-to-pdf'],
     ],
   },
   {
@@ -24,7 +25,7 @@ export const headerMenu: readonly NavGroup[] = [
     links: [
       ['Word Online', '/word-online'], ['DOCX Editor', '/docx-editor'], ['Word Viewer', '/word-viewer'], ['Merge Word Files', '/merge-word-documents'],
       ['Split Word Files', '/split-word-document'], ['Compare Word Files', '/compare-word-documents'], ['Compress DOCX', '/compress-docx'], ['Repair DOCX', '/repair-docx'],
-      ['Add Page Numbers', '/add-page-numbers-word'], ['Add a Watermark', '/add-watermark-word'], ['Redact Word Files', '/redact-word-document'], ['Word Count', '/word-count'],
+      ['Add Page Numbers', '/add-page-numbers-word'], ['Add a Watermark', '/add-watermark-word'], ['Redact Word Files', '/redact-word-document'], ['Word Count', '/word-count'], ['Sentence Counter', '/sentence-counter'],
     ],
   },
   {
@@ -33,6 +34,7 @@ export const headerMenu: readonly NavGroup[] = [
       ['New Word Document', '/create-word-document'], ['Resume', '/resume-maker'], ['Cover Letter', '/cover-letter-maker'], ['Letter', '/write-letter-online'],
       ['Invoice', '/invoice-maker'], ['Proposal', '/proposal-maker'], ['Meeting Agenda', '/agenda-maker'], ['Meeting Minutes', '/meeting-minutes-maker'],
       ['Checklist', '/checklist-maker'], ['Spreadsheet', '/spreadsheet-online'], ['Presentation', '/presentation-maker'], ['Notepad', '/online-notepad'],
+      ['Lined Paper', '/lined-paper'],
     ],
   },
 ];
