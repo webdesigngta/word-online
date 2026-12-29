@@ -35,7 +35,7 @@ export class CsvToPdfProcessor implements DocumentProcessor<CsvToPdfResult> {
 
     try {
       const xlsx = await import('xlsx');
-      const workbook = xlsx.read(await file.arrayBuffer(), { type: 'array', raw: false });
+      const workbook = xlsx.read(new TextDecoder().decode(await file.arrayBuffer()), { type: 'string', raw: true });
       const firstSheet = workbook.SheetNames[0];
       if (!firstSheet) return { ...base, errors: [{ code: 'EMPTY_CSV', message: 'The CSV does not contain a readable table' }] };
       const rows = xlsx.utils.sheet_to_json<unknown[]>(workbook.Sheets[firstSheet], { header: 1, defval: '', raw: false });

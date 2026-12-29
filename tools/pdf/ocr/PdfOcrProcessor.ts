@@ -1,3 +1,4 @@
+import { ocrWorkerOptions } from '@/lib/ocrWorker';
 import type { DocumentProcessor, DocumentRegistry } from '../../../core/document-engine/registry/documentRegistry';
 import type { File } from '../../../core/document-engine/types/File';
 import { MAX_PDF_FILE_SIZE, validatePdfFile } from '../shared/pdfValidator';
@@ -135,7 +136,7 @@ export class PdfOcrProcessor implements DocumentProcessor<PdfOcrResult> {
       if (!isFiniteNumber(scale) || scale < 1 || scale > 4) return failure(source, pdf.numPages, [], 'INVALID_RENDER_SCALE', 'Render scale must be between 1 and 4');
 
       const tesseract = await import('tesseract.js');
-      worker = await tesseract.createWorker(options.language || 'eng', 1);
+      worker = await tesseract.createWorker(options.language || 'eng', 1, ocrWorkerOptions(options.language));
       const results: PdfOcrPageResult[] = [];
       for (const pageNumber of selected) {
         const canvas = await renderPage(await pdf.getPage(pageNumber), scale);

@@ -175,15 +175,15 @@ export function SpreadsheetUtilityInterface({ mode }: { mode: SpreadsheetUtility
         <div className="fwo-sheet-empty"><div><FileSpreadsheet /><strong>{copy.label}</strong><div>{tableMode ? 'Open a spreadsheet to view it in this browser.' : 'Choose a file and convert it locally in your browser.'}</div></div></div>
       ) : tableMode ? (
         <>
-          {mode === 'xlsx-editor' ? <div className="fwo-sheet-warning">This lightweight editor works with displayed values from the first worksheet. Complex formulas, charts, workbook styling, macros, and additional sheets are not preserved in the rebuilt download.</div> : null}
-          {mode === 'spreadsheet-online' ? <div className="fwo-sheet-warning">This lightweight spreadsheet focuses on cell values. It does not provide Excel formulas, charts, macros, or advanced workbook formatting.</div> : null}
+          {mode === 'xlsx-editor' ? <div className="fwo-sheet-warning">You are editing the values on the first sheet. Formulas, charts, colors and other sheets are not kept in the download.</div> : null}
+          {mode === 'spreadsheet-online' ? <div className="fwo-sheet-warning">This sheet holds values only. For formulas and charts, download it and open it in Excel.</div> : null}
           <div className="fwo-sheet-wrap">
             <table className="fwo-sheet-table">
               <thead><tr><th>#</th>{Array.from({ length: columnCount }, (_, index) => <th key={index}>{columnLabel(index)}</th>)}</tr></thead>
               <tbody>{rows.map((row, rowIndex) => <tr key={rowIndex}><td className="fwo-sheet-rowhead">{rowIndex + 1}</td>{row.map((cell, columnIndex) => <td key={columnIndex}>{editable ? <input className="fwo-sheet-cell" value={cell} onChange={(event) => setCell(rowIndex, columnIndex, event.target.value)} /> : <div className="fwo-sheet-read">{cell}</div>}</td>)}</tr>)}</tbody>
             </table>
           </div>
-          <div className="fwo-sheet-summary"><span>{rows.length} rows · {columnCount} columns · {sheetName}</span>{editable ? <span className="fwo-sheet-actions"><button className="fwo-sheet-btn" type="button" onClick={downloadCsv}><Download />Download CSV</button><button className="fwo-sheet-btn" type="button" onClick={downloadXlsx}><Download />Download XLSX</button></span> : null}</div>
+          <div className="fwo-sheet-summary"><span>{rows.length} rows · {columnCount} columns · {sheetName}</span>{editable ? <span className="fwo-sheet-actions"><button className="fwo-sheet-btn" type="button" onClick={downloadCsv}><Download />Download CSV</button><button className="fwo-sheet-btn primary" type="button" onClick={downloadXlsx}><Download />Download XLSX</button></span> : null}</div>
         </>
       ) : (
         <div className="fwo-sheet-convert"><strong>{rows.length} rows ready</strong><p>{columnCount} columns detected in {sheetName}.</p><button className="fwo-sheet-btn primary" type="button" onClick={convert}><Download />{convertLabel}</button></div>

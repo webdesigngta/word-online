@@ -5,6 +5,7 @@ export const metadata = pageMetadata({
   title: 'Free Word Editor Online – No Sign Up',
   description: 'Use a free Word editor online without signing up. Write, format and export documents from a browser.',
   path: '/free-word-editor',
+  canonicalPath: '/word-online',
 });
 
 const faq = [

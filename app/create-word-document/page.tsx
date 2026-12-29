@@ -2,7 +2,7 @@ import { pageMetadata } from '@/lib/seo';
 import { getWordInterface } from '@/tools/word/interfaces/config';
 import { WordEditorExperience } from '@/components/WordEditorExperience';
 import { SiteFooter } from '@/components/SiteFooter';
-import { SoftwareJsonLd } from '@/components/JsonLd';
+import { ToolJsonLd } from '@/components/JsonLd';
 
 const tool = getWordInterface('create-word-document');
 export const metadata = pageMetadata({ title: tool.title, description: tool.description, path: tool.route });
@@ -17,7 +17,7 @@ export default function CreateWordDocumentPage() {
         intentPrompt="create-word-document"
       />
       <SiteFooter />
-      <SoftwareJsonLd />
+      <ToolJsonLd name="Create a Word Document" description="Start a new Word document in your browser and download it as DOCX." path="/create-word-document" />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { ocrWorkerOptions } from '@/lib/ocrWorker';
 import type { DocumentProcessor, DocumentRegistry } from '../../../core/document-engine/registry/documentRegistry';
 import type { File } from '../../../core/document-engine/types/File';
 import { isReadableImageFile, validateImageFile } from '../shared/imageValidator';
@@ -118,7 +119,7 @@ export class ImageToWordProcessor implements DocumentProcessor<ImageToWordResult
     try {
       canvas = await renderImage(file);
       const tesseract = await import('tesseract.js');
-      worker = await tesseract.createWorker(options.language || 'eng', 1) as unknown as typeof worker;
+      worker = await tesseract.createWorker(options.language || 'eng', 1, ocrWorkerOptions(options.language)) as unknown as typeof worker;
       if (!worker) throw new Error('OCR worker could not be created');
       const recognized = await worker.recognize(canvas);
       const text = recognized.data.text.replace(/[ \t]+\n/g, '\n').trim();

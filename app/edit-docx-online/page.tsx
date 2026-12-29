@@ -5,6 +5,7 @@ export const metadata = pageMetadata({
   title: 'Edit DOCX Online Free – Browser Document Editor',
   description: 'Edit DOCX online free with no account. Upload a Word document, make changes in your browser, and download your edited file.',
   path: '/edit-docx-online',
+  canonicalPath: '/docx-editor',
 });
 
 const faq = [

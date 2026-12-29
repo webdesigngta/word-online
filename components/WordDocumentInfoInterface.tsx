@@ -20,6 +20,11 @@ function displayValue(value: unknown) {
   return String(value);
 }
 
+function readableDate(value: unknown) {
+  const date = typeof value === 'string' ? new Date(value) : null;
+  return date && !Number.isNaN(date.getTime()) ? date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : value;
+}
+
 export function WordDocumentInfoInterface() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -70,7 +75,7 @@ export function WordDocumentInfoInterface() {
   ] : [];
   const properties: InfoEntry[] = metadata ? [
     ['Title', metadata.title], ['Subject', metadata.subject], ['Author', metadata.author], ['Last modified by', metadata.lastModifiedBy],
-    ['Created', metadata.created], ['Modified', metadata.modified], ['Keywords', metadata.keywords], ['Application', metadata.application],
+    ['Created', readableDate(metadata.created)], ['Modified', readableDate(metadata.modified)], ['Keywords', metadata.keywords], ['Application', metadata.application],
   ] : [];
 
   return (
@@ -81,7 +86,7 @@ export function WordDocumentInfoInterface() {
       <input ref={inputRef} hidden type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={(event) => void inspect(event.target.files?.[0])} />
       <div className="fwo-info-picker"><div><FileSearch /><h2>Inspect Word document information</h2><p>See document statistics and metadata stored inside a DOCX file.</p><button className="fwo-info-button" type="button" disabled={busy} onClick={() => inputRef.current?.click()}>{busy ? <RefreshCw /> : <FileSearch />}{busy ? 'Inspecting…' : fileName ? 'Choose another DOCX' : 'Choose DOCX file'}</button><div className="fwo-info-status">{fileName ? <><strong>{fileName}</strong> · </> : null}{status}</div></div></div>
       {warnings.length ? <div className="fwo-info-warning">{warnings.slice(0,3).join(' · ')}</div> : null}
-      {metadata ? <><div className="fwo-info-stats">{primary.map(([label,value]) => <div className="fwo-info-stat" key={label}><span>{label}</span><strong>{displayValue(value)}</strong></div>)}</div><div className="fwo-info-properties">{properties.map(([label,value]) => <div className="fwo-info-property" key={label}><span>{label}</span><strong>{displayValue(value)}</strong></div>)}</div><div className="fwo-info-footer"><span className="fwo-info-status">File size: {displayValue(metadata.size)} bytes</span>{downloadUrl ? <a className="fwo-info-download" href={downloadUrl} download={downloadName}><Download />Download info JSON</a> : null}</div></> : null}
+      {metadata ? <><div className="fwo-info-stats">{primary.map(([label,value]) => <div className="fwo-info-stat" key={label}><span>{label}</span><strong>{displayValue(value)}</strong></div>)}</div><div className="fwo-info-properties">{properties.map(([label,value]) => <div className="fwo-info-property" key={label}><span>{label}</span><strong>{displayValue(value)}</strong></div>)}</div><div className="fwo-info-footer"><span className="fwo-info-status">File size: {Math.max(1, Math.round(Number(metadata.size) / 1024))} KB</span>{downloadUrl ? <a className="fwo-info-download" href={downloadUrl} download={downloadName}><Download />Download details</a> : null}</div></> : null}
     </div>
   );
 }

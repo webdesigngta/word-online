@@ -14,7 +14,7 @@ function escapeHtml(value: string) {
 
 export async function readCsv(file: File): Promise<TabularData> {
   const text = await file.text();
-  const workbook = XLSX.read(text, { type: 'string', raw: false });
+  const workbook = XLSX.read(text, { type: 'string', raw: true });
   const sheetName = workbook.SheetNames[0] || 'Sheet1';
   const sheet = workbook.Sheets[sheetName];
   if (!sheet) return { rows: [], sheetName };
@@ -35,9 +35,14 @@ export function rowsToCsv(rows: string[][]) {
   return XLSX.utils.sheet_to_csv(XLSX.utils.aoa_to_sheet(rows));
 }
 
+/** Plain numbers become numbers in Excel. Codes such as 00123 and long card or account numbers stay as text. */
+function cellValue(value: string) {
+  return /^-?(0|[1-9]\d*)(\.\d+)?$/.test(value) && value.replace(/\D/g, '').length <= 15 ? Number(value) : value;
+}
+
 export function rowsToXlsx(rows: string[][], sheetName = 'Sheet1') {
   const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(rows), sheetName.slice(0, 31) || 'Sheet1');
+  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(rows.map((row) => row.map(cellValue))), sheetName.slice(0, 31) || 'Sheet1');
   const bytes = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
   return new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }

@@ -5,6 +5,7 @@ export const metadata = pageMetadata({
   title: 'DOCX Editor Online – Open & Edit Word Files',
   description: 'Open and edit DOCX files online in your browser. Make text changes, format content and download an editable document.',
   path: '/docx-editor-online',
+  canonicalPath: '/docx-editor',
 });
 
 const faq = [

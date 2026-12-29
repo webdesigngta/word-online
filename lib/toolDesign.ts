@@ -36,11 +36,11 @@ const FAMILY_THEME: Record<ProductFamily, { primary: string; soft: string; ink: 
   word: { primary: '#1a73e8', soft: '#e8f0fe', ink: '#174ea6', label: 'Word' },
   pdf: { primary: '#d93025', soft: '#fce8e6', ink: '#a50e0e', label: 'PDF' },
   sheet: { primary: '#188038', soft: '#e6f4ea', ink: '#137333', label: 'Spreadsheet' },
-  slides: { primary: '#f29900', soft: '#fef7e0', ink: '#8a4b00', label: 'Presentation' },
+  slides: { primary: '#c2570c', soft: '#fff1e6', ink: '#8a3b06', label: 'Presentation' },
   image: { primary: '#9334e6', soft: '#f3e8fd', ink: '#681da8', label: 'Image' },
   text: { primary: '#007b83', soft: '#e4f7f8', ink: '#006065', label: 'Text' },
-  create: { primary: '#5f6368', soft: '#f1f3f4', ink: '#3c4043', label: 'Create' },
-  other: { primary: '#5f6368', soft: '#f1f3f4', ink: '#3c4043', label: 'Document' },
+  create: { primary: '#3b4fc4', soft: '#eceffd', ink: '#2a3a99', label: 'Create' },
+  other: { primary: '#52627a', soft: '#f1f3f4', ink: '#3c4043', label: 'Document' },
 };
 
 const TYPE_ALIASES: Record<string, string> = {

@@ -42,7 +42,7 @@ export function ScanCsvToPdfInterface({ mode, toolId }: { mode: ScanCsvToPdfMode
     const next = scanMode ? selected.filter((file) => /\.(?:jpe?g|png)$/i.test(file.name) || /^image\/(?:jpeg|jpg|png)$/i.test(file.type)) : selected.slice(0, 1);
     clearDownload();
     setFiles(next);
-    setStatus(next.length ? (scanMode ? `${next.length} ${next.length === 1 ? 'scan' : 'scans'} ready. Arrange them in PDF page order.` : `${next[0].name} is ready to render.`) : `Choose ${scanMode ? 'JPG or PNG scans' : 'a CSV file'}.`);
+    setStatus(next.length ? (scanMode ? `${next.length} ${next.length === 1 ? 'scan' : 'scans'} ready. Arrange them in PDF page order.` : `${next[0].name} is ready.`) : `Choose ${scanMode ? 'JPG or PNG scans' : 'a CSV file'}.`);
     trackToolEvent('tool_start', { toolId, fileType: scanMode ? 'image' : 'csv', metadata: { mode, fileCount: next.length } });
   }
 

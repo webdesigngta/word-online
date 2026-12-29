@@ -10,6 +10,21 @@ export const metadata = pageMetadata({
 
 const tools = allLivePlatformTools.filter((tool) => tool.indexable && tool.kind === 'editor');
 
+const advice = [
+  { need: 'I need to change a Word document', tool: 'DOCX Editor', href: '/docx-editor' },
+  { need: 'I need to fix text in a PDF', tool: 'Edit PDF', href: '/edit-pdf' },
+  { need: 'I need to update an Excel table', tool: 'XLSX Editor', href: '/xlsx-editor' },
+  { need: 'I need to correct a CSV export', tool: 'CSV Editor', href: '/csv-editor' },
+  { need: 'I need to change slide text', tool: 'PPTX Editor', href: '/pptx-editor' },
+  { need: 'I need to check my writing', tool: 'Grammar Checker', href: '/grammar-checker' },
+];
+
+const faq = [
+  { question: 'Does editing change my original file?', answer: 'No. You download a new copy, and the file on your device stays as it was.' },
+  { question: 'Will advanced formatting survive?', answer: 'Not always. The editors handle text, tables and common formatting. Each tool page says what may be simplified.' },
+  { question: 'Do I need an account?', answer: 'No. Open an editor and start working.' },
+];
+
 export default function EditHubPage() {
-  return <DocumentHubPage eyebrow="EDIT" title="Edit documents online" description="Choose the editor that matches your file. Word, PDF, spreadsheet and text experiences use the same product design system while keeping file-specific controls focused." tools={tools} />;
+  return <DocumentHubPage title="Edit documents online" description="Change text, tables and slides without installing an office suite. Open your file, make your changes and save a new copy." path="/edit" tools={tools} advice={advice} faq={faq} />;
 }

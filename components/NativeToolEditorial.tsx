@@ -1,44 +1,27 @@
-import { FaqJsonLd, HowToJsonLd } from '@/components/JsonLd';
-import { ToolFeatureStrip } from '@/components/ToolFeatureStrip';
-import { UniversalToolEditorialContent } from '@/components/UniversalToolEditorialContent';
+import { FaqJsonLd, HowToJsonLd, ToolJsonLd } from '@/components/JsonLd';
+import { ToolPageContent } from '@/components/ToolPageContent';
+import { toolContent } from '@/lib/content';
+import { toolHeading } from '@/lib/toolHeading';
 import { getAllPlatformToolByRoute } from '@/tools/platform/allTools';
 
-const routesWithoutEditorial = new Set(['/word-online', '/online-notepad']);
-
-export function NativeToolEditorial({
-  route,
-  description,
-  details,
-  faq,
-  steps,
-}: {
-  route: string;
-  description: string;
-  details: Array<{ title: string; text: string }>;
-  faq: Array<{ question: string; answer: string }>;
-  steps: Array<{ title: string; text: string }>;
-}) {
-  if (routesWithoutEditorial.has(route)) return null;
-
+/** The written part of pages where the editor itself fills the top of the screen. */
+export function NativeToolEditorial({ route, showHeading = false }: { route: string; showHeading?: boolean }) {
   const tool = getAllPlatformToolByRoute(route);
-  if (!tool) return null;
+  const content = toolContent(route);
+  if (!tool || !content) return null;
+  const heading = toolHeading(tool, tool.name);
 
   return (
     <>
-      <div className="platform-task-page native-tool-editorial">
-        <div className="platform-task-wrap">
-          <ToolFeatureStrip storageMode="local" />
-          <UniversalToolEditorialContent
-            tool={tool}
-            description={description}
-            details={details}
-            faq={faq}
-            steps={steps}
-          />
+      <div className="tp tp-below-editor">
+        <div className="tp-wrap">
+          {showHeading ? <div className="tp-head"><h1>{tool.name}</h1><p>{content.tagline}</p></div> : null}
+          <ToolPageContent tool={tool} content={content} />
         </div>
       </div>
-      <FaqJsonLd items={faq} />
-      <HowToJsonLd name={`How to use ${tool.name}`} description={description} steps={steps} path={tool.route} />
+      {content.faq?.length ? <FaqJsonLd items={content.faq} /> : null}
+      <HowToJsonLd name={`How to use ${heading}`} description={content.tagline} steps={content.steps} path={tool.route} />
+      <ToolJsonLd name={tool.name} description={content.tagline} path={tool.route} />
     </>
   );
 }

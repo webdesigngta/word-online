@@ -122,8 +122,8 @@ export function LegacyFormatInterface({ mode }: { mode: LegacyFormatMode }) {
           <div className="fwo-legacy-copy"><strong>{fileName}</strong><span>{status}{dirty ? ' Unsaved changes.' : ''}</span></div>
         </div>
         <div className="fwo-legacy-actions">
-          {config.editor && fileName ? <button className="fwo-legacy-btn" type="button" disabled={busy} onClick={() => void saveEdited()}><Download />Save {config.extension.toUpperCase()}</button> : null}
-          {mode === 'odt-to-pdf' && fileName ? <button className="fwo-legacy-btn" type="button" disabled={busy} onClick={() => void convertPdf()}><Download />Download PDF</button> : null}
+          {config.editor && fileName ? <button className="fwo-legacy-btn primary" type="button" disabled={busy} onClick={() => void saveEdited()}><Download />Save {config.extension.toUpperCase()}</button> : null}
+          {mode === 'odt-to-pdf' && fileName ? <button className="fwo-legacy-btn primary" type="button" disabled={busy} onClick={() => void convertPdf()}><Download />Download PDF</button> : null}
           <button className="fwo-legacy-btn primary" type="button" disabled={busy} onClick={() => inputRef.current?.click()}>{busy ? <RefreshCw /> : <FolderOpen />}{busy ? 'Working…' : 'Open another'}</button>
         </div>
       </div> : null}
@@ -139,7 +139,7 @@ export function LegacyFormatInterface({ mode }: { mode: LegacyFormatMode }) {
       )}
 
       {warnings.length ? <div className="fwo-legacy-note warn">{warningText(warnings)}</div> : null}
-      {html ? <div className="fwo-legacy-note">These lightweight tools preserve supported text structure and common inline formatting. Complex office-only layout, embedded media, tracked changes, advanced styles, and unsupported format features may be simplified.</div> : null}
+      {html ? <div className="fwo-legacy-note">Text and common formatting are kept. Complex layout and some pictures may be left out.</div> : null}
     </div>
   );
 }

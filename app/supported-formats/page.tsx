@@ -2,56 +2,70 @@ import { InformationPage } from '@/components/InformationPage';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
-  title: 'Supported Formats – Word Online File Compatibility',
-  description: 'See which file formats the Word Online editor can open and export today, plus current compatibility limits for DOCX, HTML, TXT and PDF workflows.',
+  title: 'Supported File Formats: PDF, Word, Excel and More | Doc321',
+  description: 'Every file type Doc321 can open, edit or convert: PDF, DOCX, DOC, XLSX, CSV, PPTX, RTF, ODT, HTML, images and more, with what is kept in each.',
   path: '/supported-formats',
 });
 
 export default function SupportedFormatsPage() {
   return (
     <InformationPage
-      eyebrow="SUPPORTED FORMATS"
-      title="Supported formats"
-      description="This page documents what the current Word Online editor actually accepts and produces. It separates the flagship editor from the wider converter tools so compatibility claims stay precise."
+      path="/supported-formats"
+      eyebrow="Supported formats"
+      title="File formats you can use"
+      description="Find your file type below to see what you can do with it and what to expect in the result."
       sections={[
         {
-          title: 'DOCX — primary editing format',
-          body: 'DOCX is the main Word format supported by the editor. The browser imports DOCX content into the editing canvas and can export a new DOCX copy after editing.',
+          title: 'PDF',
+          body: 'PDF has the most tools on Doc321. You can edit, merge, split, compress, sign and protect a PDF, or turn it into another format.',
           items: [
-            'Open DOCX files up to 20 MB in the current editor import path.',
-            'Common paragraphs, headings, bold, italic, underline, lists, links, tables and images are supported by the current workflow.',
-            'Complex Word-only layout, macros, advanced fields, tracked changes and some proprietary formatting can be simplified during browser conversion.',
+            'Scanned PDFs are pictures of pages. Run PDF OCR or Scan to Word first to get real text.',
+            'A PDF locked with a password has to be unlocked with that password before other tools can open it.',
           ],
+          links: [['Edit PDF', '/edit-pdf'], ['PDF to Word', '/pdf-to-word'], ['Merge PDF', '/merge-pdf'], ['Compress PDF', '/compress-pdf'], ['PDF OCR', '/pdf-ocr']],
         },
         {
-          title: 'HTML — open and export',
-          body: 'The editor can open local HTML files and export the edited document as HTML. Imported HTML is sanitized before it is placed into the editor.',
+          title: 'Word: DOCX and DOC',
+          body: 'Open a DOCX in the editor, or convert it to PDF, HTML, ODT, RTF, plain text or pictures. Older DOC files open as text.',
           items: [
-            'Scripts, iframes, embedded forms and other active elements are removed from imported HTML.',
-            'javascript: links and unsafe remote image sources are removed by the import sanitizer.',
+            'Headings, lists, links, tables and pictures are supported in DOCX.',
+            'Macros, tracked changes and some advanced layout are not kept.',
+            'DOC tools read the text of the file. Pictures and exact layout may be missing.',
           ],
+          links: [['DOCX Editor', '/docx-editor'], ['Word to PDF', '/word-to-pdf'], ['DOC to DOCX', '/doc-to-docx'], ['Merge Word Documents', '/merge-word-documents']],
         },
         {
-          title: 'TXT — plain text import',
-          body: 'Plain TXT files can be opened in the editor. Text is escaped and converted into editable paragraphs and line breaks.',
-          items: ['TXT does not contain rich formatting, so fonts, tables, images and layout are not preserved on import.'],
+          title: 'Excel and CSV: XLSX, XLS and CSV',
+          body: 'View and edit the values in a sheet, or convert between Excel, CSV, HTML and PDF.',
+          items: ['Most spreadsheet tools use the first sheet in the workbook. Excel to PDF includes every sheet.', 'Leading zeros in CSV files, such as 00123, are kept.'],
+          links: [['XLSX Editor', '/xlsx-editor'], ['Excel to PDF', '/excel-to-pdf'], ['CSV to XLSX', '/csv-to-xlsx'], ['PDF to Excel', '/pdf-to-excel']],
         },
         {
-          title: 'PDF — print/save workflow',
-          body: 'The flagship editor can use the browser print workflow to save the current document as PDF. Dedicated Word-to-PDF and DOCX-to-PDF tools are also available separately.',
-          items: ['PDF is an export/conversion target, not an editable source format inside the flagship Word editor.'],
+          title: 'PowerPoint: PPTX and PPT',
+          body: 'Read the text of a presentation, change it, or save it as a PDF.',
+          items: ['These tools work with slide text. Pictures, charts and animations are not included.'],
+          links: [['PowerPoint to PDF', '/ppt-to-pdf'], ['PPTX Editor', '/pptx-editor'], ['PDF to PowerPoint', '/pdf-to-ppt']],
         },
         {
-          title: 'Other document formats',
-          body: 'RTF and ODT are handled by dedicated converter routes rather than being treated as native flagship-editor imports today.',
-          items: ['Use RTF to DOCX or ODT to DOCX first, then continue editing the resulting DOCX file in Word Online.'],
+          title: 'OpenDocument and RTF: ODT and RTF',
+          body: 'Open files from LibreOffice, OpenOffice, WordPad and TextEdit, and convert them to Word or PDF.',
+          links: [['ODT to DOCX', '/odt-to-docx'], ['ODT to PDF', '/odt-to-pdf'], ['RTF to DOCX', '/rtf-to-docx'], ['RTF to PDF', '/rtf-to-pdf']],
+        },
+        {
+          title: 'Pictures: JPG and PNG',
+          body: 'Combine photos into a PDF, or read the text in a picture and put it into Word or Excel.',
+          items: ['Sharp, straight photos of printed text give the best results. Handwriting is not reliable.'],
+          links: [['JPG to PDF', '/jpg-to-pdf'], ['PNG to PDF', '/png-to-pdf'], ['Image to Word', '/image-to-word'], ['Image to Excel', '/image-to-excel']],
+        },
+        {
+          title: 'Text and web: TXT, Markdown, HTML and EPUB',
+          body: 'Turn plain text, web pages, Markdown notes and EPUB books into documents you can share.',
+          links: [['TXT to PDF', '/txt-to-pdf'], ['HTML to PDF', '/html-to-pdf'], ['Markdown to DOCX', '/markdown-to-docx'], ['EPUB to PDF', '/epub-to-pdf']],
         },
       ]}
       related={[
-        { label: 'Open Word Online', href: '/word-online' },
-        { label: 'DOCX Editor', href: '/docx-editor' },
-        { label: 'Word to PDF', href: '/word-to-pdf' },
-        { label: 'Security & Privacy', href: '/security' },
+        { label: 'See all tools', href: '/tools' },
+        { label: 'Security and privacy', href: '/security' },
       ]}
     />
   );

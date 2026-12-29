@@ -1,5 +1,6 @@
 'use client';
 
+import { ocrWorkerOptions } from '@/lib/ocrWorker';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Bold, ChevronLeft, ChevronRight, Download, FileSearch, FileUp, Italic, LoaderCircle, RotateCcw, ScanText, Trash2 } from 'lucide-react';
 import { trackToolEvent } from '@/lib/toolAnalytics';
@@ -230,7 +231,7 @@ export function PdfSmartEditInterfaceV2({ toolId }: { toolId: string }) {
         } else {
           if (!worker) {
             const tesseract = await import('tesseract.js');
-            worker = await tesseract.createWorker(language, 1, { logger: (message: { status?: string; progress?: number }) => {
+            worker = await tesseract.createWorker(language, 1, { ...ocrWorkerOptions(language), logger: (message: { status?: string; progress?: number }) => {
               if (message.status?.includes('recognizing') && typeof message.progress === 'number') setProgress(Math.min(99, Math.round((((pageIndex - 1) + message.progress) / pdf.numPages) * 100)));
             } });
           }

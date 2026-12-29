@@ -52,12 +52,6 @@ export function ImageToExcelPage({ route = '/image-to-excel' }: { route?: string
       tool={<ImageToExcelInterface toolId={tool.id} />}
       details={details}
       faq={faq}
-      customHowToSteps={[
-        { title: 'Add a table image', text: 'Upload a JPG, PNG, or WEBP file, drag it into the tool, or paste a screenshot with Ctrl+V.' },
-        { title: 'Detect the table', text: 'Run OCR and table detection to turn positioned image text into rows and columns.' },
-        { title: 'Review and edit the cells', text: 'Correct any OCR mistakes directly in the spreadsheet-style preview before export.' },
-        { title: 'Download Excel or CSV', text: 'Save the reviewed data as a real XLSX workbook or CSV file.' },
-      ]}
     />
   );
 }

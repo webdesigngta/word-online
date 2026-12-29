@@ -2,57 +2,60 @@ import { InformationPage } from '@/components/InformationPage';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
-  title: 'Security & Privacy – How Word Online Handles Documents',
-  description: 'Understand the current Word Online security and privacy model: browser-side document processing, local browser storage, import sanitization and present limitations.',
+  title: 'Security and Privacy: What Happens to Your Files | Doc321',
+  description: 'Doc321 works on your files inside your own browser. See what stays on your device, what is saved, and the few tools that use an outside service.',
   path: '/security',
 });
 
 export default function SecurityPage() {
   return (
     <InformationPage
-      eyebrow="SECURITY & PRIVACY"
-      title="How the Word editor handles your documents"
-      description="These statements describe the current implementation in this application. They are intentionally limited to controls that exist in the code today and should not be read as a certification, compliance claim or guarantee."
+      path="/security"
+      eyebrow="Security and privacy"
+      title="Your files stay on your device"
+      description="Most file websites send your document to a server, change it there and send it back. Doc321 does the work inside your browser instead, so your document is not uploaded to us."
       sections={[
         {
-          title: 'Editing is browser-based',
-          body: 'The current Word editor opens local files through browser File APIs and performs the primary DOCX import, editing and DOCX/HTML export workflow in the browser.',
+          title: 'What happens when you choose a file',
+          body: 'Your browser opens the file and the tool runs on your own computer or phone. The finished file goes straight to your downloads.',
           items: [
-            'The editor does not require an account to create or edit a document.',
-            'The current editor code does not intentionally upload document contents to an application document-storage server as part of the normal editing workflow.',
+            'We never receive a copy, so there is nothing for us to store or delete.',
+            'You do not need an account or an email address.',
+            'Closing or refreshing the page clears the file from the tool.',
           ],
         },
         {
-          title: 'Autosave and version history are local',
-          body: 'The current storage adapter saves drafts and rolling version-history data in browser localStorage on the device where you are editing.',
+          title: 'Tools that use an outside service',
+          body: 'A few features depend on something outside Doc321. We would rather you knew before you used them.',
           items: [
-            'Local data can remain in that browser until it is overwritten, cleared by the application, or removed through browser/site-data controls.',
-            'Local browser storage is not the same as an encrypted cloud backup and should not be treated as one.',
+            'Speech to Text uses the speech service built into your browser. Some browsers, including Chrome, send the sound to their own servers to turn it into text.',
+            'Translate PDF downloads a language model the first time you use it. The translation itself runs on your device.',
+            'Reading scans in a language other than English downloads that language first. English is already included.',
           ],
         },
         {
-          title: 'Imported HTML is sanitized',
-          body: 'Before imported HTML is placed into the editor, the import path removes active or potentially unsafe elements and attributes.',
+          title: 'What your browser remembers',
+          body: 'The Word editor and the notepad save your work in your browser, so a closed tab does not mean lost writing.',
           items: [
-            'Scripts, iframes, forms, embedded objects, metadata and similar active elements are removed.',
-            'Inline event handlers and javascript: links are removed.',
-            'External image sources are removed from imported HTML unless they use browser-local data or blob URLs.',
+            'These drafts stay on the device you used. Nobody else can see them unless they use the same browser.',
+            'On a shared computer, clear the browser data for this site when you finish.',
+            'A draft in your browser is not a backup. Download a copy of anything important.',
           ],
         },
         {
-          title: 'File-size and compatibility limits',
-          body: 'The current flagship import path rejects files larger than 20 MB. Complex DOCX features can be simplified because browser conversion does not reproduce every Microsoft Word feature.',
-          items: ['Do not rely on the browser editor as the only copy of an important source document. Keep your original file until you have checked the downloaded result.'],
+          title: 'Opening files from other people',
+          body: 'Web pages and documents can carry scripts. The editor removes scripts, embedded frames and forms from HTML before it shows the page.',
         },
         {
-          title: 'Claims we are not making',
-          body: 'The current product does not claim ISO certification, SOC 2 certification, HIPAA compliance, a guaranteed server-side deletion period, end-to-end encryption, or perfect DOCX fidelity unless those controls are implemented and independently supportable in the future.',
+          title: 'What we do not promise',
+          body: 'Doc321 has no security certification such as ISO 27001 or SOC 2, and we do not claim HIPAA compliance. If your workplace needs one of those, check with them before you use any online tool.',
         },
       ]}
       related={[
-        { label: 'Word Online', href: '/word-online' },
-        { label: 'Supported Formats', href: '/supported-formats' },
-        { label: 'All tools', href: '/tools' },
+        { label: 'Protect a PDF with a password', href: '/protect-pdf' },
+        { label: 'Remove hidden Word details', href: '/remove-word-metadata' },
+        { label: 'Redact a Word document', href: '/redact-word-document' },
+        { label: 'Supported formats', href: '/supported-formats' },
       ]}
     />
   );

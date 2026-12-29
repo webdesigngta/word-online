@@ -1,5 +1,6 @@
 'use client';
 
+import { ocrWorkerOptions } from '@/lib/ocrWorker';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Bold, ChevronLeft, ChevronRight, Download, FileSearch, FileUp, Italic, LoaderCircle, RotateCcw, ScanText, Trash2 } from 'lucide-react';
 import { trackToolEvent } from '@/lib/toolAnalytics';
@@ -1218,6 +1219,7 @@ export function PdfEditorWorkspace({ toolId }: { toolId: string }) {
           if (!worker) {
             const tesseract = await import('tesseract.js');
             worker = await tesseract.createWorker(language, 1, {
+              ...ocrWorkerOptions(language),
               logger: (message: { status?: string; progress?: number }) => {
                 if (message.status?.includes('recognizing') && typeof message.progress === 'number') {
                   setProgress(Math.min(99, Math.round((((pageIndex - 1) + message.progress) / pdf.numPages) * 100)));
@@ -1563,7 +1565,7 @@ export function PdfEditorWorkspace({ toolId }: { toolId: string }) {
           <div className="spe-file">
             <div>
               <strong>{file.name}</strong>
-              <small>{formatBytes(file.size)} · {pages.length || '...'} pages · {regionCount} detected regions · {editCount} changed</small>
+              <small>{formatBytes(file.size)} · {pages.length || '...'} pages · {regionCount} text areas · {editCount} changed</small>
             </div>
             <div className="spe-actions">
               <button className="spe-btn" type="button" onClick={reset} disabled={busy}><Trash2 size={15} />Close PDF</button>
@@ -1593,7 +1595,7 @@ export function PdfEditorWorkspace({ toolId }: { toolId: string }) {
                   <strong>Page {pageNumber} of {pages.length}</strong>
                   <button className="spe-btn" type="button" disabled={busy || pageNumber >= pages.length} onClick={() => { setSelectedId(null); setPageNumber((value) => value + 1); }}>Next<ChevronRight size={15} /></button>
                 </div>
-                <span className="spe-badge"><FileSearch size={14} />{page.source === 'native' ? 'Embedded PDF text' : 'OCR'}{page.confidence != null ? ` · ${Math.round(page.confidence)}%` : ''}</span>
+                <span className="spe-badge"><FileSearch size={14} />{page.source === 'native' ? 'PDF text' : 'OCR'}{page.confidence != null ? ` · ${Math.round(page.confidence)}%` : ''}</span>
               </div>
 
               <div className="spe-style">

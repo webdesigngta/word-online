@@ -1,4 +1,5 @@
 import { NotepadHeaderBridge } from '@/components/NotepadHeaderBridge';
+import { NotepadPlainPaste } from '@/components/NotepadPlainPaste';
 import { NotepadInterface } from '@/components/NotepadInterface';
 import { NativeToolEditorial } from '@/components/NativeToolEditorial';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -17,31 +18,12 @@ export const metadata = pageMetadata({
   path: tool.route,
 });
 
-const details = [
-  { title: 'Write Notes on a Familiar Page', text: 'A ruled-paper writing surface and notebook margin make the editor feel natural while keeping the speed and convenience of an online notepad.' },
-  { title: 'Autosave Notes in Your Browser', text: 'Your current note is saved locally as you type, and useful preferences such as dark mode and zoom can stay available in the same browser.' },
-  { title: 'Copy or Export When You Are Done', text: 'Copy your writing or download it as TXT, HTML or PDF. You can also open text, Markdown and HTML files when you already have content to continue.' },
-];
-
-const faq = [
-  { question: 'Does the Online Notepad autosave?', answer: 'Yes. The editor automatically saves the current note to local browser storage as you type.' },
-  { question: 'What formatting does the notepad support?', answer: 'You can use headings, fonts, bold, italic, underline, strikethrough, text color, alignment, lists, links, images, tables and dates.' },
-  { question: 'Can I download my note?', answer: 'Yes. The notepad can export the current note as TXT, HTML or PDF.' },
-  { question: 'Can I use speech to text?', answer: 'Yes in browsers that provide the Web Speech Recognition API. Use the microphone button to start and stop dictation.' },
-];
-
-const steps = [
-  { title: 'Start typing your note', text: 'Click into the ruled writing page and begin with a blank note, or open supported text content you already have.' },
-  { title: 'Format only when you need to', text: 'Use headings, lists, links, images, tables and other writing controls when the note needs more structure.' },
-  { title: 'Let local autosave keep your current work', text: 'The notepad stores the current note in local browser storage while you write.' },
-  { title: 'Copy or download the result', text: 'Take the finished note as copied text or export it as TXT, HTML or PDF for the next task.' },
-];
-
 export default function Page() {
   return (
     <>
       <ToolViewAnalytics toolId={tool.id} route={route} />
       <SiteHeader contextTitle="Online Notebook" contextMetaId={saveStatusId} contextMeta="Saved locally" />
+      <NotepadPlainPaste />
       <NotepadHeaderBridge targetId={saveStatusId} />
       <main className="notepad-native-page">
         <style>{`
@@ -136,7 +118,7 @@ export default function Page() {
           <NotepadInterface toolId={tool.id} />
         </div>
       </main>
-      <NativeToolEditorial route={route} description={tool.description} details={details} faq={faq} steps={steps} />
+      <NativeToolEditorial route={route} showHeading />
       <SiteFooter />
     </>
   );

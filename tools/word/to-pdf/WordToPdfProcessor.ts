@@ -1,3 +1,4 @@
+import { docxNotes } from '@/tools/shared/docxMessages';
 import type { DocumentProcessor, DocumentRegistry } from '../../../core/document-engine/registry/documentRegistry';
 import type { File } from '../../../core/document-engine/types/File';
 import { MAX_WORD_FILE_BYTES } from '../import/openDocument';
@@ -77,7 +78,7 @@ export class WordToPdfProcessor implements DocumentProcessor<WordToPdfResult> {
         { arrayBuffer: data },
         { styleMap: ["p[style-name='Title'] => h1:fresh", "p[style-name='Subtitle'] => h2:fresh"] },
       );
-      const warnings = converted.messages.map((message) => warning('DOCX_CONVERSION_WARNING', message.message));
+      const warnings = docxNotes(converted.messages).map((message) => warning('DOCX_CONVERSION_WARNING', message));
       if (!converted.value.trim()) return failure(source, 'EMPTY_DOCUMENT', 'The DOCX contains no printable content', warnings);
       const options = rawOptions as WordToPdfOptions;
       const { blob, pageCount } = await renderHtmlToPdf(sanitizeHtml(converted.value), {

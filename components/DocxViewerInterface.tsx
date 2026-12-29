@@ -45,7 +45,7 @@ export function DocxViewerInterface() {
       setHtml(preview);
       setName(file.name);
       setWarnings(result.warnings.map((item) => item.message));
-      setStatus('DOCX opened in read-only view.');
+      setStatus('DOCX opened.');
     } catch {
       setHtml('');
       setName('');

@@ -1,5 +1,5 @@
 import { WordEditorExperience } from '@/components/WordEditorExperience';
-import { SoftwareJsonLd } from '@/components/JsonLd';
+import { ToolJsonLd } from '@/components/JsonLd';
 import { pageMetadata } from '@/lib/seo';
 import { wordToolSeo } from '@/tools/word';
 
@@ -14,7 +14,7 @@ export default function WordOnlinePage() {
   return (
     <>
       <WordEditorExperience interfaceId="word-online" heading="Word Online editor" />
-      <SoftwareJsonLd />
+      <ToolJsonLd name="Word Online" description="Write and edit Word documents in your browser and save them as DOCX." path="/word-online" />
     </>
   );
 }

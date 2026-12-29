@@ -17,6 +17,10 @@ declare module 'tesseract.js' {
   }
 
   interface TesseractWorkerOptions {
+    workerPath?: string;
+    corePath?: string;
+    langPath?: string;
+    workerBlobURL?: boolean;
     logger?: (message: { status?: string; progress?: number }) => void;
   }
 

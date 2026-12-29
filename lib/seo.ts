@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { toolContent } from './content';
 import { absoluteUrl, allowIndexing, site } from './site';
 import { getAllPlatformToolByRoute } from '@/tools/platform/allTools';
 
@@ -80,18 +81,20 @@ function toolTitle(path: string, fallbackTitle: string) {
   return truncateTitle(`Free Online ${cleanFreeOnline(fallbackTitle) || tool.name}`);
 }
 
+/** Adds the longest closing line that still fits in a search result. */
+function withClosing(tagline: string) {
+  const closings = [' Free, with no account needed, and your files stay on your device.', ' Free, private and no account needed.', ' Free, no account needed.'];
+  const closing = closings.find((item) => tagline.length + item.length <= 158) ?? '';
+  return `${tagline}${closing}`;
+}
+
 function toolSeoCopy(path: string, title: string, description: string) {
   const tool = getAllPlatformToolByRoute(path);
   if (!tool) return { title, description };
 
   const seoTitle = toolTitle(path, title);
-  const intent = tool.primaryIntent.replace(/[.!?]+$/, '').trim();
-  const intentSentence = intent ? `${intent.charAt(0).toLowerCase()}${intent.slice(1)}` : '';
-  const seoDescription = truncateMeta(
-    intentSentence
-      ? `Use this free online DOC321 tool to ${intentSentence}. ${description}`
-      : `Use this free online DOC321 tool. ${description}`,
-  );
+  const tagline = toolContent(path)?.tagline;
+  const seoDescription = truncateMeta(tagline ? withClosing(tagline) : description);
 
   return { title: seoTitle, description: seoDescription };
 }
@@ -100,20 +103,23 @@ export function pageMetadata({
   title,
   description,
   path,
+  canonicalPath = path,
 }: {
   title: string;
   description: string;
   path: string;
+  /** Set on pages that repeat another page, so search engines index only the main one. */
+  canonicalPath?: string;
 }): Metadata {
   const seo = toolSeoCopy(path, title, description);
 
   return {
     title: seo.title,
     description: seo.description,
-    alternates: { canonical: absoluteUrl(path) },
-    robots: allowIndexing
+    alternates: { canonical: absoluteUrl(canonicalPath) },
+    robots: allowIndexing && canonicalPath === path
       ? { index: true, follow: true }
-      : { index: false, follow: false, noarchive: true },
+      : { index: false, follow: allowIndexing, noarchive: true },
     openGraph: {
       type: 'website',
       siteName: site.name,

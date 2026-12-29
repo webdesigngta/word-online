@@ -29,7 +29,7 @@ export function WordViewerInterface({ toolId }: { toolId: string }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState('');
   const [html, setHtml] = useState('');
-  const [status, setStatus] = useState('Open a DOCX, RTF, or ODT document in read-only view.');
+  const [status, setStatus] = useState('Open a DOCX, RTF, or ODT document.');
   const [warnings, setWarnings] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
 
@@ -37,7 +37,7 @@ export function WordViewerInterface({ toolId }: { toolId: string }) {
     setName('');
     setHtml('');
     setWarnings([]);
-    setStatus('Open a DOCX, RTF, or ODT document in read-only view.');
+    setStatus('Open a DOCX, RTF, or ODT document.');
     if (inputRef.current) inputRef.current.value = '';
   }
 
