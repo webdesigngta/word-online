@@ -11,7 +11,8 @@ permissions:
 
 jobs:
   converters:
-    runs-on: ubuntu-latest
+    # Playwright 1.55 has no Chromium build for the Ubuntu 26.04 image behind ubuntu-latest.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       NEXT_PUBLIC_BASE_PATH: ''
