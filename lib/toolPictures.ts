@@ -139,11 +139,11 @@ const PICTURES: Record<string, string> = {
 
 export function toolPicture(route: string): { src: string; alt: string } | null {
   const slug = route.replace(/^\/|\/$/g, '');
-  return PICTURES[slug] ? { src: `${basePath}/pictures/${slug}.webp`, alt: PICTURES[slug] } : null;
+  return PICTURES[slug] ? { src: `${basePath}/pictures/${slug}.webp?v=2`, alt: PICTURES[slug] } : null;
 }
 
 /** The picture shown when a page is shared in a message or on social media. */
 export function sharePicture(route: string): string {
   const slug = route.replace(/^\/|\/$/g, '');
-  return `/share/${PICTURES[slug] ? slug : 'doc321'}.jpg`;
+  return `/share/${PICTURES[slug] ? slug : 'doc321'}.jpg?v=2`;
 }
