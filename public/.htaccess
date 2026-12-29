@@ -17,6 +17,7 @@ Options -Indexes
 
   RewriteRule ^docx-editor-online/?$ docx-editor/ [R=301,L]
   RewriteRule ^edit-docx-online/?$ docx-editor/ [R=301,L]
+  RewriteRule ^word-online/info/?$ word-online/ [R=301,L]
   RewriteRule ^free-word-editor/?$ word-online/ [R=301,L]
 </IfModule>
 

@@ -89,7 +89,7 @@ export function CreatorStudioInterface({ mode }: { mode: CreatorMode }) {
         </div>
         <div className="fwo-creator-preview-wrap"><div className="fwo-creator-preview-label">LIVE DOCUMENT PREVIEW</div><div className="fwo-creator-paper" dangerouslySetInnerHTML={{ __html: html }} /></div>
       </div>
-      <div className="fwo-creator-note">Everything is assembled in your browser. DOCX and PDF exports are generated from the supported document structure shown in the live preview; you can edit the downloaded files further in compatible office software.</div>
+      <div className="fwo-creator-note">Your details stay in this browser. Download as Word if you want to change the layout later.</div>
     </div>
   );
 }

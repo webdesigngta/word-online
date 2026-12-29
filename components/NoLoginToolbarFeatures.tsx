@@ -400,7 +400,7 @@ export function NoLoginToolbarFeatures() {
           color: style.color,
           backgroundColor: style.backgroundColor,
         });
-        showToast('Formatting copied — select text to apply');
+        showToast('Formatting copied - select text to apply');
         return;
       }
 
@@ -494,13 +494,13 @@ export function NoLoginToolbarFeatures() {
     const html = `<ul class="fwo-checklist" data-fwo-checklist="true">${lines.map((line) => `<li data-fwo-check-item="true" data-checked="false">${line ? escapeHtml(line) : '<br>'}</li>`).join('')}</ul>`;
     document.execCommand('insertHTML', false, html);
     dispatchEditorInput(editor);
-    showToast('Checklist inserted — click a box to check it');
+    showToast('Checklist inserted - click a box to check it');
   }
 
   function chooseMode(nextMode: EditorMode) {
     setMode(nextMode);
     closePopup();
-    showToast(nextMode === 'editing' ? 'Editing mode' : nextMode === 'suggesting' ? 'Suggesting mode — changes are marked' : 'Viewing mode — editing is locked');
+    showToast(nextMode === 'editing' ? 'Editing mode' : nextMode === 'suggesting' ? 'Suggesting mode - changes are marked' : 'Viewing mode - editing is locked');
   }
 
   function openImageUpload() {

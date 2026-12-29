@@ -8,3 +8,4 @@ out/
 public/vendor/
 public/pdf.worker.min.js
 public/pdf.worker.min.mjs
+*.tsbuildinfo

@@ -18,7 +18,7 @@ type OfficeMode = Exclude<RoadmapFinalMode, 'spell-checker' | 'grammar-checker' 
 
 declare global { interface Window { officeParser?: DocstreamApi } }
 
-const DOCSTREAM_SRC = '/vendor/officeparser.browser.js';
+const DOCSTREAM_SRC = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/vendor/officeparser.browser.js`;
 let docstreamPromise: Promise<DocstreamApi> | null = null;
 
 function loadDocstream(): Promise<DocstreamApi> {

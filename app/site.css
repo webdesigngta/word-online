@@ -282,3 +282,16 @@ body{background:#fff;font-family:var(--font)}
 .tw .tw-body textarea:is([class*="rr-"],[class*="editor"],.rfi-textarea){min-height:380px}
 .tw-body .rr-controls{align-items:center}
 .tw-body .rr-controls>span,.tw-body .rr-controls>svg{align-self:center}
+
+/* Edit PDF */
+.tw-body :is(.spe-file,.spe-commandbar,.spe-nav,.spe-style,.spe-status){padding:0!important;border:0!important;background:none!important}
+.tw-body .spe-style{padding:14px!important;border-radius:12px!important;background:var(--wash)!important}
+.tw-body .spe-style label{text-transform:none!important;letter-spacing:0!important}
+.tw-body .spe-number.small{width:84px!important}
+.tw-body .spe-color{min-width:48px;padding:4px!important}
+.tw-body :is(.spe-zoom,.spe-badge,.spe-detail,.spe-thumb){font-size:14px!important}
+.spe-more{flex-basis:100%}.spe-more summary{display:inline-flex;align-items:center;min-height:44px;color:var(--brand-dark);font-size:14px;font-weight:600;cursor:pointer}
+.spe-more>div{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tw-body :is(label,legend,summary){font-family:var(--font)!important}
+.tw-body .rfi-download span{font-size:14px!important}
+.tw-body .document-viewer-file strong{margin-right:8px}

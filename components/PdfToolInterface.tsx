@@ -223,7 +223,7 @@ export function PdfToolInterface({ mode, toolId }: { mode: PdfToolMode; toolId: 
       <div className="pdf-tool-input">
         <FileUp />
         <h2>{multiple ? 'Choose PDF files' : 'Choose a PDF file'}</h2>
-        <p>{multiple ? 'Select two or more PDFs. Their order below becomes the order in the merged PDF.' : 'Processing is performed by the browser-based PDF engine.'}</p>
+        <p>{multiple ? 'Select two or more PDFs. Their order below becomes the order in the merged PDF.' : 'Your file stays on this device.'}</p>
         <button type="button" className="pdf-tool-button primary" onClick={() => inputRef.current?.click()} disabled={busy}>
           <FileUp size={17} />{files.length ? 'Choose again' : multiple ? 'Choose PDFs' : 'Choose PDF'}
         </button>

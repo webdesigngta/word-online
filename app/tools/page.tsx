@@ -8,7 +8,7 @@ import { pageMetadata } from '@/lib/seo';
 import { allLivePlatformTools } from '@/tools/platform/allTools';
 
 export const metadata = pageMetadata({
-  title: 'All PDF, Word and Document Tools – Free and Online',
+  title: 'All PDF, Word and Document Tools, Free',
   description: `Browse all ${allLivePlatformTools.length} free tools for PDF, Word, Excel, PowerPoint, images and text. They run in your browser, with no account needed.`,
   path: '/tools',
 });

@@ -2,11 +2,11 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const routes = [
-  { route: 'docx-editor', marker: 'Edit DOCX files directly in the browser' },
-  { route: 'docx-viewer', marker: 'Read-only by design' },
-  { route: 'docx-to-pdf', marker: 'DOCX-specific workflow' },
-  { route: 'word-to-pdf', marker: 'Browser conversion' },
-  { route: 'create-word-document', marker: 'Start a new Word document in your browser' },
+  { route: 'docx-editor', marker: 'Can I edit a DOCX without Microsoft Word?' },
+  { route: 'docx-viewer', marker: 'Can I open a DOCX without Word?' },
+  { route: 'docx-to-pdf', marker: 'Can I make a PDF from a Google Doc?' },
+  { route: 'word-to-pdf', marker: 'Can I convert old .doc files?' },
+  { route: 'create-word-document', marker: 'Can I make a Word document without Word?' },
 ];
 
 const titles = new Set();

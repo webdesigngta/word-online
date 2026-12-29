@@ -485,6 +485,35 @@ export const wordContent: Record<string, ToolContent> = {
     'Are pictures included?|Pictures in the document are stored inside the HTML file.',
     'Can I convert several files at once?|Yes, up to 50 at a time.',
   ]),
+  '/word-online': copy('Write, edit and download Word documents in your browser, with no account and nothing to install.', [
+    'Start or open a document|Type on the blank page, pick a template, or open a DOCX, HTML or TXT file.',
+    'Write and format|Use styles, fonts, lists, tables, pictures, links and page breaks.',
+    'Save your copy|Download a DOCX, or print the page to PDF.',
+  ], [
+    'It works like the Word you know|The menus and toolbar follow the same layout, so there is little to learn.',
+    'Your draft is kept|Work is saved in this browser as you type. Download anything you want to keep for good.',
+    'Files up to 20 MB|Larger documents, macros and tracked changes are better handled in Microsoft Word.',
+    'You see real pages|The document is laid out on A4 pages, so you can judge its length as you write.',
+  ], [
+    'Is this Microsoft Word?|No. It is a separate, free editor from Doc321 that opens and saves the same DOCX files.',
+    'Is it really free?|Yes. There is no trial, no account and no daily limit.',
+    'Can I open a file I made in Word?|Yes. Choose File, then Open, and pick your DOCX. Very complex layouts may look a little different.',
+    'Are my documents uploaded?|No. They are opened and saved inside your browser.',
+    'Can two people edit at once?|No. Send a copy to the other person and use Compare Word Documents to see what changed.',
+  ]),
+  '/create-word-document': copy('Start a new Word document in your browser and download it as DOCX.', [
+    'Start with a clean page|Click the page and type, or choose a template from the menu.',
+    'Shape the document|Add headings, lists, tables and pictures from the toolbar.',
+    'Download it|Save a DOCX that opens in Word, Google Docs and LibreOffice.',
+  ], [
+    'Use heading styles|Headings give your document a clear outline, and other tools can split or navigate by them.',
+    'Need a ready-made layout?|The resume, invoice, letter and proposal makers fill in the structure for you.',
+    'Come back later|Your draft waits in this browser until you clear its data.',
+  ], [
+    'Can I make a Word document without Word?|Yes. Write it here and download a DOCX file.',
+    'Can I save it as a PDF as well?|Yes. Use Print and choose Save as PDF, or put the finished DOCX through Word to PDF.',
+    'Will it open on a phone?|Yes. Word, Google Docs and most phone viewers open DOCX files.',
+  ]),
   '/docx-editor': copy('Open a Word document, edit it in your browser and download it as DOCX.', [
     'Open your DOCX|Choose a file, or start with a blank page.',
     'Make your changes|Edit text, styles, lists, tables, pictures and links.',

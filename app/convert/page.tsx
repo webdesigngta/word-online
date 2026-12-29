@@ -3,7 +3,7 @@ import { pageMetadata } from '@/lib/seo';
 import { allLivePlatformTools } from '@/tools/platform/allTools';
 
 export const metadata = pageMetadata({
-  title: 'Convert Documents Online – PDF, Word, Excel & More',
+  title: 'Convert Files Online Free: PDF, Word and Excel',
   description: 'Browse live converters for PDF, Word, DOCX, images, spreadsheets, presentations, HTML, text and other document formats.',
   path: '/convert',
 });

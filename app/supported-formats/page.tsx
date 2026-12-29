@@ -2,7 +2,7 @@ import { InformationPage } from '@/components/InformationPage';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
-  title: 'Supported File Formats: PDF, Word, Excel and More | Doc321',
+  title: 'Supported File Formats: PDF, Word, Excel and More',
   description: 'Every file type Doc321 can open, edit or convert: PDF, DOCX, DOC, XLSX, CSV, PPTX, RTF, ODT, HTML, images and more, with what is kept in each.',
   path: '/supported-formats',
 });

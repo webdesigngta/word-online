@@ -22,7 +22,7 @@ const TEMPLATES: Template[] = [
     name: 'Professional resume',
     description: 'Simple one-page resume structure.',
     title: 'Resume',
-    html: '<h1>Your Name</h1><p><strong>City, Province · email@example.com · 000-000-0000</strong></p><hr><h2>Professional Summary</h2><p>Write a concise summary of your experience and strengths.</p><h2>Experience</h2><p><strong>Job Title — Company</strong></p><p>Month Year – Month Year</p><ul><li>Describe a measurable accomplishment.</li><li>Describe your responsibilities and impact.</li></ul><h2>Education</h2><p><strong>Program — School</strong></p><h2>Skills</h2><p>Skill · Skill · Skill</p>',
+    html: '<h1>Your Name</h1><p><strong>City, Province · email@example.com · 000-000-0000</strong></p><hr><h2>Professional Summary</h2><p>Write a concise summary of your experience and strengths.</p><h2>Experience</h2><p><strong>Job Title - Company</strong></p><p>Month Year – Month Year</p><ul><li>Describe a measurable accomplishment.</li><li>Describe your responsibilities and impact.</li></ul><h2>Education</h2><p><strong>Program - School</strong></p><h2>Skills</h2><p>Skill · Skill · Skill</p>',
   },
   {
     id: 'cover-letter',

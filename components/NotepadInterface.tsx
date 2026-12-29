@@ -204,7 +204,7 @@ export function NotepadInterface({ toolId }: { toolId: string }) {
       const now = new Date();
       setSavedAt(now);
     } catch {
-      setStatus('Autosave storage is full — download a copy');
+      setStatus('Autosave storage is full - download a copy');
     }
   }
 
@@ -324,7 +324,7 @@ export function NotepadInterface({ toolId }: { toolId: string }) {
       return;
     }
     await navigator.clipboard.writeText(text);
-    setStatus('Note copied — ready to share');
+    setStatus('Note copied - ready to share');
   }
 
   function insertLink() {

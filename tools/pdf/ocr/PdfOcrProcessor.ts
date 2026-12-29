@@ -1,4 +1,4 @@
-import { ocrWorkerOptions } from '@/lib/ocrWorker';
+import { ocrWorkerOptions, ocrWords } from '@/lib/ocrWorker';
 import type { DocumentProcessor, DocumentRegistry } from '../../../core/document-engine/registry/documentRegistry';
 import type { File } from '../../../core/document-engine/types/File';
 import { MAX_PDF_FILE_SIZE, validatePdfFile } from '../shared/pdfValidator';
@@ -82,6 +82,11 @@ async function renderPage(pdfPage: any, scale: number): Promise<HTMLCanvasElemen
   return canvas;
 }
 
+/** The built-in PDF font holds Western letters only. Anything else would stop the whole file from being saved. */
+function plainLetters(value: string): string {
+  return value.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/[^\x20-\x7e\u00a1-\u00ff]/g, '').trim();
+}
+
 async function searchablePdf(
   sourceData: Uint8Array,
   pages: readonly PdfOcrPageResult[],
@@ -95,8 +100,11 @@ async function searchablePdf(
     const pageHeight = page.getHeight();
     for (const word of result.words) {
       if (!word.text.trim()) continue;
-      const size = Math.max(4, (word.bbox.y1 - word.bbox.y0) / scale);
-      page.drawText(word.text, {
+      // Match the width of the printed word, so selecting text on the page lines up with the scan.
+      const text = plainLetters(word.text);
+      if (!text) continue;
+      const size = Math.max(1, (word.bbox.x1 - word.bbox.x0) / scale / font.widthOfTextAtSize(text, 1));
+      page.drawText(text, {
         x: word.bbox.x0 / scale,
         y: pageHeight - word.bbox.y1 / scale,
         size,
@@ -117,7 +125,7 @@ export class PdfOcrProcessor implements DocumentProcessor<PdfOcrResult> {
     const source = sourceMetadata(file);
     if (!isPdfFile(file)) return failure(source, null, [], 'PDF_FILE_UNREADABLE', 'The PDF file could not be read');
 
-    let worker: { recognize(image: HTMLCanvasElement): Promise<{ data: { text: string; confidence: number; words: PdfOcrWord[] } }>; terminate(): Promise<void> } | undefined;
+    let worker: Awaited<ReturnType<typeof import('tesseract.js').createWorker>> | undefined;
     try {
       const validation = validatePdfFile(file, MAX_PDF_FILE_SIZE);
       if (!validation.valid) return failure(source, null, [], 'INVALID_PDF_FILE', validation.errors.join('. '));
@@ -125,7 +133,7 @@ export class PdfOcrProcessor implements DocumentProcessor<PdfOcrResult> {
       if (new TextDecoder().decode(sourceData.subarray(0, 5)) !== '%PDF-') return failure(source, null, [], 'CORRUPT_PDF_FILE', 'The file is not a valid PDF');
 
       const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-      const pdf = await pdfjs.getDocument({ data: sourceData }).promise;
+      const pdf = await pdfjs.getDocument({ data: sourceData.slice() }).promise;
       if (!pdf.numPages) return failure(source, 0, [], 'EMPTY_PDF', 'The PDF contains no pages');
       const options = rawOptions as PdfOcrOptions;
       const selected = pageSelection(options, pdf.numPages);
@@ -140,9 +148,9 @@ export class PdfOcrProcessor implements DocumentProcessor<PdfOcrResult> {
       const results: PdfOcrPageResult[] = [];
       for (const pageNumber of selected) {
         const canvas = await renderPage(await pdf.getPage(pageNumber), scale);
-        const recognized = await worker.recognize(canvas);
-        const words = recognized.data.words.filter((word) => word.confidence >= threshold && word.text.trim());
-        results.push({ pageNumber, text: words.map((word) => word.text).join(' ').trim() || recognized.data.text.trim(), confidence: recognized.data.confidence, words });
+        const recognized = await worker.recognize(canvas, {}, { text: true, blocks: true });
+        const words = ocrWords(recognized.data.blocks).filter((word) => word.confidence >= threshold && word.text.trim());
+        results.push({ pageNumber, text: threshold ? words.map((word) => word.text).join(' ') : recognized.data.text.trim(), confidence: recognized.data.confidence, words });
         canvas.width = 0;
         canvas.height = 0;
       }

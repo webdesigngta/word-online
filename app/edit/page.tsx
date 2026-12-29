@@ -3,7 +3,7 @@ import { pageMetadata } from '@/lib/seo';
 import { allLivePlatformTools } from '@/tools/platform/allTools';
 
 export const metadata = pageMetadata({
-  title: 'Edit Documents Online – Word, PDF, Spreadsheets & More',
+  title: 'Edit Documents Online Free: PDF, Word, Excel',
   description: 'Browse live document editors for Word, DOCX, PDF, spreadsheets, Markdown and other supported formats.',
   path: '/edit',
 });

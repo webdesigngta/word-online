@@ -39,7 +39,7 @@ export const headerMenu: readonly NavGroup[] = [
 
 export const footerColumns: readonly { title: string; links: readonly NavLink[] }[] = [
   { title: 'PDF', links: [['PDF to Word', '/pdf-to-word'], ['Compress PDF', '/compress-pdf'], ['Merge PDF', '/merge-pdf'], ['Split PDF', '/split-pdf'], ['Edit PDF', '/edit-pdf'], ['Fill PDF forms', '/pdf-form-filler'], ['Repair PDF', '/repair-pdf']] },
-  { title: 'Word', links: [['Word Online', '/word-online'], ['DOCX Editor', '/docx-editor'], ['Word to PDF', '/word-to-pdf'], ['Merge Word files', '/merge-word-documents'], ['Compare documents', '/compare-word-documents'], ['Word count', '/word-count'], ['About Word Online', '/word-online/info']] },
+  { title: 'Word', links: [['Word Online', '/word-online'], ['DOCX Editor', '/docx-editor'], ['Word to PDF', '/word-to-pdf'], ['Merge Word files', '/merge-word-documents'], ['Compare documents', '/compare-word-documents'], ['Word count', '/word-count'], ['Redact a document', '/redact-word-document']] },
   { title: 'More tools', links: [['Excel to PDF', '/excel-to-pdf'], ['XLSX Editor', '/xlsx-editor'], ['JPG to PDF', '/jpg-to-pdf'], ['Image to Word', '/image-to-word'], ['Resume Maker', '/resume-maker'], ['Invoice Maker', '/invoice-maker'], ['Online Notepad', '/online-notepad']] },
   { title: 'Doc321', links: [['All tools', '/tools'], ['Convert', '/convert'], ['Edit', '/edit'], ['View', '/view'], ['Create', '/create'], ['Security and privacy', '/security'], ['Supported formats', '/supported-formats']] },
 ];

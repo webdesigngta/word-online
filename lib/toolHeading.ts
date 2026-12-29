@@ -2,6 +2,7 @@ import type { PlatformToolDefinition } from '@/tools/platform/catalog';
 import { directoryGroupId, groupDefinition } from './toolDesign';
 
 export function toolHeading(tool: PlatformToolDefinition | undefined, fallback: string) {
+  if (tool?.route === '/word-online') return tool.name;
   const name = (tool?.name || fallback).replace(/\s+online$/i, '').trim();
   if (tool?.kind === 'converter' && /\bto\b/i.test(name) && !/^(convert|scan)\b/i.test(name)) return `Convert ${name}`;
   return name;

@@ -10,7 +10,7 @@ import { pageMetadata } from '@/lib/seo';
 import { allLivePlatformTools } from '@/tools/platform/allTools';
 
 export const metadata = pageMetadata({
-  title: 'DOC321 – Free Online PDF & Document Tools',
+  title: 'DOC321: Free PDF, Word and Document Tools Online',
   description: 'Free online tools to convert, compress, merge, edit and sign PDFs, and to work with Word, Excel and images. No account, and files stay on your device.',
   path: '/',
 });

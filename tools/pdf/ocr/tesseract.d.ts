@@ -1,18 +1,13 @@
 declare module 'tesseract.js' {
-  interface TesseractWord {
-    text: string;
-    confidence: number;
-    bbox: { x0: number; y0: number; x1: number; y1: number };
-  }
-
   interface TesseractData {
     text: string;
     confidence: number;
-    words: TesseractWord[];
+    /** Filled only when recognize() is called with { blocks: true }. */
+    blocks: unknown[] | null;
   }
 
   interface TesseractWorker {
-    recognize(image: HTMLCanvasElement): Promise<{ data: TesseractData }>;
+    recognize(image: HTMLCanvasElement, options?: Record<string, unknown>, output?: { text?: boolean; blocks?: boolean }): Promise<{ data: TesseractData }>;
     terminate(): Promise<void>;
   }
 

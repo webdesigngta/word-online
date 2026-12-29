@@ -198,6 +198,15 @@ function normalizeFontIdentity(value = '') {
     .replace(/[^a-z0-9]+/g, '');
 }
 
+/** The name written in the PDF, such as Helvetica-Bold. It still tells bold from regular when no font file is embedded. */
+function pdfFontName(pdfPage: any, fontName: string): string | null {
+  try {
+    return String(pdfPage.commonObjs.get(fontName)?.name || '').replace(/^[A-Z]{6}\+/, '') || null;
+  } catch {
+    return null;
+  }
+}
+
 function detectedFontName(...values: Array<string | null | undefined>) {
   const generic = new Set(['serif', 'sans-serif', 'sans serif', 'monospace', 'cursive', 'fantasy', 'system-ui']);
   for (const value of values) {
@@ -866,6 +875,7 @@ export function PdfEditorWorkspace({ toolId }: { toolId: string }) {
   const selected = useMemo(() => page?.boxes.find((box) => box.id === selectedId) || null, [page, selectedId]);
   const selectedFontAsset = selected?.fontAssetId ? fontAssetsRef.current.get(selected.fontAssetId) || null : null;
   const originalFontAsset = selected?.originalFontAssetId ? fontAssetsRef.current.get(selected.originalFontAssetId) || null : null;
+  const [typing, setTyping] = useState(false);
   const editCount = useMemo(() => pages.reduce((total, item) => total + item.boxes.filter(changed).length, 0), [pages]);
   const regionCount = useMemo(() => pages.reduce((total, item) => total + item.boxes.length, 0), [pages]);
   const cssScale = BASE_SCALE * zoom;
@@ -1083,7 +1093,7 @@ export function PdfEditorWorkspace({ toolId }: { toolId: string }) {
     const next = pagesRef.current.map((item) => item.pageNumber !== pageNumber ? item : { ...item, boxes: [...item.boxes, box] });
     replacePages(next);
     setSelectedId(id);
-    setStatus('Added a new text region. Edit the text and position controls, then export the PDF.');
+    setStatus('Text added. Type your words, then set its place under Spacing and position.');
   }
 
   function deleteSelected() {
@@ -1157,7 +1167,7 @@ export function PdfEditorWorkspace({ toolId }: { toolId: string }) {
             const rotation = normalizeRotation(Math.atan2(tx[1], tx[0]) * 180 / Math.PI);
             const style = (textContent.styles as Record<string, any>)[item.fontName] || {};
             const embeddedAsset = embeddedAssets.get(item.fontName) || null;
-            const sourceName = detectedFontName(embeddedAsset?.fullName, embeddedAsset?.family, style.fontFamily, item.fontName);
+            const sourceName = detectedFontName(embeddedAsset?.fullName, embeddedAsset?.family, pdfFontName(pdfPage, item.fontName), style.fontFamily, item.fontName);
             const meta = inferFont(sourceName, style.fontFamily);
             const fontWeight = embeddedAsset?.weight ?? meta.weight;
             const x = clamp(tx[4], 0, viewport.width);
@@ -1336,7 +1346,7 @@ export function PdfEditorWorkspace({ toolId }: { toolId: string }) {
       const nativePages = models.filter((item) => item.source === 'native').length;
       const ocrPages = models.length - nativePages;
       const regions = models.reduce((total, item) => total + item.boxes.length, 0);
-      setStatus(`Ready. ${nativePages} page${nativePages === 1 ? '' : 's'} used embedded PDF text, ${ocrPages} used OCR, and ${regions} editable text region${regions === 1 ? '' : 's'} were found.`);
+      setStatus(regions ? `Click any text to change it.${ocrPages ? ` ${ocrPages === 1 ? 'One page was' : `${ocrPages} pages were`} read from a scan, so check the wording.` : ''}` : 'No text was found. Use Add text to write on the page.');
       trackToolEvent('tool_start', {
         toolId,
         fileType: 'pdf',
@@ -1569,7 +1579,7 @@ export function PdfEditorWorkspace({ toolId }: { toolId: string }) {
             </div>
             <div className="spe-actions">
               <button className="spe-btn" type="button" onClick={reset} disabled={busy}><Trash2 size={15} />Close PDF</button>
-              <button className="spe-btn success" type="button" onClick={() => void exportPdf()} disabled={busy || editCount === 0}><Download size={15} />Download edited PDF</button>
+              <button className="spe-btn success" type="button" onClick={() => void exportPdf()} disabled={busy || (editCount === 0 && !typing)}><Download size={15} />Download edited PDF</button>
             </div>
           </div>
 
@@ -1595,7 +1605,7 @@ export function PdfEditorWorkspace({ toolId }: { toolId: string }) {
                   <strong>Page {pageNumber} of {pages.length}</strong>
                   <button className="spe-btn" type="button" disabled={busy || pageNumber >= pages.length} onClick={() => { setSelectedId(null); setPageNumber((value) => value + 1); }}>Next<ChevronRight size={15} /></button>
                 </div>
-                <span className="spe-badge"><FileSearch size={14} />{page.source === 'native' ? 'PDF text' : 'OCR'}{page.confidence != null ? ` · ${Math.round(page.confidence)}%` : ''}</span>
+                <span className="spe-badge"><FileSearch size={14} />{page.source === 'native' ? 'Text page' : 'Scanned page'}</span>
               </div>
 
               <div className="spe-style">
@@ -1623,24 +1633,29 @@ export function PdfEditorWorkspace({ toolId }: { toolId: string }) {
                 <select className="spe-select" disabled={!selected} value={selected?.align || 'left'} onChange={(event) => selected && patchBox(selected.id, { align: event.target.value as TextAlign })}>
                   <option value="left">Left</option><option value="center">Center</option><option value="right">Right</option><option value="justify">Justify</option>
                 </select>
+                <label>Color</label>
+                <input className="spe-color" disabled={!selected} type="color" value={selected?.color || '#202124'} onChange={(event) => selected && patchBox(selected.id, { color: event.target.value })} />
+                <button className="spe-btn" type="button" disabled={!selected || (!changed(selected) && !selected.isNew)} onClick={resetSelected}><RotateCcw size={15} />Undo changes to this text</button>
+                <details className="spe-more">
+                  <summary>Spacing and position</summary>
+                  <div>
                 <label>Line</label>
                 <input className="spe-number small" disabled={!selected} type="number" min="0.8" max="3" step="0.05" value={numberValue(selected?.lineHeight, 1.18)} onChange={(event) => selected && patchBox(selected.id, { lineHeight: clamp(Number(event.target.value) || selected.lineHeight, 0.8, 3) })} />
                 <label>Spacing</label>
                 <input className="spe-number small" disabled={!selected} type="number" min="-3" max="12" step="0.1" value={numberValue(selected?.letterSpacing, 0)} onChange={(event) => selected && patchBox(selected.id, { letterSpacing: clamp(Number(event.target.value) || 0, -3, 12) })} />
                 <label>Rotate</label>
                 <input className="spe-number small" disabled={!selected} type="number" min="-180" max="180" step="1" value={numberValue(selected?.rotation, 0)} onChange={(event) => selected && patchBox(selected.id, { rotation: normalizeRotation(Number(event.target.value) || 0) })} />
-                <label>Color</label>
-                <input className="spe-color" disabled={!selected} type="color" value={selected?.color || '#202124'} onChange={(event) => selected && patchBox(selected.id, { color: event.target.value })} />
-                <label>X</label>
+                <label>Left</label>
                 <input className="spe-number small" disabled={!selected} type="number" min="0" step="1" value={numberValue(selected?.x, 0)} onChange={(event) => selected && patchBox(selected.id, { x: clamp(Number(event.target.value) || 0, 0, page.width) })} />
-                <label>Y</label>
+                <label>Top</label>
                 <input className="spe-number small" disabled={!selected} type="number" min="0" step="1" value={numberValue(selected?.top, 0)} onChange={(event) => selected && patchBox(selected.id, { top: clamp(Number(event.target.value) || 0, 0, page.height) })} />
-                <label>W</label>
+                <label>Width</label>
                 <input className="spe-number small" disabled={!selected} type="number" min="8" step="1" value={numberValue(selected?.width, 80)} onChange={(event) => selected && patchBox(selected.id, { width: clamp(Number(event.target.value) || selected.width, 8, page.width) })} />
-                <label>H</label>
+                <label>Height</label>
                 <input className="spe-number small" disabled={!selected} type="number" min="8" step="1" value={numberValue(selected?.height, 20)} onChange={(event) => selected && patchBox(selected.id, { height: clamp(Number(event.target.value) || selected.height, 8, page.height) })} />
-                <button className="spe-btn" type="button" disabled={!selected || (!changed(selected) && !selected.isNew)} onClick={resetSelected}><RotateCcw size={15} />Reset region</button>
-                <span className="spe-detail">{selected ? `${selected.source === 'native' ? 'PDF metadata' : selected.source === 'ocr' ? 'OCR estimate' : 'New text'}${selected.confidence != null ? ` · ${Math.round(selected.confidence)}%` : ''} · Detected: ${selected.detectedFontName}${selectedFontAsset ? ` · Embedded: ${selectedFontAsset.fullName || selectedFontAsset.family}` : ''}` : 'Click a text region to edit it'}</span>
+                <span className="spe-detail">{selected ? `${selected.source === 'native' ? 'Text from the PDF' : selected.source === 'ocr' ? 'Read from the scan' : 'New text'}${selected.confidence != null ? ` · ${Math.round(selected.confidence)}%` : ''} · Font: ${selected.detectedFontName}${selectedFontAsset ? ` · Embedded: ${selectedFontAsset.fullName || selectedFontAsset.family}` : ''}` : 'Click any text on the page to edit it'}</span>
+                  </div>
+                </details>
               </div>
 
               <div className="spe-editor-shell">
@@ -1692,7 +1707,8 @@ export function PdfEditorWorkspace({ toolId }: { toolId: string }) {
                                 event.stopPropagation();
                                 setSelectedId(box.id);
                               }}
-                              onBlur={(event) => commitText(box.id, event.currentTarget.innerText.replace(/\n$/, ''))}
+                              onInput={() => setTyping(true)}
+                              onBlur={(event) => { setTyping(false); commitText(box.id, event.currentTarget.innerText.replace(/\n$/, '')); }}
                               style={{
                                 left: box.x * cssScale,
                                 top: box.top * cssScale,

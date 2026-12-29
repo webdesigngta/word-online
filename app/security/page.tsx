@@ -2,7 +2,7 @@ import { InformationPage } from '@/components/InformationPage';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
-  title: 'Security and Privacy: What Happens to Your Files | Doc321',
+  title: 'Security and Privacy: What Happens to Your Files',
   description: 'Doc321 works on your files inside your own browser. See what stays on your device, what is saved, and the few tools that use an outside service.',
   path: '/security',
 });

@@ -3,7 +3,7 @@ import { pageMetadata } from '@/lib/seo';
 import { allLivePlatformTools } from '@/tools/platform/allTools';
 
 export const metadata = pageMetadata({
-  title: 'Create Documents Online – Word, Presentations & Templates',
+  title: 'Create Documents Online Free: Word and PDF',
   description: 'Start a Word document, presentation, spreadsheet, resume, invoice, proposal and other practical documents in your browser.',
   path: '/create',
 });

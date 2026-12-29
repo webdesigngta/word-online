@@ -3,7 +3,7 @@ import { pageMetadata } from '@/lib/seo';
 import { allLivePlatformTools } from '@/tools/platform/allTools';
 
 export const metadata = pageMetadata({
-  title: 'View Documents Online – Word, PDF, Excel & PowerPoint',
+  title: 'View Files Online Free: PDF, Word, Excel',
   description: 'Open supported Word, PDF, spreadsheet and presentation files in focused browser-based viewers.',
   path: '/view',
 });

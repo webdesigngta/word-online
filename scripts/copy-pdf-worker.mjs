@@ -23,7 +23,6 @@ const files = [
   ['tesseract.js-core/tesseract-core-relaxedsimd-lstm.wasm.js', 'ocr/tesseract-core-relaxedsimd-lstm.wasm.js'],
   ['@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz', 'ocr/eng.traineddata.gz'],
   ['@jose.espana/docstream/dist/officeparser.browser.js', 'officeparser.browser.js'],
-  ['@cantoo/pdf-lib/dist/pdf-lib.min.js', 'pdf-lib-pdfa.min.js'],
 ];
 for (const [from, to] of files) {
   const destination = resolve(vendor, to);
