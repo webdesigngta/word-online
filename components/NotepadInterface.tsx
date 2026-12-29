@@ -1,43 +1,20 @@
 'use client';
 
-import { ChangeEvent, useEffect, useRef, useState } from 'react';
+import { ChangeEvent, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  AlignCenter,
-  AlignLeft,
-  AlignRight,
-  Bold,
-  CalendarDays,
-  Copy,
-  Download,
-  FileCode2,
-  FileText,
-  ImagePlus,
-  Italic,
-  Link2,
-  List,
-  ListOrdered,
-  Maximize2,
-  Mic,
-  MicOff,
-  Moon,
-  Redo2,
-  Share2,
-  Strikethrough,
-  Sun,
-  Table2,
-  Trash2,
-  Underline,
-  Undo2,
-  Upload,
-  ZoomIn,
-  ZoomOut,
+  AlignCenter, AlignLeft, AlignRight, Bold, CalendarDays, Check, ChevronDown, CloudCheck, Copy, Download, FileCode2, FileText, FileType2,
+  FolderOpen, ImagePlus, Italic, Link2, List, ListOrdered, Maximize2, Mic, MicOff, Minimize2, Moon, Redo2, Share2, Strikethrough, Sun, Table2,
+  Trash2, Underline, Undo2, ZoomIn, ZoomOut,
 } from 'lucide-react';
+import './notepad.css';
 import { trackToolEvent } from '@/lib/toolAnalytics';
 
 const STORAGE_KEY = 'fwo:online-notepad:rich:v1';
 const STORAGE_META_KEY = 'fwo:online-notepad:rich:meta:v1';
 const DEFAULT_ZOOM = 100;
 const SAVE_IDLE_MS = 260;
+
+const TOGGLES = ['bold', 'italic', 'underline', 'strikeThrough', 'insertUnorderedList', 'insertOrderedList', 'justifyCenter', 'justifyRight'];
 
 type PaperStyle = 'notebook' | 'plain';
 type NoteStats = { words: number; characters: number; lines: number };
@@ -129,6 +106,51 @@ export function NotepadInterface({ toolId }: { toolId: string }) {
   const [fontFamily, setFontFamily] = useState('Arial');
   const [blockType, setBlockType] = useState('p');
   const [textColor, setTextColor] = useState('#202124');
+  const [active, setActive] = useState<Record<string, boolean>>({});
+  const [downloadOpen, setDownloadOpen] = useState(false);
+  const [cleared, setCleared] = useState('');
+  const downloadRef = useRef<HTMLDivElement>(null);
+
+  // Lights up the buttons that match the text the cursor is in.
+  useEffect(() => {
+    const sync = () => {
+      const editor = editorRef.current;
+      const node = window.getSelection()?.anchorNode;
+      if (!editor || !node || !editor.contains(node)) return;
+      const next: Record<string, boolean> = {};
+      for (const command of TOGGLES) next[command] = document.queryCommandState(command);
+      setActive((before) => (TOGGLES.every((command) => Boolean(before[command]) === next[command]) ? before : next));
+      const block = String(document.queryCommandValue('formatBlock') || '').toLowerCase();
+      setBlockType(/^h[1-6]$/.test(block) ? block : 'p');
+    };
+    document.addEventListener('selectionchange', sync);
+    return () => document.removeEventListener('selectionchange', sync);
+  }, []);
+
+  useEffect(() => {
+    if (!downloadOpen) return;
+    const onPointer = (event: PointerEvent) => { if (!downloadRef.current?.contains(event.target as Node)) setDownloadOpen(false); };
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setDownloadOpen(false); };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('pointerdown', onPointer); document.removeEventListener('keydown', onKey); };
+  }, [downloadOpen]);
+
+  // Messages go away by themselves. The one offering to bring a cleared note back stays longer.
+  useEffect(() => {
+    if (!status || listening) return;
+    const timer = window.setTimeout(() => { setStatus(''); setCleared(''); }, cleared ? 12000 : 3500);
+    return () => window.clearTimeout(timer);
+  }, [status, cleared, listening]);
+
+  useEffect(() => {
+    if (!fullscreen) return;
+    const before = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setFullscreen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => { document.body.style.overflow = before; document.removeEventListener('keydown', onKey); };
+  }, [fullscreen]);
 
   useEffect(() => {
     try {
@@ -221,7 +243,7 @@ export function NotepadInterface({ toolId }: { toolId: string }) {
       }
     }
 
-    if (status) setStatus('');
+    if (status) { setStatus(''); setCleared(''); }
     if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
     saveTimerRef.current = window.setTimeout(() => {
       saveTimerRef.current = null;
@@ -265,6 +287,7 @@ export function NotepadInterface({ toolId }: { toolId: string }) {
   function clearEditor() {
     const editor = editorRef.current;
     if (!editor) return;
+    setCleared(editor.innerHTML);
     editor.innerHTML = '';
     updateContentState(false);
     setStats({ words: 0, characters: 0, lines: 0 });
@@ -277,6 +300,15 @@ export function NotepadInterface({ toolId }: { toolId: string }) {
       // Clearing the editor itself still succeeds.
     }
     focusEditor();
+  }
+
+  function restoreCleared() {
+    const editor = editorRef.current;
+    if (!editor || !cleared) return;
+    editor.innerHTML = cleared;
+    setCleared('');
+    setStatus('Note restored');
+    flushEditor();
   }
 
   function currentPlainText() {
@@ -413,81 +445,77 @@ export function NotepadInterface({ toolId }: { toolId: string }) {
     setStatus('Listening…');
   }
 
+  function choose(action: () => void) {
+    setDownloadOpen(false);
+    action();
+  }
+
+  const tool = (title: string, icon: ReactNode, onClick: () => void, command?: string) => (
+    <button className={`np-btn${command && active[command] ? ' is-on' : ''}`} type="button" title={title} aria-label={title} aria-pressed={command ? Boolean(active[command]) : undefined} onClick={onClick}>{icon}</button>
+  );
+
   return (
     <div className={`notepad-is-shell${darkMode ? ' is-dark' : ''}${fullscreen ? ' is-fullscreen' : ''}${paperStyle === 'plain' ? ' is-plain' : ''}`}>
-      <style>{`
-        .notepad-is-shell{--np-bg:#edf1f6;--np-panel:rgba(255,255,255,.94);--np-panel-solid:#fff;--np-paper:#fff;--np-ink:#202124;--np-muted:#6f7580;--np-line:#e0e5ec;--np-hover:#edf1f7;--np-accent:#7457f5;--np-accent-soft:#eee9ff;--np-rule:rgba(86,109,148,.10);--np-margin:rgba(223,92,111,.16);position:relative;width:100%;border:1px solid var(--np-line);border-radius:20px;background:var(--np-bg);color:var(--np-ink);overflow:hidden;box-shadow:0 14px 42px rgba(31,38,57,.10);font-family:Inter,Arial,Helvetica,sans-serif}
-        .notepad-is-shell.is-dark{--np-bg:#15181d;--np-panel:rgba(28,30,35,.96);--np-panel-solid:#1d2025;--np-paper:#202329;--np-ink:#f4f5f7;--np-muted:#a6abb4;--np-line:#313640;--np-hover:#2b3038;--np-accent:#9b85ff;--np-accent-soft:#302b43;--np-rule:rgba(215,221,233,.07);--np-margin:rgba(255,128,145,.13);box-shadow:0 18px 50px rgba(0,0,0,.30)}
-        .notepad-is-shell.is-fullscreen{position:fixed;inset:0;z-index:9999;border:0;border-radius:0;display:flex;flex-direction:column}
-        .np-topbar{display:flex;align-items:center;justify-content:flex-start;gap:14px;padding:14px 16px;border-bottom:1px solid var(--np-line);background:var(--np-panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-        .np-brand{display:flex;align-items:center;gap:9px;min-width:0}.np-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#8d72ff,#6f52f0);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;box-shadow:0 7px 18px rgba(124,92,255,.28)}.np-brand-copy{min-width:0;display:flex;align-items:baseline;gap:9px}.np-brand-copy strong{display:block;font-size:14px;letter-spacing:-.01em}.np-save{color:var(--np-muted);font-size:10px;white-space:nowrap}
-        .np-toolbar,.np-toolgroup{display:flex;align-items:center}.np-toolbar{gap:7px;padding:10px 12px;border-bottom:1px solid var(--np-line);background:var(--np-panel-solid);overflow-x:auto;scrollbar-width:none}.np-toolbar::-webkit-scrollbar{display:none}.np-toolgroup{gap:3px;padding-right:7px;border-right:1px solid var(--np-line);flex:0 0 auto}.np-toolgroup:last-child{border-right:0;padding-right:0}.np-utility{margin-left:auto}
-        .np-btn{height:40px;min-width:40px;border:0;border-radius:8px;background:transparent;color:var(--np-ink);display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 9px;cursor:pointer;font:600 16px/1 Inter,Arial,Helvetica,sans-serif;white-space:nowrap}.np-btn:hover{background:var(--np-hover)}.np-btn.is-accent{background:var(--np-accent-soft);color:var(--np-accent)}.np-btn.is-recording{background:#ffe9ea;color:#d93025}.is-dark .np-btn.is-recording{background:#452426;color:#ff8a80}.np-btn:disabled{opacity:.45;cursor:not-allowed}.np-btn svg{width:20px;height:20px;stroke-width:1.9}
-        .np-select{height:40px;border:0;border-radius:8px;background:transparent;color:var(--np-ink);padding:0 27px 0 9px;font:500 16px Inter,Arial,Helvetica,sans-serif;outline:none;cursor:pointer}.np-select:hover{background:var(--np-hover)}.np-font{width:152px}.np-heading{width:144px}.np-paper-mode{width:138px}.np-color{width:36px;height:36px;border:0;background:transparent;padding:3px;border-radius:7px;cursor:pointer}
-        .np-workspace{position:relative;padding:clamp(12px,3vw,34px);background:radial-gradient(circle at 50% 0,rgba(116,87,245,.09),transparent 32%),linear-gradient(135deg,rgba(255,255,255,.48),transparent 46%),var(--np-bg);flex:1;min-height:520px;overflow:auto}
-        .np-paper-wrap{width:min(210mm,100%);margin:0 auto;transform-origin:top center}
-        .np-paper{position:relative;width:100%;aspect-ratio:210/297;background:var(--np-paper);border:1px solid rgba(95,105,120,.18);border-radius:5px;box-shadow:0 18px 46px rgba(48,55,70,.16),0 2px 5px rgba(48,55,70,.08);overflow:hidden;transform-origin:top center;transition:transform .18s ease}
-        .np-paper:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 0,transparent clamp(28px,8%,58px),var(--np-margin) clamp(28px,8%,58px),var(--np-margin) calc(clamp(28px,8%,58px) + 1px),transparent calc(clamp(28px,8%,58px) + 1px)),repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--np-rule) 31px,var(--np-rule) 32px);opacity:.78}
-        .np-editor{position:relative;z-index:1;width:100%;height:100%;box-sizing:border-box;padding:clamp(34px,7.3%,58px) clamp(28px,8.2%,65px);outline:none;color:var(--np-ink);font:17px/1.88 Arial,Helvetica,sans-serif;word-break:break-word;overflow:auto;scrollbar-width:thin;caret-color:var(--np-accent);background:transparent}.np-editor:empty:before{content:attr(data-placeholder);color:var(--np-muted);pointer-events:none}.np-editor h1{font-size:2em;line-height:1.2;margin:.65em 0 .35em}.np-editor h2{font-size:1.55em;line-height:1.25;margin:.65em 0 .35em}.np-editor h3{font-size:1.25em;line-height:1.3;margin:.65em 0 .35em}.np-editor p{margin:.6em 0}.np-editor ul,.np-editor ol{padding-left:1.5em}.np-editor a{color:var(--np-accent)}.np-editor img{max-width:100%;height:auto;border-radius:8px}.np-editor table{border-collapse:collapse;width:100%;margin:14px 0}.np-editor td,.np-editor th{border:1px solid var(--np-line);padding:8px 10px;min-width:80px}
-        .notepad-is-shell.is-plain .np-paper:before{display:none!important}.notepad-is-shell.is-plain .np-paper{background:#fff!important}.notepad-is-shell.is-plain .np-editor{background:#fff!important;background-image:none!important;color:#202124!important}.notepad-is-shell.is-plain .np-editor:empty:before{color:#9aa0a6!important}.notepad-is-shell.is-plain .np-editor a{color:#7457f5!important}
-        .np-statusbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-top:1px solid var(--np-line);background:var(--np-panel);color:var(--np-muted);font-size:16px}.np-stats{display:flex;align-items:center;gap:14px;white-space:nowrap}.np-status-right{display:flex;align-items:center;gap:8px}.np-status-message{color:var(--np-accent);font-weight:650;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.np-zoom{display:flex;align-items:center;gap:2px}.np-zoom .np-btn{height:40px;min-width:40px;padding:0}.np-zoom-value{min-width:52px;text-align:center;font-weight:650;color:var(--np-ink)}.np-hidden{display:none}
-        .is-fullscreen .np-workspace{min-height:0}.is-fullscreen .np-paper-wrap{width:min(210mm,calc(100vw - 48px))}
-        @media(min-width:761px){.np-toolbar{flex-wrap:wrap;overflow:visible}.np-utility{margin-left:0}}
-        @media(max-width:760px){.notepad-is-shell{border-radius:14px}.np-topbar{padding:9px 11px}.np-toolbar{padding:8px}.np-workspace{padding:12px;min-height:0}.np-paper{border-radius:4px}.np-editor{padding:clamp(26px,7vw,42px) clamp(20px,7vw,36px);font-size:17px}.np-statusbar{padding:9px 11px}.np-status-message{display:none}.np-stats{gap:9px}.np-stats span:nth-child(3){display:none}}
-        @media(max-width:480px){.np-brand-copy strong{font-size:13px}.np-save{font-size:9px}.np-workspace{padding:8px}.np-editor{padding:24px 18px;font-size:17px;line-height:28px}.np-paper:before{background:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,var(--np-rule) 27px,var(--np-rule) 28px)}.np-stats span:nth-child(2){display:none}}
-      `}</style>
+      <input ref={fileInputRef} hidden type="file" accept=".txt,.md,.html,.htm,text/plain,text/markdown,text/html" onChange={handleFileUpload} />
+      <input ref={imageInputRef} hidden type="file" accept="image/*" onChange={handleImageUpload} />
 
-      <input ref={fileInputRef} className="np-hidden" type="file" accept=".txt,.md,.html,.htm,text/plain,text/markdown,text/html" onChange={handleFileUpload} />
-      <input ref={imageInputRef} className="np-hidden" type="file" accept="image/*" onChange={handleImageUpload} />
+      <div className="np-bar">
+        <div className="np-head">
+          <div className="np-name"><strong>Notepad</strong><span className="np-save"><CloudCheck aria-hidden="true" />{formatSavedTime(savedAt)}</span></div>
+          <button className="np-action" type="button" onClick={() => fileInputRef.current?.click()} aria-label="Open a text, Markdown or HTML file"><FolderOpen aria-hidden="true" /><span>Open</span></button>
+          <button className="np-action" type="button" disabled={!hasContent} onClick={() => void shareNote().catch(() => undefined)} aria-label="Share note"><Share2 aria-hidden="true" /><span>Share</span></button>
+          <div className="np-download" ref={downloadRef}>
+            <button className="np-action is-main" type="button" disabled={!hasContent} aria-haspopup="menu" aria-expanded={downloadOpen} aria-label="Download" onClick={() => setDownloadOpen((value) => !value)}><Download aria-hidden="true" /><span>Download</span><ChevronDown className="np-caret" aria-hidden="true" /></button>
+            {downloadOpen ? (
+              <div className="np-menu" role="menu" aria-label="Download note">
+                <button type="button" role="menuitem" onClick={() => choose(() => void downloadPdf())}><FileType2 aria-hidden="true" />PDF</button>
+                <button type="button" role="menuitem" onClick={() => choose(downloadTxt)}><FileText aria-hidden="true" />Text file</button>
+                <button type="button" role="menuitem" onClick={() => choose(downloadHtml)}><FileCode2 aria-hidden="true" />Web page (HTML)</button>
+                <button type="button" role="menuitem" onClick={() => choose(() => void copyText().catch(() => setStatus('Your browser did not allow copying')))}><Copy aria-hidden="true" />Copy all text</button>
+              </div>
+            ) : null}
+          </div>
+        </div>
 
-      <div className="np-topbar">
-        <div className="np-brand">
-          <div className="np-mark">N</div>
-          <div className="np-brand-copy"><strong>Notepad</strong><div className="np-save">{formatSavedTime(savedAt)}</div></div>
-        </div>
-      </div>
-
-      <div className="np-toolbar" aria-label="Notepad toolbar">
-        <div className="np-toolgroup"><button className="np-btn" type="button" onClick={() => runCommand('undo')} title="Undo"><Undo2/></button><button className="np-btn" type="button" onClick={() => runCommand('redo')} title="Redo"><Redo2/></button></div>
-        <div className="np-toolgroup">
-          <select className="np-select np-heading" value={blockType} onChange={(event) => setHeading(event.target.value)} aria-label="Text style"><option value="p">Paragraph</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="h4">Heading 4</option><option value="h5">Heading 5</option><option value="h6">Heading 6</option></select>
-          <select className="np-select np-font" value={fontFamily} onChange={(event) => setFont(event.target.value)} aria-label="Font family"><option>Arial</option><option>Georgia</option><option>Verdana</option><option>Tahoma</option><option>Trebuchet MS</option><option>Times New Roman</option><option>Courier New</option></select>
-        </div>
-        <div className="np-toolgroup"><button className="np-btn" type="button" onClick={() => runCommand('bold')} title="Bold"><Bold/></button><button className="np-btn" type="button" onClick={() => runCommand('italic')} title="Italic"><Italic/></button><button className="np-btn" type="button" onClick={() => runCommand('underline')} title="Underline"><Underline/></button><button className="np-btn" type="button" onClick={() => runCommand('strikeThrough')} title="Strikethrough"><Strikethrough/></button><input className="np-color" type="color" value={textColor} onChange={(event) => setColor(event.target.value)} title="Text color" aria-label="Text color" /></div>
-        <div className="np-toolgroup"><button className="np-btn" type="button" onClick={() => runCommand('justifyLeft')} title="Align left"><AlignLeft/></button><button className="np-btn" type="button" onClick={() => runCommand('justifyCenter')} title="Align center"><AlignCenter/></button><button className="np-btn" type="button" onClick={() => runCommand('justifyRight')} title="Align right"><AlignRight/></button><button className="np-btn" type="button" onClick={() => runCommand('insertUnorderedList')} title="Bulleted list"><List/></button><button className="np-btn" type="button" onClick={() => runCommand('insertOrderedList')} title="Numbered list"><ListOrdered/></button></div>
-        <div className="np-toolgroup"><button className="np-btn" type="button" onClick={insertLink} title="Insert link"><Link2/></button><button className="np-btn" type="button" onClick={() => imageInputRef.current?.click()} title="Insert image"><ImagePlus/></button><button className="np-btn" type="button" onClick={insertTable} title="Insert table"><Table2/></button><button className="np-btn" type="button" onClick={insertDate} title="Insert date"><CalendarDays/></button></div>
-        <div className="np-toolgroup"><button className="np-btn" type="button" disabled={!hasContent} onClick={() => void copyText()} title="Copy"><Copy/></button><button className="np-btn" type="button" disabled={!hasContent} onClick={downloadTxt} title="Download TXT"><FileText/></button><button className="np-btn" type="button" disabled={!hasContent} onClick={downloadHtml} title="Export HTML"><FileCode2/></button><button className="np-btn is-accent" type="button" disabled={!hasContent} onClick={() => void downloadPdf()} title="Download PDF"><Download/>PDF</button><button className="np-btn" type="button" disabled={!hasContent} onClick={clearEditor} title="Clear note"><Trash2/></button></div>
-        <div className="np-toolgroup">
-          <select className="np-select np-paper-mode" value={paperStyle} onChange={(event) => setPaperStyle(event.target.value as PaperStyle)} aria-label="Page background">
-            <option value="notebook">Notebook</option>
-            <option value="plain">Plain</option>
-          </select>
-        </div>
-        <div className="np-toolgroup np-utility">
-          <button className="np-btn" type="button" onClick={() => fileInputRef.current?.click()} title="Open a text, Markdown or HTML file"><Upload/><span>Upload</span></button>
-          <button className="np-btn" type="button" disabled={!hasContent} onClick={() => void shareNote()} title="Share note"><Share2/><span>Share</span></button>
-          <button className={`np-btn${listening ? ' is-recording' : ''}`} type="button" onClick={toggleSpeech} title="Speech to text">{listening ? <MicOff/> : <Mic/>}</button>
-          <button className="np-btn" type="button" onClick={() => setDarkMode((value) => !value)} title="Toggle dark mode">{darkMode ? <Sun/> : <Moon/>}</button>
-          <button className="np-btn" type="button" onClick={toggleFullscreen} title={fullscreen ? 'Exit full screen' : 'Full screen'}>{fullscreen ? <MinimizeIcon/> : <Maximize2/>}</button>
-        </div>
-      </div>
-
-      <div className="np-workspace">
-        <div className="np-paper-wrap" style={{ transform: `scale(${zoom / 100})`, marginBottom: `${Math.max(0, (zoom - 100) * 5.8)}px` }}>
-          <div className="np-paper">
-            <div ref={editorRef} className="np-editor" contentEditable suppressContentEditableWarning data-placeholder="Start writing here…" onInput={scheduleEditorSync} onBlur={flushEditor} spellCheck aria-label="Online notepad editor" />
+        <div className="np-toolbar" role="toolbar" aria-label="Notepad toolbar" onMouseDown={(event) => { if ((event.target as HTMLElement).closest('button')) event.preventDefault(); }}>
+          <div className="np-toolgroup">{tool('Undo', <Undo2 />, () => runCommand('undo'))}{tool('Redo', <Redo2 />, () => runCommand('redo'))}</div>
+          <div className="np-toolgroup is-selects">
+            <select className="np-select np-heading" value={blockType} onChange={(event) => setHeading(event.target.value)} aria-label="Text style"><option value="p">Normal text</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="h4">Heading 4</option><option value="h5">Heading 5</option><option value="h6">Heading 6</option></select>
+            <select className="np-select np-font" value={fontFamily} onChange={(event) => setFont(event.target.value)} aria-label="Font family"><option>Arial</option><option>Georgia</option><option>Verdana</option><option>Tahoma</option><option>Trebuchet MS</option><option>Times New Roman</option><option>Courier New</option></select>
+          </div>
+          <div className="np-toolgroup is-style">{tool('Bold', <Bold />, () => runCommand('bold'), 'bold')}{tool('Italic', <Italic />, () => runCommand('italic'), 'italic')}{tool('Underline', <Underline />, () => runCommand('underline'), 'underline')}{tool('Strikethrough', <Strikethrough />, () => runCommand('strikeThrough'), 'strikeThrough')}
+            <label className="np-color" title="Text color"><span aria-hidden="true">A</span><i style={{ background: textColor }} aria-hidden="true" /><input type="color" value={textColor} onChange={(event) => setColor(event.target.value)} aria-label="Text color" /></label>
+          </div>
+          <div className="np-toolgroup is-lists">{tool('Bulleted list', <List />, () => runCommand('insertUnorderedList'), 'insertUnorderedList')}{tool('Numbered list', <ListOrdered />, () => runCommand('insertOrderedList'), 'insertOrderedList')}</div>
+          <div className="np-toolgroup">{tool('Align left', <AlignLeft />, () => runCommand('justifyLeft'))}{tool('Align center', <AlignCenter />, () => runCommand('justifyCenter'), 'justifyCenter')}{tool('Align right', <AlignRight />, () => runCommand('justifyRight'), 'justifyRight')}</div>
+          <div className="np-toolgroup">{tool('Insert link', <Link2 />, insertLink)}{tool('Insert image', <ImagePlus />, () => imageInputRef.current?.click())}{tool('Insert table', <Table2 />, insertTable)}{tool('Insert date', <CalendarDays />, insertDate)}</div>
+          <div className="np-toolgroup">
+            <button className={`np-btn${listening ? ' is-recording' : ''}`} type="button" onClick={toggleSpeech} title="Speech to text" aria-label="Speech to text" aria-pressed={listening}>{listening ? <MicOff /> : <Mic />}</button>
+            <button className="np-btn" type="button" disabled={!hasContent} onClick={clearEditor} title="Clear note" aria-label="Clear note"><Trash2 /></button>
           </div>
         </div>
       </div>
 
+      <div className="np-workspace">
+        <div className="np-paper" style={{ zoom: zoom / 100 }}>
+          <div ref={editorRef} className="np-editor" contentEditable suppressContentEditableWarning data-placeholder="Start writing here…" onInput={scheduleEditorSync} onBlur={flushEditor} spellCheck role="textbox" aria-multiline="true" aria-label="Online notepad editor" />
+        </div>
+      </div>
+
+      {status ? <div className="np-toast" role="status"><Check aria-hidden="true" />{status}{cleared ? <button type="button" onClick={restoreCleared}>Undo</button> : null}</div> : null}
+
       <div className="np-statusbar">
-        <div className="np-stats"><span>{stats.words} words</span><span>{stats.characters} characters</span><span>{stats.lines} lines</span></div>
-        <div className="np-status-right"><span className="np-status-message" aria-live="polite">{status}</span><div className="np-zoom"><button className="np-btn" type="button" onClick={() => changeZoom(-25)} aria-label="Zoom out"><ZoomOut/></button><span className="np-zoom-value">{zoom}%</span><button className="np-btn" type="button" onClick={() => changeZoom(25)} aria-label="Zoom in"><ZoomIn/></button></div></div>
+        <div className="np-stats"><span><b>{stats.words}</b> words</span><span><b>{stats.characters}</b> characters</span><span><b>{stats.lines}</b> lines</span></div>
+        <div className="np-view">
+          <div className="np-segment" role="group" aria-label="Page background">
+            <button type="button" aria-pressed={paperStyle === 'notebook'} onClick={() => setPaperStyle('notebook')}>Lined</button>
+            <button type="button" aria-pressed={paperStyle === 'plain'} onClick={() => setPaperStyle('plain')}>Plain</button>
+          </div>
+          <div className="np-zoom"><button className="np-btn" type="button" onClick={() => changeZoom(-25)} disabled={zoom <= 75} aria-label="Zoom out"><ZoomOut /></button><span>{zoom}%</span><button className="np-btn" type="button" onClick={() => changeZoom(25)} disabled={zoom >= 200} aria-label="Zoom in"><ZoomIn /></button></div>
+          <button className="np-btn" type="button" onClick={() => setDarkMode((value) => !value)} title={darkMode ? 'Light mode' : 'Dark mode'} aria-label={darkMode ? 'Light mode' : 'Dark mode'}>{darkMode ? <Sun /> : <Moon />}</button>
+          <button className="np-btn" type="button" onClick={toggleFullscreen} title={fullscreen ? 'Exit full screen' : 'Full screen'} aria-label={fullscreen ? 'Exit full screen' : 'Full screen'}>{fullscreen ? <Minimize2 /> : <Maximize2 />}</button>
+        </div>
       </div>
     </div>
   );
-}
-
-function MinimizeIcon() {
-  return <Maximize2 style={{ transform: 'rotate(45deg)' }} />;
 }

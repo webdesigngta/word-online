@@ -325,21 +325,21 @@ export function WordEditor({ runtime }: { runtime: EditorRuntime }) {
     ],
     Help: [
       { label: 'Keyboard shortcuts', icon: <FileText />, action: () => setNotice('Ctrl/Cmd+B bold · Ctrl/Cmd+I italic · Ctrl/Cmd+U underline · Ctrl/Cmd+Z undo') },
-      { label: 'About Free Word Online', icon: <Sparkles />, action: () => setNotice('Free Word Online - browser-based document editor') },
+      { label: 'About Doc321', icon: <Sparkles />, action: () => setNotice('Doc321 Word Online. Your document stays in this browser.') },
     ],
   };
 
   const menus: MenuName[] = ['File', 'Edit', 'View', 'Insert', 'Format', 'Tools', 'Extensions', 'Help'];
 
   return (
-    <section className="word-app docs-word-app" aria-label="Free Word Online editor">
+    <section className="word-app docs-word-app" aria-label="Word Online editor">
       <input ref={fileInputRef} className="hidden-input" type="file" accept=".docx,.html,.htm,.txt" onChange={openFile} />
       <input ref={imageInputRef} className="hidden-input" type="file" accept="image/*" onChange={insertImage} />
 
       <header className="docs-chrome">
         <div className="docs-topbar">
           <div className="docs-left">
-            <a className="docs-file-link" href="../" aria-label="Free Word Online home" title="Free Word Online">
+            <a className="docs-file-link" href="../" aria-label="Doc321 home" title="Doc321 home">
               <span className="docs-file-glyph"><FileText /></span>
             </a>
 
