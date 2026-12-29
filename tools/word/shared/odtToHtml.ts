@@ -29,7 +29,7 @@ export function odtContentToHtml(doc: Document, { styles, pictures = new Map() }
     Array.from(source.getElementsByTagName('text:list-style')).forEach((style) => lists.set(style.getAttribute('style:name') ?? '', style));
   });
   /** Looks a setting up in a style, then in the styles it is based on. */
-  const setting = (family: string, name: string | null, part: 'text' | 'paragraph', key: string): string => {
+  const setting = (family: string, name: string | null, part: 'text' | 'paragraph' | 'table-cell' | 'table-column', key: string): string => {
     for (let depth = 0, next = name; next && depth < 10; depth += 1) {
       const style = byName.get(`${family}|${next}`);
       const value = style?.getElementsByTagName(`style:${part}-properties`)[0]?.getAttribute(key);
@@ -107,7 +107,8 @@ export function odtContentToHtml(doc: Document, { styles, pictures = new Map() }
       const outline = Math.min(6, Math.max(1, Number(element.getAttribute('text:outline-level')) || 1));
       const tag = name === 'h' ? `h${outline}` : isTitle(style) ? 'h1' : 'p';
       const pageBreak = setting('paragraph', style, 'paragraph', 'fo:break-before') === 'page' ? 'break-before:page;' : '';
-      const css = `${pageBreak}${/^(?:center|right|justify)$/.test(align) ? `text-align:${align}` : ''}`;
+      const color = setting('paragraph', style, 'text', 'fo:color');
+      const css = `${pageBreak}${/^#[0-9a-f]{6}$/i.test(color) && color !== '#000000' ? `color:${color};` : ''}${/^(?:center|right|justify)$/.test(align) ? `text-align:${align}` : ''}`;
       return `<${tag}${css ? ` style="${css}"` : ''}>${inlineChildren(element)}</${tag}>`;
     }
     if (name === 'list') {
@@ -126,12 +127,20 @@ export function odtContentToHtml(doc: Document, { styles, pictures = new Map() }
           .map((cell) => {
             const columns = Number(cell.getAttribute('table:number-columns-spanned')) || 1;
             const down = Number(cell.getAttribute('table:number-rows-spanned')) || 1;
+            const fill = setting('table-cell', cell.getAttribute('table:style-name'), 'table-cell', 'fo:background-color');
+            const css = /^#[0-9a-f]{6}$/i.test(fill) && fill.toLowerCase() !== '#ffffff' ? ` style="background-color:${fill}"` : '';
             const head = row.parentElement?.localName === 'table-header-rows';
-            return `<t${head ? 'h' : 'd'}${columns > 1 ? ` colspan="${columns}"` : ''}${down > 1 ? ` rowspan="${down}"` : ''}>${Array.from(cell.children).map((child) => block(child)).join('')}</t${head ? 'h' : 'd'}>`;
+            return `<t${head ? 'h' : 'd'}${columns > 1 ? ` colspan="${columns}"` : ''}${down > 1 ? ` rowspan="${down}"` : ''}${css}>${Array.from(cell.children).map((child) => block(child)).join('')}</t${head ? 'h' : 'd'}>`;
           });
         return `<tr>${cells.join('')}</tr>`;
       });
-      return `<table><tbody>${rows.join('')}</tbody></table>`;
+      const widths = Array.from(element.getElementsByTagName('table:table-column')).flatMap((column) => {
+        const width = pixels(setting('table-column', column.getAttribute('table:style-name'), 'table-column', 'style:column-width'));
+        return Array<number>(Math.min(64, Number(column.getAttribute('table:number-columns-repeated')) || 1)).fill(width);
+      });
+      const total = widths.reduce((sum, width) => sum + width, 0);
+      const columns = total && widths.every(Boolean) ? `<colgroup>${widths.map((width) => `<col style="width:${((width / total) * 100).toFixed(2)}%">`).join('')}</colgroup>` : '';
+      return `<table${columns ? ' style="width:100%"' : ''}>${columns}<tbody>${rows.join('')}</tbody></table>`;
     }
     if (name === 'section' || name === 'index-body' || name === 'table-of-content') return Array.from(element.children).map((child) => block(child)).join('');
     if (name === 'frame') return `<p>${inline(element)}</p>`;

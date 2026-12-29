@@ -1,4 +1,4 @@
-import type { Block, InlineStyle, Paragraph, Piece } from './htmlBlocks';
+import type { Block, InlineStyle, Paragraph, Piece, Table, TableCell } from './htmlBlocks';
 
 const ODT_TYPE = 'application/vnd.oasis.opendocument.text';
 const CONTROL_LETTERS = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g;
@@ -15,11 +15,11 @@ export async function blocksToOdt(blocks: readonly Block[]): Promise<Blob> {
   const manifest = [`<manifest:file-entry manifest:full-path="/" manifest:version="1.2" manifest:media-type="${ODT_TYPE}"/>`];
   const automatic: string[] = [];
   const known = new Map<string, string>();
-  const styleName = (family: 'text' | 'paragraph', properties: string, parent = '') => {
+  const styleName = (family: 'text' | 'paragraph' | 'table-cell' | 'table-column', properties: string, parent = '') => {
     const key = `${family}|${parent}|${properties}`;
     let name = known.get(key);
     if (!name) {
-      name = `${family === 'text' ? 'T' : 'P'}${known.size + 1}`;
+      name = `${{ text: 'T', paragraph: 'P', 'table-cell': 'C', 'table-column': 'W' }[family]}${known.size + 1}`;
       known.set(key, name);
       automatic.push(`<style:style style:name="${name}" style:family="${family}"${parent ? ` style:parent-style-name="${parent}"` : ''}>${properties}</style:style>`);
     }
@@ -62,6 +62,15 @@ export async function blocksToOdt(blocks: readonly Block[]): Promise<Blob> {
     return block.heading ? `<text:h text:style-name="${name}" text:outline-level="${block.heading}">${content}</text:h>` : `<text:p text:style-name="${name}">${content}</text:p>`;
   };
 
+  const cellStyle = (cell: TableCell | undefined, borderless?: boolean) => {
+    if (!borderless && !cell?.background) return cell?.header ? 'HeadCell' : 'Cell';
+    const properties = `fo:padding="0.05in" fo:border="${borderless ? 'none' : '0.5pt solid #bfbfbf'}"${cell?.background ? ` fo:background-color="#${cell.background}"` : ''}`;
+    return styleName('table-cell', `<style:table-cell-properties ${properties}/>`);
+  };
+  const tableColumns = (block: Table) => (block.widths?.length === block.columns
+    ? block.widths.map((width) => `<table:table-column table:style-name="${styleName('table-column', `<style:table-column-properties style:column-width="${(width * 6.5).toFixed(3)}in"/>`)}"/>`).join('')
+    : `<table:table-column table:number-columns-repeated="${block.columns}"/>`);
+
   const convert = (items: readonly Block[]): string => {
     const parts: string[] = [];
     for (let index = 0; index < items.length; index += 1) {
@@ -86,7 +95,7 @@ export async function blocksToOdt(blocks: readonly Block[]): Promise<Blob> {
             const cell = cells.shift();
             const span = Math.min(cell?.columns ?? 1, block.columns - position);
             const attributes = `${span > 1 ? ` table:number-columns-spanned="${span}"` : ''}${cell && cell.rows > 1 ? ` table:number-rows-spanned="${cell.rows}"` : ''}`;
-            content += `<table:table-cell table:style-name="${cell?.header ? 'HeadCell' : 'Cell'}" office:value-type="string"${attributes}>${(cell && convert(cell.blocks)) || '<text:p text:style-name="Standard"/>'}</table:table-cell>`;
+            content += `<table:table-cell table:style-name="${cellStyle(cell, block.borderless)}" office:value-type="string"${attributes}>${(cell && convert(cell.blocks)) || '<text:p text:style-name="Standard"/>'}</table:table-cell>`;
             for (let offset = 0; offset < span; offset += 1) {
               if (cell && cell.rows > 1) covered.set(position + offset, cell.rows - 1);
               if (offset) content += '<table:covered-table-cell/>';
@@ -95,7 +104,7 @@ export async function blocksToOdt(blocks: readonly Block[]): Promise<Blob> {
           }
           return `<table:table-row>${content}</table:table-row>`;
         });
-        parts.push(`<table:table table:name="Table${tables}" table:style-name="Table"><table:table-column table:number-columns-repeated="${block.columns}"/>${rows.join('')}</table:table><text:p text:style-name="Standard"/>`);
+        parts.push(`<table:table table:name="Table${tables}" table:style-name="Table">${tableColumns(block)}${rows.join('')}</table:table><text:p text:style-name="Standard"/>`);
       } else if (block.list) {
         // Neighbouring items of one list go together, or numbering would start again at every item.
         const run: Paragraph[] = [];

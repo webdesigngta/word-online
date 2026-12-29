@@ -48,7 +48,11 @@ function cellValue(value: string) {
 
 export function rowsToXlsx(rows: string[][], sheetName = 'Sheet1') {
   const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(rows.map((row) => row.map(cellValue))), sheetName.slice(0, 31) || 'Sheet1');
+  const sheet = XLSX.utils.aoa_to_sheet(rows.map((row) => row.map(cellValue)));
+  const widths: number[] = [];
+  for (const row of rows) row.forEach((cell, column) => { widths[column] = Math.min(60, Math.max(widths[column] ?? 9, cell.length + 2)); });
+  sheet['!cols'] = Array.from(widths, (wch) => ({ wch: wch ?? 9 }));
+  XLSX.utils.book_append_sheet(workbook, sheet, sheetName.slice(0, 31) || 'Sheet1');
   const bytes = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
   return new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }

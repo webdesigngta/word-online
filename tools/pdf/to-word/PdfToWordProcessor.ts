@@ -335,7 +335,7 @@ async function buildDocx(pages: readonly ExtractedPage[], preservePageBreaks: bo
               width: { size: Math.round((block.widths[column] / total) * contentWidth * TWIPS_PER_POINT), type: docx.WidthType.DXA },
               shading: cell[0]?.shade ? { type: docx.ShadingType.CLEAR, color: 'auto', fill: cell[0].shade } : undefined,
               margins: { top: 40, bottom: 40, left: 80, right: 80 },
-              children: [new docx.Paragraph({ children: textRuns(cell, cell[0]?.shade) })],
+              children: [new docx.Paragraph({ alignment: block.right[column] ? docx.AlignmentType.RIGHT : undefined, children: textRuns(cell, cell[0]?.shade) })],
             })),
           })),
         }));

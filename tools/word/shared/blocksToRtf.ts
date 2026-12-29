@@ -75,8 +75,9 @@ export function blocksToRtf(blocks: readonly Block[]): string {
     if (block.kind === 'line') return '\\pard\\brdrb\\brdrs\\brdrw10\\brsp20\\sa140\\par';
     if (block.kind === 'page-break') return '\\page';
     if (block.kind === 'paragraph') return paragraph(block, false, '\\par');
-    const column = Math.floor((PAGE_WIDTH * TWIPS_PER_PIXEL) / block.columns);
-    const edge = ['t', 'l', 'b', 'r'].map((side) => `\\clbrdr${side}\\brdrs\\brdrw10`).join('');
+    const shares = block.widths?.length === block.columns ? block.widths : Array.from({ length: block.columns }, () => 1 / block.columns);
+    const rightEdge = (count: number) => Math.round(shares.slice(0, count).reduce((sum, share) => sum + share, 0) * PAGE_WIDTH * TWIPS_PER_PIXEL);
+    const edge = block.borderless ? '' : ['t', 'l', 'b', 'r'].map((side) => `\\clbrdr${side}\\brdrs\\brdrw10`).join('');
     // Cells that reach down over several rows, by column.
     const reaching = new Map<number, number>();
     const rows = block.rows.map((row) => {
@@ -99,11 +100,13 @@ export function blocksToRtf(blocks: readonly Block[]): string {
             layout += '\\clvmgf';
           }
           layout += edge;
+          const fill = cell?.background ?? (cell?.header && !block.borderless ? 'F2F4F7' : undefined);
+          if (fill) layout += `\\clcbpat${indexOf(colors, fill) + 1}`;
           const inside = cell ? flat(cell.blocks) : [];
           content += inside.length ? inside.map((item, index) => paragraph(item, true, index === inside.length - 1 ? '\\cell' : '\\par')).join('\n') : '\\pard\\intbl\\cell';
         }
         position += span;
-        layout += `\\cellx${position * column}`;
+        layout += `\\cellx${rightEdge(position)}`;
       }
       return `\\trowd\\trgaph100\\trleft0${layout}\n${content}\\row`;
     });

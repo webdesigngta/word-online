@@ -123,7 +123,10 @@ export function rtfToHtml(input: string): { html: string; warnings: WordWarning[
   let headingLevel = 0;
   let inTable = false;
   let cells: string[] = [];
-  let rows: { cells: string[]; edges: number[] }[] = [];
+  let cellAligns: string[] = [];
+  let fills: number[] = [];
+  let fill = 0;
+  let rows: { cells: string[]; aligns: string[]; fills: number[]; edges: number[] }[] = [];
   let edges: number[] = [];
   let align = '';
   let marker = '';
@@ -147,7 +150,7 @@ export function rtfToHtml(input: string): { html: string; warnings: WordWarning[
     if (state.underline) text = `<u>${text}</u>`;
     if (state.italic) text = `<em>${text}</em>`;
     if (state.bold && !headingLevel) text = `<strong>${text}</strong>`;
-    const color = headingLevel ? '' : colors[state.color];
+    const color = colors[state.color];
     const css = [color && color !== '#000000' && `color:${color}`, state.highlight && colors[state.highlight] && `background-color:${colors[state.highlight]}`, !headingLevel && state.size >= 28 && `font-size:${state.size / 2}pt`].filter(Boolean).join(';');
     if (css) text = `<span style="${css}">${text}</span>`;
     if (state.link) text = `<a href="${escapeHtml(state.link).replace(/"/g, '&quot;')}">${text}</a>`;
@@ -174,10 +177,15 @@ export function rtfToHtml(input: string): { html: string; warnings: WordWarning[
           const to = row.edges.length === row.cells.length ? column(row.edges[index]) : -1;
           const span = to > from ? to - from : 1;
           from = to > from ? to : from + 1;
-          return `<td${span > 1 ? ` colspan="${span}"` : ''}>${cell}</td>`;
+          const shade = colors[row.fills[index]];
+          const css = [shade && shade !== '#ffffff' && `background-color:${shade}`, row.aligns[index] && `text-align:${row.aligns[index]}`].filter(Boolean).join(';');
+          return `<td${span > 1 ? ` colspan="${span}"` : ''}${css ? ` style="${css}"` : ''}>${cell}</td>`;
         }).join('')}</tr>`;
       });
-      blocks.push(`<table><tbody>${body.join('')}</tbody></table>`);
+      const widths = all.map((edge, index) => edge - (index ? all[index - 1] : 0));
+      const total = all[all.length - 1];
+      const columns = widths.length > 1 && widths.every((width) => width > 0) ? `<colgroup>${widths.map((width) => `<col style="width:${((width / total) * 100).toFixed(2)}%">`).join('')}</colgroup>` : '';
+      blocks.push(`<table${columns ? ' style="width:100%"' : ''}>${columns}<tbody>${body.join('')}</tbody></table>`);
     }
     rows = [];
   };
@@ -301,7 +309,8 @@ export function rtfToHtml(input: string): { html: string; warnings: WordWarning[
     else if (word === 'ql') align = '';
     else if (word === 'ilvl') level = Math.max(0, value ?? 0);
     else if (word === 's' && value !== undefined) headingLevel = headingStyles.get(value) ?? headingLevel;
-    else if (word === 'cellx' && value !== undefined) edges.push(value);
+    else if (word === 'cellx' && value !== undefined) { edges.push(value); fills.push(fill); fill = 0; }
+    else if (word === 'clcbpat') fill = value ?? 0;
     else if (word === 'pard') {
       inTable = false;
       headingLevel = 0;
@@ -312,6 +321,8 @@ export function rtfToHtml(input: string): { html: string; warnings: WordWarning[
       if (!cells.length && !paragraph) endList();
       inTable = true;
       edges = [];
+      fills = [];
+      fill = 0;
     }
     else if (word === 'outlinelevel' && value !== undefined && value < 6) headingLevel = value + 1;
     else if (word === 'par' || word === 'sect' || word === 'page') {
@@ -319,12 +330,14 @@ export function rtfToHtml(input: string): { html: string; warnings: WordWarning[
       else endParagraph();
     } else if (word === 'line') paragraph += '<br>';
     else if (word === 'cell') {
+      cellAligns.push(align);
       cells.push(paragraph.replace(/(?:<br>)+$/, ''));
       paragraph = '';
       marker = '';
     } else if (word === 'row') {
-      if (cells.length) rows.push({ cells, edges });
+      if (cells.length) rows.push({ cells, aligns: cellAligns, fills, edges });
       cells = [];
+      cellAligns = [];
       inTable = false;
     } else if (word === 'uc') state.unicodeSkip = Math.max(0, value ?? 1);
     else if (word === 'u' && value !== undefined) {
@@ -340,7 +353,7 @@ export function rtfToHtml(input: string): { html: string; warnings: WordWarning[
   }
 
   if (stack.length) throw new Error('Unbalanced RTF groups');
-  if (cells.length) rows.push({ cells, edges });
+  if (cells.length) rows.push({ cells, aligns: cellAligns, fills, edges });
   endParagraph();
   endTable();
   endList();

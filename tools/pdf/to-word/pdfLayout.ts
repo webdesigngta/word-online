@@ -51,6 +51,8 @@ export interface TableBlock {
   rows: TextRunData[][][];
   /** Column widths in points. */
   widths: number[];
+  /** Columns whose text lines up on the right, such as prices. */
+  right: boolean[];
 }
 
 export type PageBlock = ParagraphBlock | TableBlock | ImageBlock;
@@ -189,11 +191,12 @@ function matchColumns(line: Line, columns: ReadonlyArray<{ left: number; right: 
   return matches;
 }
 
-function readTable(lines: readonly Line[], start: number): { rows: TextRunData[][][]; end: number; columns: { left: number; right: number }[] } | null {
+function readTable(lines: readonly Line[], start: number): { rows: TextRunData[][][]; end: number; columns: { left: number; right: number; toRight: boolean }[] } | null {
   const first = lines[start];
   if (first.segments.length < 2 || first.bullet) return null;
   const columns = first.segments.map(({ left, right }) => ({ left, right }));
   const rows: TextRunData[][][] = [];
+  const spans: { left: number; right: number }[][] = columns.map(() => []);
   let end = start;
   for (; end < lines.length; end += 1) {
     const line = lines[end];
@@ -216,6 +219,7 @@ function readTable(lines: readonly Line[], start: number): { rows: TextRunData[]
     matches.forEach((column, index) => {
       const segment = line.segments[index];
       row[column] = segment.runs;
+      spans[column].push({ left: segment.left, right: segment.right });
       columns[column].left = Math.min(columns[column].left, segment.left);
       columns[column].right = Math.max(columns[column].right, segment.right);
     });
@@ -225,7 +229,15 @@ function readTable(lines: readonly Line[], start: number): { rows: TextRunData[]
   // Long cells on every row usually mean side-by-side columns of prose.
   const cells = rows.flat().filter((cell) => cell.length);
   if (cells.reduce((total, cell) => total + textOf(cell).length, 0) / cells.length > 60) return null;
-  return { rows, end, columns };
+  const spread = (values: number[]) => Math.max(...values) - Math.min(...values);
+  return {
+    rows,
+    end,
+    columns: columns.map((column, index) => ({
+      ...column,
+      toRight: spans[index].length > 1 && spread(spans[index].map((span) => span.right)) < 1.5 && spread(spans[index].map((span) => span.left)) > 3,
+    })),
+  };
 }
 
 function typicalLeading(lines: readonly Line[]): number {
@@ -260,8 +272,12 @@ export function pageBlocks(items: readonly PositionedText[], images: readonly Im
     const line = lines[index];
     const table = readTable(lines, index);
     if (table) {
-      const edges = table.columns.map((column) => column.left).concat(Math.max(textRight, table.columns[table.columns.length - 1].right));
-      blocks.push({ kind: 'table', top: line.y + line.size, bottom: lines[table.end - 1].y, rows: table.rows, widths: table.columns.map((_, column) => edges[column + 1] - edges[column]) });
+      // Column edges sit in the space between two columns, so every cell has room for its text and margins.
+      const edges = table.columns.map((column, position) => {
+        const previous = table.columns[position - 1];
+        return previous ? Math.max(previous.right + (column.left - previous.right) / 2, column.left - 12) : column.left - 6;
+      }).concat(Math.max(textRight, table.columns[table.columns.length - 1].right) + 6);
+      blocks.push({ kind: 'table', top: line.y + line.size, bottom: lines[table.end - 1].y, rows: table.rows, widths: table.columns.map((_, column) => edges[column + 1] - edges[column]), right: table.columns.map((column) => column.toRight) });
       index = table.end - 1;
       paragraph = null;
       last = null;
