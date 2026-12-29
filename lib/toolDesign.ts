@@ -72,7 +72,7 @@ export function familyForType(value?: string): ProductFamily {
   if (type === 'PDF' || type === 'PDF/A') return 'pdf';
   if (['XLSX', 'XLS', 'CSV'].includes(type)) return 'sheet';
   if (['PPTX', 'PPT'].includes(type)) return 'slides';
-  if (['JPG', 'JPEG', 'PNG', 'IMG', 'SCAN'].includes(type)) return 'image';
+  if (['JPG', 'JPEG', 'PNG', 'TIFF', 'IMG', 'SCAN'].includes(type)) return 'image';
   if (['TXT', 'TEXT', 'MD', 'HTML', 'VOICE'].includes(type)) return 'text';
   return 'other';
 }

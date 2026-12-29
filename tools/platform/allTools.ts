@@ -12,6 +12,7 @@ import { livePdfMarkupTools } from './pdfMarkupCatalog';
 import { livePdfPageTools } from './pdfPageCatalog';
 import { livePdfSecurityTools } from './pdfSecurityCatalog';
 import { livePdfStampTools } from './pdfStampCatalog';
+import { liveQuickTools } from './quickToolCatalog';
 import { liveRemainingRoadmapTools } from './remainingRoadmapCatalog';
 import { liveScanTools } from './scanCatalog';
 import { liveSpreadsheetTools } from './spreadsheetCatalog';
@@ -40,6 +41,7 @@ export const allLivePlatformTools: readonly PlatformToolDefinition[] = [
   ...liveWordFinishTools,
   ...liveFinalRoadmapTools,
   ...liveRemainingRoadmapTools,
+  ...liveQuickTools,
 ];
 
 export function getAllPlatformToolByRoute(route: string) {
