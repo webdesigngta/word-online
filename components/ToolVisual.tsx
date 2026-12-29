@@ -52,6 +52,7 @@ function visualMeta(tool: PlatformToolDefinition): VisualMeta {
   if (/merge|combine/.test(value)) return { icon: Files };
   if (/split|extract page/.test(value)) return { icon: Scissors };
   if (/crop/.test(value)) return { icon: Crop };
+  if (/page numbers|number.*pages/.test(value)) return { icon: Hash };
   if (/rotate/.test(value)) return { icon: RotateCw };
   if (/watermark|stamp/.test(value)) return { icon: Stamp };
   if (/sign|signature/.test(value)) return { icon: PenLine };
@@ -71,7 +72,7 @@ function visualMeta(tool: PlatformToolDefinition): VisualMeta {
   if (/character count|word count|count/.test(value)) return { icon: Hash };
   if (/case|uppercase|lowercase/.test(value)) return { icon: Type };
   if (/notepad|write notes/.test(value)) return { icon: Pencil };
-  if (/speech|voice|dictat/.test(value)) return { icon: Mic };
+  if (/speech|\bvoice|dictat/.test(value)) return { icon: Mic };
   if (/translate|language/.test(value)) return { icon: Languages };
   if (/accessib/.test(value)) return { icon: Accessibility };
   if (/html|markdown|code/.test(value)) return { icon: Code2 };
