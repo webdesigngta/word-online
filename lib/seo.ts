@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { toolContent } from './content';
 import { searchTitle } from './content/titles';
+import { sharePicture } from './toolPictures';
 import { absoluteUrl, allowIndexing, site } from './site';
 import { getAllPlatformToolByRoute } from '@/tools/platform/allTools';
 
@@ -42,6 +43,7 @@ export function pageMetadata({
   canonicalPath?: string;
 }): Metadata {
   const seo = toolSeoCopy(path, title, description);
+  const images = [{ url: absoluteUrl(sharePicture(path)), width: 1200, height: 630, alt: seo.title }];
 
   return {
     title: seo.title,
@@ -56,11 +58,13 @@ export function pageMetadata({
       title: seo.title,
       description: seo.description,
       url: absoluteUrl(path),
+      images,
     },
     twitter: {
-      card: 'summary',
+      card: 'summary_large_image',
       title: seo.title,
       description: seo.description,
+      images,
     },
   };
 }

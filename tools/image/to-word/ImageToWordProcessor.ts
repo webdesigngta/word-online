@@ -1,3 +1,5 @@
+import { textToDocx } from '../../ocr/textToDocx';
+import { prepareImage } from '../../ocr/prepareImage';
 import { ocrWorkerOptions } from '@/lib/ocrWorker';
 import type { DocumentProcessor, DocumentRegistry } from '../../../core/document-engine/registry/documentRegistry';
 import type { File } from '../../../core/document-engine/types/File';
@@ -82,21 +84,6 @@ async function renderImage(file: ImageFile): Promise<HTMLCanvasElement> {
   }
 }
 
-async function buildDocx(text: string, title?: string): Promise<Blob> {
-  const docx = await import('docx');
-  const children: any[] = [];
-  if (title?.trim()) {
-    children.push(new docx.Paragraph({ text: title.trim(), heading: docx.HeadingLevel.TITLE }));
-  }
-  const normalized = text.replace(/\r\n?/g, '\n');
-  normalized.split('\n').forEach((line) => {
-    children.push(new docx.Paragraph({ children: [new docx.TextRun({ text: line })], spacing: { after: line ? 100 : 0 } }));
-  });
-  if (!children.length) children.push(new docx.Paragraph(''));
-  const document = new docx.Document({ sections: [{ properties: {}, children }] });
-  return docx.Packer.toBlob(document);
-}
-
 export class ImageToWordProcessor implements DocumentProcessor<ImageToWordResult> {
   type = 'image' as const;
 
@@ -117,14 +104,17 @@ export class ImageToWordProcessor implements DocumentProcessor<ImageToWordResult
     let worker: { recognize(image: HTMLCanvasElement): Promise<{ data: { text: string; confidence: number } }>; terminate(): Promise<void> } | undefined;
     let canvas: HTMLCanvasElement | undefined;
     try {
-      canvas = await renderImage(file);
+      const picture = await renderImage(file);
+      canvas = prepareImage(picture).canvas;
+      picture.width = 0;
+      picture.height = 0;
       const tesseract = await import('tesseract.js');
       worker = await tesseract.createWorker(options.language || 'eng', 1, ocrWorkerOptions(options.language)) as unknown as typeof worker;
       if (!worker) throw new Error('OCR worker could not be created');
       const recognized = await worker.recognize(canvas);
       const text = recognized.data.text.replace(/[ \t]+\n/g, '\n').trim();
       if (!text) return failure(file, detectedFormat, 'OCR_EMPTY_RESULT', 'No readable text was recognized in this image');
-      const blob = await buildDocx(text, options.title);
+      const blob = await textToDocx(text, options.title);
       const warnings: ImageToWordWarning[] = [];
       if (recognized.data.confidence < 60) warnings.push({ code: 'LOW_OCR_CONFIDENCE', message: 'OCR confidence is low. Review the Word document for recognition errors.' });
       return {

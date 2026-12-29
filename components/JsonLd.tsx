@@ -1,3 +1,4 @@
+import { sharePicture } from '@/lib/toolPictures';
 import { absoluteUrl } from '@/lib/site';
 
 export function SiteJsonLd() {
@@ -60,6 +61,7 @@ export function ToolJsonLd({ name, description, path }: { name: string; descript
     name,
     description,
     url: absoluteUrl(path),
+    image: absoluteUrl(sharePicture(path)),
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Any',
     browserRequirements: 'Requires JavaScript',

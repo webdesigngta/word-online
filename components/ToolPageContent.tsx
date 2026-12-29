@@ -5,22 +5,26 @@ import { ToolVisual } from '@/components/ToolVisual';
 import type { ToolContent } from '@/lib/content';
 import { relatedTools } from '@/lib/relatedTools';
 import { howToTitle } from '@/lib/howTo';
+import { toolPicture } from '@/lib/toolPictures';
 import { toolSection } from '@/lib/toolHeading';
 import type { PlatformToolDefinition } from '@/tools/platform/catalog';
 
 export function ToolPageContent({ tool, content }: { tool: PlatformToolDefinition; content: ToolContent }) {
   const section = toolSection(tool);
   const related = relatedTools(tool);
+  const picture = toolPicture(tool.route);
 
   return (
     <div className="tc">
-      <section className="tc-how" aria-labelledby="how-title">
+      <section className={picture ? 'tc-how with-picture' : 'tc-how'} aria-labelledby="how-title">
         <h2 id="how-title">{howToTitle(tool)}</h2>
         <ol>
           {content.steps.map((step, index) => (
             <li key={step.title}><span aria-hidden="true">{index + 1}</span><h3>{step.title}</h3><p>{step.text}</p></li>
           ))}
         </ol>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {picture ? <img src={picture.src} alt={picture.alt} width={1200} height={720} loading="lazy" decoding="async" /> : null}
       </section>
 
       {content.details?.length ? (

@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Download, FileUp, Search, Sparkles } from 'lucide-react';
+import { joinLines } from '@/tools/pdf/shared/passages';
 import { trackToolEvent } from '@/lib/toolAnalytics';
 import { OfficeFileTool } from '@/components/OfficeFileTool';
 import { cleanPdfText } from '@/tools/shared/pdfText';
@@ -66,9 +67,7 @@ type SentenceItem={text:string;page:number;index:number;score:number};
 const STOP=new Set('the a an and or but if then than to of in on for from by with as at is are was were be been being it its this that these those he she they we you i me my our your their not no do does did can could should would may might will just into over under about after before between during through because while where when what which who whom whose'.split(' '));
 function summarize(pages:string[],length:'short'|'medium'|'detailed') {
   const sentences:SentenceItem[]=[];let index=0;
-  // Headings and table rows have no full stop. They stay apart, so they do not run into the sentence below them.
-  const joined=(page:string)=>page.split('\n').map((line)=>line.replace(/\s+/g,' ').trim()).filter(Boolean).reduce<string[]>((list,line)=>{const last=list[list.length-1];if(last&&!/[.!?:]["”’)]?$/.test(last)&&(last.length>=60||/^[\p{Ll},;)]/u.test(line)))list[list.length-1]=`${last} ${line}`;else list.push(line);return list},[]);
-  const found=pages.flatMap((page,pageIndex)=>joined(page).flatMap((line)=>line.split(/(?<=[.!?]["”’)]?)\s+(?=["“‘(]?[\p{Lu}\p{N}])/u)).map((text)=>({text:text.trim(),page:pageIndex+1})).filter(({text})=>text.length>=35&&text.length<=650));
+  const found=pages.flatMap((page,pageIndex)=>joinLines(page).flatMap((line)=>line.split(/(?<=[.!?]["”’)]?)\s+(?=["“‘(]?[\p{Lu}\p{N}])/u)).map((text)=>({text:text.trim(),page:pageIndex+1})).filter(({text})=>text.length>=35&&text.length<=650));
   const whole=found.filter(({text})=>/[.!?]["”’)]?$/.test(text));
   (whole.length?whole:found).forEach((item)=>sentences.push({...item,index:index++,score:0}));
   const freq=new Map<string,number>(); sentences.forEach((s)=>(s.text.toLowerCase().match(/[a-z][a-z'-]{2,}/g)||[]).forEach((w)=>{if(!STOP.has(w))freq.set(w,(freq.get(w)||0)+1)}));

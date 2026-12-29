@@ -7,6 +7,7 @@ import { ToolSearch } from '@/components/ToolSearch';
 import { ToolTile } from '@/components/ToolTile';
 import { searchIndex } from '@/lib/searchIndex';
 import { pageMetadata } from '@/lib/seo';
+import { toolPicture } from '@/lib/toolPictures';
 import { allLivePlatformTools } from '@/tools/platform/allTools';
 
 export const metadata = pageMetadata({
@@ -43,6 +44,12 @@ const jobs = [
   },
 ];
 
+const shown = [
+  ['/pdf-to-word', 'PDF to Word, layout kept', 'Headings, lists, tables and pictures stay where they were, ready to edit.'],
+  ['/sign-pdf', 'Sign without printing', 'Type or draw your signature and drag it to the right place on the page.'],
+  ['/word-online', 'Write Word files in your browser', 'Open a DOCX, change it and save it again with its fonts, colors and tables.'],
+] as const;
+
 const sections = [
   ['Convert files', '/convert'], ['Edit files', '/edit'], ['View files', '/view'], ['Create files', '/create'],
 ] as const;
@@ -78,6 +85,23 @@ export default function HomePage() {
                 </article>
               ))}
             </div>
+          </div>
+        </section>
+
+        <section className="home-wrap home-shown" aria-labelledby="shown-title">
+          <h2 id="shown-title">See what you get</h2>
+          <div>
+            {shown.map(([route, title, text]) => {
+              const picture = toolPicture(route);
+              return (
+                <Link href={route} key={route}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {picture ? <img src={picture.src} alt={picture.alt} width={1200} height={720} loading="lazy" decoding="async" /> : null}
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </Link>
+              );
+            })}
           </div>
         </section>
 

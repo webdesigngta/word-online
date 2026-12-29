@@ -1,3 +1,4 @@
+import { textToDocx } from '../textToDocx';
 import type { File } from '../../../core/document-engine/types/File';
 import { imageToWordProcessor } from '../../image/to-word';
 import { pdfOcrProcessor } from '../../pdf/ocr';
@@ -35,17 +36,6 @@ function outputName(sourceName: string, title?: string) {
   const base = (title ?? sourceName.replace(/\.(?:pdf|png|jpe?g)$/i, '')).replace(/[\\/:*?"<>|]+/g, '').trim();
   return `${base || 'scanned-document'}.docx`;
 }
-async function buildDocx(text: string, title?: string): Promise<Blob> {
-  const docx = await import('docx');
-  const children: any[] = [];
-  if (title?.trim()) children.push(new docx.Paragraph({ text: title.trim(), heading: docx.HeadingLevel.TITLE }));
-  text.replace(/\r\n?/g, '\n').split('\n').forEach((line) => {
-    children.push(new docx.Paragraph({ children: [new docx.TextRun({ text: line })], spacing: { after: line ? 100 : 0 } }));
-  });
-  if (!children.length) children.push(new docx.Paragraph(''));
-  return docx.Packer.toBlob(new docx.Document({ sections: [{ properties: {}, children }] }));
-}
-
 export class ScanToWordProcessor {
   async process(file: File | readonly File[], rawOptions: Record<string, unknown> = {}): Promise<ScanToWordResult> {
     if (!('size' in file)) return failure({ name: '', size: 0 }, null, 'SCAN_FILE_REQUIRED', 'A single scanned PDF or image is required');
@@ -60,7 +50,7 @@ export class ScanToWordProcessor {
       }
       const pdfResult = await pdfOcrProcessor.process(file, { allPages: true, searchablePdf: false, language: options.language || 'eng' });
       if (!pdfResult.success || !pdfResult.text.trim()) return failure(file, sourceKind, pdfResult.errors[0]?.code || 'PDF_OCR_FAILED', pdfResult.errors[0]?.message || 'The scanned PDF could not be recognized');
-      const blob = await buildDocx(pdfResult.text, options.title);
+      const blob = await textToDocx(pdfResult.text, options.title);
       return {
         success: true,
         source: source(file),
