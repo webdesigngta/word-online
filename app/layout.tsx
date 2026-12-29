@@ -31,8 +31,8 @@ export const metadata: Metadata = {
   referrer: 'origin-when-cross-origin',
   robots: allowIndexing ? { index: true, follow: true } : { index: false, follow: false, noarchive: true },
   icons: {
-    icon: [{ url: absoluteUrl('/favicon.ico'), sizes: '48x48' }, { url: absoluteUrl('/favicon.svg'), type: 'image/svg+xml' }],
-    apple: { url: absoluteUrl('/apple-touch-icon.png'), sizes: '180x180' },
+    icon: [{ url: absoluteUrl('/favicon.ico?v=2'), sizes: '48x48' }, { url: absoluteUrl('/favicon.svg?v=2'), type: 'image/svg+xml' }],
+    apple: { url: absoluteUrl('/apple-touch-icon.png?v=2'), sizes: '180x180' },
   },
   manifest: absoluteUrl('/manifest.webmanifest'),
 };

@@ -72,7 +72,7 @@ export function WordEditorBrandMobilePolish() {
         width: 132px !important;
         height: 38px !important;
         margin-right: 10px !important;
-        background: url('/doc321-logo.svg') left center / contain no-repeat !important;
+        background: url('/doc321-logo.svg?v=2') left center / contain no-repeat !important;
       }
       .editor-route .docs-file-glyph { display: none !important; }
 

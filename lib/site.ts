@@ -12,6 +12,6 @@ export const site = {
 export function absoluteUrl(path = '/') {
   const [route, hash] = (path.startsWith('/') ? path : `/${path}`).split('#');
   // Pages are served with a trailing slash. Files such as /favicon.svg are not.
-  const normalized = route.endsWith('/') || /\.[a-z0-9]+$/i.test(route) ? route : `${route}/`;
+  const normalized = route.endsWith('/') || /\.[a-z0-9]+(\?.*)?$/i.test(route) ? route : `${route}/`;
   return `${siteUrl}${normalized}${hash ? `#${hash}` : ''}`;
 }
