@@ -113,7 +113,12 @@
   :root:root .editor-route .docs-editor-workspace .paper-stage{padding-top:28px!important}
 }
 @media(min-width:1025px) and (max-width:1439px){
-  :root:root .editor-route .docs-toolbar button:is([aria-label='Paint format'],[aria-label='Clear formatting'],[aria-label='Clear document']){display:none!important}
+  :root:root .editor-route .docs-toolbar button:is([aria-label='Clear formatting'],[aria-label='Clear document']){display:none!important}
+}
+
+@media(min-width:1025px) and (max-width:1339px){
+  :root:root .editor-route .docs-toolbar-divider{margin-inline:4px!important}
+  :root:root .editor-route .fwo-font-trigger,:root:root .editor-route :is(.fwo-font-wrap,.docs-toolbar-font-group){width:112px!important}
 }
 
 /* Phones and small tablets: a clear name row, a menu row and big buttons that slide sideways */
