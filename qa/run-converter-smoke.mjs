@@ -38,7 +38,19 @@ const cases = [
   { route: 'word-to-png', files: [word], button: 'Convert to PNG', check: 'image' },
   { route: 'merge-pdf', files: [pdf, pdf2], button: 'Merge PDFs', check: 'merge' },
   { route: 'pdf-to-word', files: [pdf], button: 'Convert to Word', check: 'docx' },
+  { route: 'pdf-to-pdfa', files: [pdf], button: 'Create PDF/A-2B', check: 'pdfa' },
 ];
+
+/** A PDF whose page is only a picture, like the output of a scanner. */
+async function scannedPdf(browser) {
+  const page = await browser.newPage({ viewport: { width: 1000, height: 300 } });
+  await page.setContent(`<p style="font:60px Arial;margin:80px">${PHRASE}</p>`);
+  const image = await page.screenshot();
+  await page.close();
+  const scan = await PDFDocument.create();
+  scan.addPage([500, 150]).drawImage(await scan.embedPng(image), { x: 0, y: 0, width: 500, height: 150 });
+  return { name: 'scan.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await scan.save()) };
+}
 
 /** Opens the PDF with the site's own PDF engine, so both text and visible ink can be checked. */
 async function inspectPdf(browser, data) {
@@ -75,6 +87,14 @@ async function run(browser, item) {
     const data = await readFile(await download.path());
 
     if (item.check === 'pdf') await inspectPdf(browser, data);
+    if (item.check === 'pdfa') {
+      await inspectPdf(browser, data);
+      if (!data.includes('<pdfaid:part>2</pdfaid:part>')) throw new Error('the PDF/A label is missing');
+    }
+    if (item.check === 'scan') {
+      const xml = await (await JSZip.loadAsync(data)).file('word/document.xml').async('string');
+      if (!xml.includes(PHRASE)) throw new Error('the scanned words were not read');
+    }
     if (item.check === 'merge') {
       const count = (await PDFDocument.load(data)).getPageCount();
       if (count !== 2) throw new Error(`expected 2 pages, got ${count}`);
@@ -95,7 +115,7 @@ async function run(browser, item) {
 
 const browser = await chromium.launch();
 const results = [];
-const queue = [...cases];
+const queue = [...cases, { route: 'scan-to-word', files: [await scannedPdf(browser)], button: 'Convert scan to Word', check: 'scan' }];
 await Promise.all(Array.from({ length: 3 }, async () => {
   for (let item = queue.shift(); item; item = queue.shift()) results.push({ route: item.route, problem: await run(browser, item) });
 }));
