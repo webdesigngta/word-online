@@ -2,10 +2,10 @@
 .notepad-native-page{padding:24px 0 8px;background:var(--wash);font-family:var(--font)}
 .notepad-native-wrap{width:min(1080px,100% - 40px);margin:0 auto}
 .notepad-is-shell{
-  --np-bar:#fff;--np-paper:#fff;--np-ink:#14203a;--np-muted:#566278;--np-line:#dfe4ec;--np-hover:#eef3fa;--np-on:#dfeaff;--np-accent:#0b62e4;--np-rule:#e3e9f2;
+  --np-bar:#fff;--np-paper:#fff;--np-ink:#14203a;--np-muted:#566278;--np-line:#dfe4ec;--np-hover:#eef3fa;--np-on:#dfeaff;--np-accent:#0b62e4;--np-rule:#d3dff0;
   position:relative;display:flex;flex-direction:column;border:1px solid var(--np-line);border-radius:20px;background:var(--np-paper);color:var(--np-ink);box-shadow:0 12px 40px rgba(20,32,58,.08);
 }
-.notepad-is-shell.is-dark{--np-bar:#1b2232;--np-paper:#1b2232;--np-ink:#eef2fa;--np-muted:#a9b4c8;--np-line:#2b3548;--np-hover:#243047;--np-on:#23437c;--np-accent:#7fb0ff;--np-rule:#29344a;color-scheme:dark}
+.notepad-is-shell.is-dark{--np-bar:#1b2232;--np-paper:#1b2232;--np-ink:#eef2fa;--np-muted:#a9b4c8;--np-line:#2b3548;--np-hover:#243047;--np-on:#23437c;--np-accent:#7fb0ff;--np-rule:#34415c;color-scheme:dark}
 .np-bar{position:sticky;top:76px;z-index:20;border-bottom:1px solid var(--np-line);border-radius:19px 19px 0 0;background:var(--np-bar)}
 .np-head{display:flex;align-items:center;gap:8px;padding:14px 16px 10px 22px}
 .np-name{display:flex;align-items:baseline;gap:14px;flex:1;min-width:0}.np-name strong{font-size:22px;font-weight:750;letter-spacing:-.02em}
@@ -33,14 +33,20 @@
 .np-select:hover{background-color:var(--np-hover)}.np-heading{width:140px}.np-font{width:120px;margin-left:6px}
 .np-workspace{flex:1;overflow-x:auto}
 .np-paper{max-width:100%}
-.np-editor{box-sizing:border-box;max-width:848px;min-height:560px;margin:0 auto;padding:40px 48px 72px;outline:none;color:var(--np-ink);caret-color:var(--np-accent);font:18px/32px var(--font);overflow-wrap:anywhere}
-/* The lines sit just under the words. Headings below use the same 32px step. */
-.is-lined .np-editor{background:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--np-rule) 31px,var(--np-rule) 32px) 0 -4px content-box}
+.np-editor{box-sizing:border-box;min-height:560px;padding:40px max(48px,50% - 376px) 72px;outline:none;color:var(--np-ink);caret-color:var(--np-accent);font:18px/32px var(--font);overflow-wrap:anywhere}
 .np-editor:empty:before{content:attr(data-placeholder);color:var(--np-muted);pointer-events:none}
 .np-editor p,.np-editor div{margin:0}.np-editor h1,.np-editor h2,.np-editor h3,.np-editor h4,.np-editor h5,.np-editor h6{margin:0;font-weight:700;letter-spacing:-.01em}
 .np-editor h1{font-size:34px;line-height:64px}.np-editor h2{font-size:27px;line-height:64px}.np-editor h3{font-size:22px;line-height:32px}.np-editor h4,.np-editor h5,.np-editor h6{font-size:18px;line-height:32px}
 .np-editor ul,.np-editor ol{margin:0;padding-left:28px}.np-editor a{color:var(--np-accent)}.np-editor img{max-width:100%;height:auto;border-radius:8px}
 .np-editor table{width:100%;margin:16px 0;border-collapse:collapse;background:var(--np-paper)}.np-editor td,.np-editor th{min-width:60px;padding:8px 12px;border:1px solid var(--np-line)}
+/* Lined paper. Lines run from edge to edge, 32px apart, and start under the first line of text (--np-top).
+   Everything in a note takes a whole number of lines, so the words never slip off them. The page height does too,
+   so the bar at the bottom sits where the next line would be. */
+.is-lined .np-editor{--np-top:40px;line-height:32px;background:linear-gradient(var(--np-paper),var(--np-paper)) 0 0/100% var(--np-top) no-repeat,linear-gradient(to bottom,transparent 31px,var(--np-rule) 31px) 0 calc(var(--np-top) - 1px)/100% 32px;padding-bottom:62px;min-height:calc(var(--np-top) + 542px)}
+.is-lined .np-editor :is(h1,h2,h3,h4,h5,h6){margin-top:32px;line-height:32px}.is-lined .np-editor :is(h1,h2,h3,h4,h5,h6):first-child{margin-top:0}.is-lined .np-editor h1{position:relative;top:-3px}
+.is-lined .np-editor :is(font,span,a,b,strong,i,em,u,s,strike){line-height:1}
+.is-lined .np-editor table{position:relative;top:-2px;margin:32px 0;border-collapse:separate;border-spacing:0}.is-lined .np-editor :is(td,th){padding:0 12px;border:0;box-shadow:0 0 0 1px var(--np-rule)}
+.is-lined .np-editor img{display:block;height:256px;max-width:100%;object-fit:scale-down;object-position:left;background:var(--np-paper)}
 /* Black text picked in light mode stays readable on the dark page. */
 .is-dark .np-editor font[color="#202124"],.is-dark .np-editor font[color="#000000"]{color:inherit}
 .np-statusbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px 8px 22px;border-top:1px solid var(--np-line);border-radius:0 0 19px 19px;background:var(--np-bar);color:var(--np-muted);font-size:16px}
@@ -50,7 +56,7 @@
 .np-toast{position:sticky;bottom:20px;z-index:21;align-self:center;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);margin:-68px 0 20px;padding:12px 18px;border-radius:14px;background:#14203a;color:#fff;font-size:16px;font-weight:550;box-shadow:0 12px 30px rgba(10,18,38,.35)}.np-toast svg{width:18px;height:18px;flex:0 0 auto;color:#6fe0a5}.is-dark .np-toast{background:#eef2fa;color:#14203a}.is-dark .np-toast svg{color:#107436}
 .np-toast button{margin:-4px -8px -4px 6px;padding:8px 10px;border:0;border-radius:8px;background:none;color:#9cc4ff;font:700 16px/1 var(--font);cursor:pointer}.is-dark .np-toast button{color:#084fbb}
 .notepad-is-shell.is-fullscreen{position:fixed;inset:0;z-index:9999;border:0;border-radius:0}
-.is-fullscreen .np-bar{position:static;border-radius:0}.is-fullscreen .np-statusbar{border-radius:0}.is-fullscreen .np-workspace{min-height:0;overflow:auto}
+.is-fullscreen .np-bar{position:static;border-radius:0}.is-fullscreen .np-statusbar{border-radius:0}.is-fullscreen .np-workspace{display:grid;min-height:0;overflow:auto}.is-fullscreen .np-paper{display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0}
 @media(max-width:700px){
   .notepad-native-page{padding-top:0}.notepad-native-wrap{width:100%}
   .notepad-is-shell{border-width:0 0 1px;border-radius:0;box-shadow:none}
@@ -68,7 +74,7 @@
   .np-toolbar .is-more{display:none;order:4}.np-toolbar .np-select.is-more{order:3;grid-column:span 4;width:auto;height:44px;margin:0 4px}
   .is-more-open .np-toolbar .is-more{display:inline-grid}.is-more-open .np-toolbar .np-select{display:block}
   .np-color i{left:12px;right:12px;bottom:9px}
-  .np-editor{min-height:calc(100dvh - 252px);padding:24px 20px 56px;line-height:30px}.is-lined .np-editor{line-height:32px}
+  .np-editor{min-height:calc(100dvh - 252px);padding:24px 20px 56px;line-height:30px}.is-lined .np-editor{--np-top:24px;min-height:calc(var(--np-top) + round(down,100dvh - 270px,32px) - 2px)}
   .np-editor h1{font-size:29px}.np-editor h2{font-size:24px}
   .np-statusbar{padding:6px 12px 6px 20px;border-radius:0}.np-stats span:not(:first-child),.np-zoom{display:none}
   .is-fullscreen .np-head{padding-top:calc(14px + env(safe-area-inset-top))}.is-fullscreen .np-toolbar{position:relative;top:0}.is-fullscreen .np-statusbar{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
