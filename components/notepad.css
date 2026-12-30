@@ -1,11 +1,11 @@
-/* Online Notepad. A sheet of paper on a soft desk, with one tidy bar of tools. */
+/* Online Notepad. One clean page to write on, with a single bar of tools. */
 .notepad-native-page{padding:24px 0 8px;background:var(--wash);font-family:var(--font)}
-.notepad-native-wrap{width:min(1240px,100% - 40px);margin:0 auto}
+.notepad-native-wrap{width:min(1080px,100% - 40px);margin:0 auto}
 .notepad-is-shell{
-  --np-bar:#fff;--np-desk:#e6edf8;--np-paper:#fff;--np-ink:#14203a;--np-muted:#566278;--np-line:#dfe4ec;--np-hover:#eef3fa;--np-on:#dfeaff;--np-accent:#0b62e4;--np-rule:#dbe6f5;--np-margin:#f6b9b4;
-  position:relative;display:flex;flex-direction:column;border:1px solid var(--np-line);border-radius:20px;background:var(--np-desk);color:var(--np-ink);box-shadow:0 18px 50px rgba(20,32,58,.10);
+  --np-bar:#fff;--np-paper:#fff;--np-ink:#14203a;--np-muted:#566278;--np-line:#dfe4ec;--np-hover:#eef3fa;--np-on:#dfeaff;--np-accent:#0b62e4;--np-rule:#e3e9f2;
+  position:relative;display:flex;flex-direction:column;border:1px solid var(--np-line);border-radius:20px;background:var(--np-paper);color:var(--np-ink);box-shadow:0 12px 40px rgba(20,32,58,.08);
 }
-.notepad-is-shell.is-dark{--np-bar:#171d2b;--np-desk:#0d121d;--np-paper:#1b2232;--np-ink:#eef2fa;--np-muted:#a9b4c8;--np-line:#2b3548;--np-hover:#243047;--np-on:#23437c;--np-accent:#7fb0ff;--np-rule:#29344a;--np-margin:#7b4148;color-scheme:dark}
+.notepad-is-shell.is-dark{--np-bar:#1b2232;--np-paper:#1b2232;--np-ink:#eef2fa;--np-muted:#a9b4c8;--np-line:#2b3548;--np-hover:#243047;--np-on:#23437c;--np-accent:#7fb0ff;--np-rule:#29344a;color-scheme:dark}
 .np-bar{position:sticky;top:76px;z-index:20;border-bottom:1px solid var(--np-line);border-radius:19px 19px 0 0;background:var(--np-bar)}
 .np-head{display:flex;align-items:center;gap:8px;padding:14px 16px 10px 22px}
 .np-name{display:flex;align-items:baseline;gap:14px;flex:1;min-width:0}.np-name strong{font-size:22px;font-weight:750;letter-spacing:-.02em}
@@ -13,13 +13,16 @@
 .np-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border:1px solid var(--np-line);border-radius:12px;background:transparent;color:var(--np-ink);font:600 16px/1 var(--font);cursor:pointer}
 .np-action svg{width:19px;height:19px}.np-action:hover{background:var(--np-hover)}
 .np-action.is-main{border-color:#0b62e4;background:#0b62e4;color:#fff}.np-action.is-main:hover{background:#084fbb}
-.np-action:disabled{opacity:.5;cursor:not-allowed}.np-action .np-caret{width:16px;height:16px;margin-right:-4px}
-.np-download{position:relative}
+.np-action:disabled,.np-action.is-main:disabled{border-color:transparent;background:var(--np-hover);color:var(--np-muted);cursor:not-allowed}.np-action .np-caret{width:16px;height:16px;margin-right:-4px}
+.np-pop{position:relative}
+.np-insert .np-btn{display:inline-flex;align-items:center;gap:6px;width:auto;padding:0 12px 0 9px;font:600 16px/1 var(--font)}.np-insert .np-menu{right:auto;left:0;top:46px;width:200px}
+.np-btn.np-more{display:none}
 .np-menu{position:absolute;right:0;top:52px;z-index:5;display:grid;width:230px;padding:8px;border:1px solid var(--np-line);border-radius:16px;background:var(--np-bar);box-shadow:0 20px 50px rgba(10,18,38,.28)}
+.is-dark .np-menu{background:#283248}.is-dark .np-menu button:hover{background:#35415b}
 .np-menu button{display:flex;align-items:center;gap:12px;height:48px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--np-ink);font:550 16px/1 var(--font);cursor:pointer}.np-menu button:hover,.np-menu button:focus-visible{background:var(--np-hover)}.np-menu svg{width:20px;height:20px;color:var(--np-accent)}
 .np-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;padding:0 14px 12px}
 .np-toolgroup{display:flex;align-items:center;gap:2px;flex:0 0 auto}
-.np-toolgroup:not(:last-child):after{content:"";width:1px;height:24px;margin:0 8px;background:var(--np-line)}
+.np-toolgroup:not(:last-child):after{content:"";width:1px;height:22px;margin:0 7px;background:var(--np-line)}
 .np-btn,.np-color{position:relative;display:inline-grid;place-items:center;flex:0 0 auto;width:40px;height:40px;padding:0;border:0;border-radius:10px;background:none;color:var(--np-ink);cursor:pointer}
 .np-btn svg{width:20px;height:20px}.np-btn:hover,.np-color:hover{background:var(--np-hover)}
 .np-btn.is-on{background:var(--np-on);color:var(--np-accent)}.is-dark .np-btn.is-on{color:#fff}
@@ -27,13 +30,13 @@
 .np-color span{font:700 18px/1 var(--font);margin-top:-6px}.np-color i{position:absolute;left:11px;right:11px;bottom:8px;height:4px;border-radius:2px;box-shadow:0 0 0 1px rgba(128,140,160,.35)}
 .np-color input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.np-color:focus-within{outline:2px solid var(--np-accent)}
 .np-select{height:40px;padding:0 32px 0 12px;border:1px solid var(--np-line);border-radius:10px;appearance:none;background:var(--np-bar) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237787a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center;color:var(--np-ink);font:500 16px/1 var(--font);cursor:pointer}
-.np-select:hover{background-color:var(--np-hover)}.np-heading{width:142px}.np-font{width:136px;margin-left:6px}
-.np-workspace{flex:1;padding:30px 24px 34px;overflow-x:auto}
-.np-paper{width:min(860px,100%);margin:0 auto;border-radius:6px;background:var(--np-paper);box-shadow:0 1px 2px rgba(20,32,58,.12),0 14px 38px rgba(20,32,58,.13)}
-.np-editor{box-sizing:border-box;min-height:640px;padding:32px 56px 64px 92px;outline:none;color:var(--np-ink);caret-color:var(--np-accent);font:18px/32px Arial,Helvetica,sans-serif;overflow-wrap:anywhere;
-  background-image:linear-gradient(to right,transparent 68px,var(--np-margin) 68px,var(--np-margin) 70px,transparent 70px),repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--np-rule) 31px,var(--np-rule) 32px);background-position:0 0,0 -6px}
+.np-select:hover{background-color:var(--np-hover)}.np-heading{width:140px}.np-font{width:120px;margin-left:6px}
+.np-workspace{flex:1;overflow-x:auto}
+.np-paper{max-width:100%}
+.np-editor{box-sizing:border-box;max-width:848px;min-height:560px;margin:0 auto;padding:40px 48px 72px;outline:none;color:var(--np-ink);caret-color:var(--np-accent);font:18px/32px var(--font);overflow-wrap:anywhere}
+/* The lines sit just under the words. Headings below use the same 32px step. */
+.is-lined .np-editor{background:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--np-rule) 31px,var(--np-rule) 32px) 0 -4px content-box}
 .np-editor:empty:before{content:attr(data-placeholder);color:var(--np-muted);pointer-events:none}
-.is-plain .np-editor{padding-left:56px;background-image:none}
 .np-editor p,.np-editor div{margin:0}.np-editor h1,.np-editor h2,.np-editor h3,.np-editor h4,.np-editor h5,.np-editor h6{margin:0;font-weight:700;letter-spacing:-.01em}
 .np-editor h1{font-size:34px;line-height:64px}.np-editor h2{font-size:27px;line-height:64px}.np-editor h3{font-size:22px;line-height:32px}.np-editor h4,.np-editor h5,.np-editor h6{font-size:18px;line-height:32px}
 .np-editor ul,.np-editor ol{margin:0;padding-left:28px}.np-editor a{color:var(--np-accent)}.np-editor img{max-width:100%;height:auto;border-radius:8px}
@@ -43,7 +46,7 @@
 .np-statusbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px 8px 22px;border-top:1px solid var(--np-line);border-radius:0 0 19px 19px;background:var(--np-bar);color:var(--np-muted);font-size:16px}
 .np-stats{display:flex;gap:20px;white-space:nowrap}.np-stats b{color:var(--np-ink);font-weight:650}
 .np-view{display:flex;align-items:center;gap:6px}.np-zoom{display:flex;align-items:center;margin:0 6px}.np-zoom span{min-width:50px;color:var(--np-ink);font-weight:600;text-align:center}
-.np-segment{display:flex;padding:3px;border-radius:11px;background:var(--np-hover)}.np-segment button{height:36px;padding:0 14px;border:0;border-radius:8px;background:none;color:var(--np-muted);font:600 16px/1 var(--font);cursor:pointer}.np-segment button[aria-pressed=true]{background:var(--np-paper);color:var(--np-ink);box-shadow:0 1px 3px rgba(20,32,58,.18)}
+.np-btn.np-lines{display:inline-flex;align-items:center;gap:8px;width:auto;padding:0 12px;font:600 16px/1 var(--font)}
 .np-toast{position:sticky;bottom:20px;z-index:21;align-self:center;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);margin:-68px 0 20px;padding:12px 18px;border-radius:14px;background:#14203a;color:#fff;font-size:16px;font-weight:550;box-shadow:0 12px 30px rgba(10,18,38,.35)}.np-toast svg{width:18px;height:18px;flex:0 0 auto;color:#6fe0a5}.is-dark .np-toast{background:#eef2fa;color:#14203a}.is-dark .np-toast svg{color:#107436}
 .np-toast button{margin:-4px -8px -4px 6px;padding:8px 10px;border:0;border-radius:8px;background:none;color:#9cc4ff;font:700 16px/1 var(--font);cursor:pointer}.is-dark .np-toast button{color:#084fbb}
 .notepad-is-shell.is-fullscreen{position:fixed;inset:0;z-index:9999;border:0;border-radius:0}
@@ -51,18 +54,23 @@
 @media(max-width:700px){
   .notepad-native-page{padding-top:0}.notepad-native-wrap{width:100%}
   .notepad-is-shell{border-width:0 0 1px;border-radius:0;box-shadow:none}
-  .np-bar{top:64px;border-radius:0}.is-fullscreen .np-bar{padding-top:env(safe-area-inset-top)}
-  .np-head{gap:6px;padding:10px 12px 8px 16px}.np-name{display:block;overflow:hidden}.np-name strong{display:block;font-size:20px;line-height:1.2}.np-save svg{width:16px;height:16px}
-  .np-action{width:46px;padding:0}.np-action span,.np-action .np-caret{display:none}
-  /* One row that slides sideways, with the everyday buttons first. */
-  .np-toolbar{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px 12px 8px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}.np-toolbar::-webkit-scrollbar{display:none}
-  .np-toolbar:after{content:"";flex:0 0 28px;order:9}
-  .np-toolgroup{order:3}.np-toolgroup.is-style{order:0}.np-toolgroup.is-lists{order:1}.np-toolgroup.is-selects{order:2}
-  .np-toolgroup:not(:last-child):after{margin:0 5px}.np-btn,.np-color{width:44px;height:44px}.np-select{height:44px}.np-color i{left:13px;right:13px;bottom:10px}
-  .np-workspace{padding:0}.np-paper{border-radius:0;box-shadow:none}
-  .np-editor{min-height:calc(100dvh - 252px);padding:32px 18px 64px 50px;background-image:linear-gradient(to right,transparent 34px,var(--np-margin) 34px,var(--np-margin) 36px,transparent 36px),repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--np-rule) 31px,var(--np-rule) 32px)}.is-plain .np-editor{padding-left:18px}
+  /* The title row scrolls away and only the buttons stay, which leaves more room to write. */
+  .np-bar{display:contents}
+  .np-head{position:relative;z-index:21;gap:2px;padding:14px 16px 8px 20px;background:var(--np-bar)}.np-name{display:block;overflow:hidden}.np-name strong{display:block;font-size:24px;line-height:1.2}.np-save svg{display:none}
+  .np-action{width:46px;height:46px;padding:0;border-color:transparent}.np-action svg{width:22px;height:22px}.np-action span,.np-action .np-caret{display:none}.np-action.is-main{margin-left:6px}
+  .np-action:disabled{background:none;opacity:.55}
+  /* Eight everyday buttons fit in one row. The first one opens the rest. */
+  .np-toolbar{position:sticky;top:64px;z-index:20;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px 0;padding:4px 12px;border-bottom:1px solid var(--np-line);background:var(--np-bar)}
+  .np-toolgroup{display:contents}.np-toolgroup:after{display:none}
+  .np-toolbar .np-btn,.np-color{justify-self:center;width:100%;max-width:46px;height:44px}.np-btn svg{width:22px;height:22px}
+  .np-btn.np-more{display:inline-grid}.np-insert{position:static;display:grid;order:1}.np-insert .np-btn{display:inline-grid;padding:0}.np-insert .np-btn span{display:none}.np-insert .np-menu{right:12px;left:auto;top:54px}
+  .is-history .np-btn{order:2}
+  .np-toolbar .is-more{display:none;order:4}.np-toolbar .np-select.is-more{order:3;grid-column:span 4;width:auto;height:44px;margin:0 4px}
+  .is-more-open .np-toolbar .is-more{display:inline-grid}.is-more-open .np-toolbar .np-select{display:block}
+  .np-color i{left:12px;right:12px;bottom:9px}
+  .np-editor{min-height:calc(100dvh - 252px);padding:24px 20px 56px;line-height:30px}.is-lined .np-editor{line-height:32px}
   .np-editor h1{font-size:29px}.np-editor h2{font-size:24px}
-  .np-statusbar{padding:6px 8px 6px 16px;border-radius:0}.np-stats span:not(:first-child),.np-zoom{display:none}.is-fullscreen .np-statusbar{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+  .np-statusbar{padding:6px 12px 6px 20px;border-radius:0}.np-stats span:not(:first-child),.np-zoom{display:none}
+  .is-fullscreen .np-head{padding-top:calc(14px + env(safe-area-inset-top))}.is-fullscreen .np-toolbar{position:relative;top:0}.is-fullscreen .np-statusbar{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
 }
-@media(max-width:360px){.np-save{font-size:0}.np-segment button{padding:0 9px}.np-view{gap:0}}
 @media print{.np-bar,.np-statusbar,.np-toast{display:none!important}}

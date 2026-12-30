@@ -66,6 +66,8 @@ async function inspectPdf(browser, data) {
   const page = await browser.newPage();
   try {
     await page.goto(`${base}/pdf-reader/`);
+    // A file chosen before the page is ready is ignored, which would look like a blank PDF.
+    await page.waitForLoadState('networkidle');
     await page.locator('main input[type=file]').first().setInputFiles({ name: 'result.pdf', mimeType: 'application/pdf', buffer: data });
     await page.waitForFunction(() => {
       const canvas = document.querySelector('main canvas');
