@@ -111,19 +111,20 @@ export function NotepadInterface({ toolId }: { toolId: string }) {
   const [cleared, setCleared] = useState('');
 
   // Lights up the buttons that match the text the cursor is in.
+  function syncButtons() {
+    const editor = editorRef.current;
+    const node = window.getSelection()?.anchorNode;
+    if (!editor || !node || !editor.contains(node)) return;
+    const next: Record<string, boolean> = {};
+    for (const command of TOGGLES) next[command] = document.queryCommandState(command);
+    setActive((before) => (TOGGLES.every((command) => Boolean(before[command]) === next[command]) ? before : next));
+    const block = String(document.queryCommandValue('formatBlock') || '').toLowerCase();
+    setBlockType(/^h[1-6]$/.test(block) ? block : 'p');
+  }
+
   useEffect(() => {
-    const sync = () => {
-      const editor = editorRef.current;
-      const node = window.getSelection()?.anchorNode;
-      if (!editor || !node || !editor.contains(node)) return;
-      const next: Record<string, boolean> = {};
-      for (const command of TOGGLES) next[command] = document.queryCommandState(command);
-      setActive((before) => (TOGGLES.every((command) => Boolean(before[command]) === next[command]) ? before : next));
-      const block = String(document.queryCommandValue('formatBlock') || '').toLowerCase();
-      setBlockType(/^h[1-6]$/.test(block) ? block : 'p');
-    };
-    document.addEventListener('selectionchange', sync);
-    return () => document.removeEventListener('selectionchange', sync);
+    document.addEventListener('selectionchange', syncButtons);
+    return () => document.removeEventListener('selectionchange', syncButtons);
   }, []);
 
   useEffect(() => {
@@ -265,6 +266,8 @@ export function NotepadInterface({ toolId }: { toolId: string }) {
   function runCommand(command: string, value?: string) {
     focusEditor();
     document.execCommand(command, false, value);
+    // Turning bold on before typing does not move the cursor, so no selection event follows.
+    syncButtons();
     scheduleEditorSync();
   }
 
