@@ -1,10 +1,10 @@
 /* Online Notepad. One clean page to write on, with a single bar of tools. */
 .notepad-native-page{background:#fff;font-family:var(--font)}
 .notepad-is-shell{
-  --np-bar:#fff;--np-paper:#fff;--np-pill:#f1f5fb;--np-ink:#14203a;--np-muted:#566278;--np-line:#dfe4ec;--np-hover:#eef3fa;--np-on:#dfeaff;--np-accent:#0b62e4;--np-rule:#d3dff0;
+  --np-bar:#fff;--np-paper:#fff;--np-desk:#e6edf8;--np-pill:#f1f5fb;--np-ink:#14203a;--np-muted:#566278;--np-line:#dfe4ec;--np-hover:#eef3fa;--np-on:#dfeaff;--np-accent:#0b62e4;--np-rule:#d3dff0;
   position:relative;display:flex;flex-direction:column;border-bottom:1px solid var(--np-line);background:var(--np-paper);color:var(--np-ink);
 }
-.notepad-is-shell.is-dark{--np-bar:#1b2232;--np-paper:#1b2232;--np-pill:#242d40;--np-ink:#eef2fa;--np-muted:#a9b4c8;--np-line:#2b3548;--np-hover:#243047;--np-on:#23437c;--np-accent:#7fb0ff;--np-rule:#34415c;color-scheme:dark}
+.notepad-is-shell.is-dark{--np-bar:#1b2232;--np-paper:#1b2232;--np-desk:#0f1523;--np-pill:#242d40;--np-ink:#eef2fa;--np-muted:#a9b4c8;--np-line:#2b3548;--np-hover:#243047;--np-on:#23437c;--np-accent:#7fb0ff;--np-rule:#34415c;color-scheme:dark}
 /* The header matches the Word editor: logo, menus, note name and actions in one row, then the tools in a soft bar. */
 .np-bar{position:sticky;top:0;z-index:20;padding-bottom:12px;border-bottom:1px solid var(--np-line);background:var(--np-bar)}
 .np-head{display:flex;align-items:center;gap:16px;height:62px;padding:0 16px 0 18px}
@@ -40,9 +40,10 @@
 .np-color input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.np-color:focus-within{outline:2px solid var(--np-accent)}
 .np-select{height:40px;padding:0 32px 0 12px;border:1px solid var(--np-line);border-radius:10px;appearance:none;background:var(--np-bar) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237787a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center;color:var(--np-ink);font:500 16px/1 var(--font);cursor:pointer}
 .np-select:hover{background-color:var(--np-hover)}.np-heading{width:140px}.np-font{width:120px;margin-left:6px}
-.np-workspace{flex:1;overflow-x:auto}
-.np-paper{max-width:100%}
-.np-editor{box-sizing:border-box;min-height:560px;padding:40px max(48px,50% - 376px) 72px;outline:none;color:var(--np-ink);caret-color:var(--np-accent);font:18px/32px var(--font);overflow-wrap:anywhere}
+/* A white page on light blue, the same as the Word editor. */
+.np-workspace{flex:1;overflow-x:auto;padding:28px 24px 40px;background:var(--np-desk)}
+.np-paper{width:min(794px,100%);margin:0 auto;overflow:hidden;border-radius:4px;background:var(--np-paper);box-shadow:0 1px 2px rgba(20,32,58,.14),0 14px 38px rgba(20,32,58,.14)}
+.np-editor{box-sizing:border-box;min-height:max(560px,100dvh - 252px);padding:40px 72px 72px;outline:none;color:var(--np-ink);caret-color:var(--np-accent);font:18px/32px var(--font);overflow-wrap:anywhere}
 .np-editor:empty:before{content:attr(data-placeholder);color:var(--np-muted);pointer-events:none}
 .np-editor p,.np-editor div{margin:0}.np-editor h1,.np-editor h2,.np-editor h3,.np-editor h4,.np-editor h5,.np-editor h6{margin:0;font-weight:700;letter-spacing:-.01em}
 .np-editor h1{font-size:34px;line-height:64px}.np-editor h2{font-size:27px;line-height:64px}.np-editor h3{font-size:22px;line-height:32px}.np-editor h4,.np-editor h5,.np-editor h6{font-size:18px;line-height:32px}
@@ -51,7 +52,7 @@
 /* Lined paper. Lines run from edge to edge, 32px apart, and start under the first line of text (--np-top).
    Everything in a note takes a whole number of lines, so the words never slip off them. The page height does too,
    so the bar at the bottom sits where the next line would be. */
-.is-lined .np-editor{--np-top:40px;line-height:32px;background:linear-gradient(var(--np-paper),var(--np-paper)) 0 0/100% var(--np-top) no-repeat,linear-gradient(to bottom,transparent 31px,var(--np-rule) 31px) 0 calc(var(--np-top) - 1px)/100% 32px;padding-bottom:62px;min-height:calc(var(--np-top) + 542px)}
+.is-lined .np-editor{--np-top:40px;line-height:32px;background:linear-gradient(var(--np-paper),var(--np-paper)) 0 0/100% var(--np-top) no-repeat,linear-gradient(to bottom,transparent 31px,var(--np-rule) 31px) 0 calc(var(--np-top) - 1px)/100% 32px;padding-bottom:62px;min-height:calc(var(--np-top) + round(down,max(542px,100dvh - 292px),32px) - 2px)}
 .is-lined .np-editor :is(h1,h2,h3,h4,h5,h6){margin-top:32px;line-height:32px}.is-lined .np-editor :is(h1,h2,h3,h4,h5,h6):first-child{margin-top:0}.is-lined .np-editor h1{position:relative;top:-3px}
 .is-lined .np-editor :is(font,span,a,b,strong,i,em,u,s,strike){line-height:1}
 .is-lined .np-editor table{position:relative;top:-2px;margin:32px 0;border-collapse:separate;border-spacing:0}.is-lined .np-editor :is(td,th){padding:0 12px;border:0;box-shadow:0 0 0 1px var(--np-rule)}
@@ -65,7 +66,7 @@
 .np-toast{position:sticky;bottom:20px;z-index:21;align-self:center;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);margin:-68px 0 20px;padding:12px 18px;border-radius:14px;background:#14203a;color:#fff;font-size:16px;font-weight:550;box-shadow:0 12px 30px rgba(10,18,38,.35)}.np-toast svg{width:18px;height:18px;flex:0 0 auto;color:#6fe0a5}.is-dark .np-toast{background:#eef2fa;color:#14203a}.is-dark .np-toast svg{color:#107436}
 .np-toast button{margin:-4px -8px -4px 6px;padding:8px 10px;border:0;border-radius:8px;background:none;color:#9cc4ff;font:700 16px/1 var(--font);cursor:pointer}.is-dark .np-toast button{color:#084fbb}
 .notepad-is-shell.is-fullscreen{position:fixed;inset:0;z-index:9999;border:0}
-.is-fullscreen .np-bar{position:relative}.is-fullscreen .np-workspace{display:grid;min-height:0;overflow:auto}.is-fullscreen .np-paper{display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0}
+.is-fullscreen .np-bar{position:relative}.is-fullscreen .np-workspace{display:grid;min-height:0;overflow:auto}.is-fullscreen .np-paper{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
 @media(max-width:1359px){.np-save>span{display:none}}
 @media(min-width:1025px) and (max-width:1199px){.np-action.is-quiet,.np-action.is-tools{width:44px;padding:0}.np-action.is-quiet span,.np-action.is-tools span{display:none}}
 @media(max-width:1024px){
@@ -89,9 +90,9 @@
   .np-toolbar .is-more{display:none;order:4}.np-toolbar .np-select.is-more{order:3;grid-column:span 4;width:auto;height:44px;margin:0 4px}
   .is-more-open .np-toolbar .is-more{display:inline-grid}.is-more-open .np-toolbar .np-select{display:block}
   .np-color i{left:12px;right:12px;bottom:9px}
-  .np-editor{min-height:calc(100dvh - 252px);padding:24px 20px 56px;line-height:30px}.is-lined .np-editor{--np-top:24px;min-height:calc(var(--np-top) + round(down,100dvh - 270px,32px) - 2px)}
+  .np-workspace{padding:12px 10px 16px}.np-editor{min-height:calc(100dvh - 276px);padding:24px 20px 56px;line-height:30px}.is-lined .np-editor{--np-top:24px;min-height:calc(var(--np-top) + round(down,100dvh - 298px,32px) - 2px)}
   .np-editor h1{font-size:29px}.np-editor h2{font-size:24px}
   .np-statusbar{padding:6px 12px 6px 20px;border-radius:0}.np-stats span:not(:first-child),.np-zoom{display:none}
   .is-fullscreen .np-head{padding-top:calc(6px + env(safe-area-inset-top))}.is-fullscreen .np-toolrow{position:relative}.is-fullscreen .np-statusbar{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
 }
-@media print{.np-bar,.np-statusbar,.np-toast{display:none!important}}
+@media print{.np-workspace{padding:0;background:none}.np-paper{width:100%;box-shadow:none}.np-bar,.np-statusbar,.np-toast{display:none!important}}
