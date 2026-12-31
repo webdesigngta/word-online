@@ -1,9 +1,9 @@
 'use client';
 
-import { ChangeEvent, useEffect, useRef, useState, type ReactNode } from 'react';
+import { ChangeEvent, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import {
-  ALargeSmall, AlignCenter, AlignLeft, AlignRight, Bold, CalendarDays, Check, ChevronDown, CloudCheck, Copy, Download, FileCode2, FileText, FileType2,
-  FolderOpen, ImagePlus, Italic, Link2, List, ListOrdered, Maximize2, Mic, MicOff, Minimize2, Moon, Plus, Redo2, Rows3, Share2, Strikethrough, Sun, Table2,
+  AlignCenter, AlignLeft, AlignRight, Bold, CalendarDays, Check, ChevronDown, CircleHelp, CloudCheck, Copy, Download, FileCode2, FilePlus2, FileText, FileType2,
+  FolderOpen, ImagePlus, Italic, LayoutGrid, Link2, List, ListOrdered, Maximize2, Mic, MicOff, Minimize2, Moon, Plus, Redo2, Rows3, Share2, Strikethrough, Sun, Table2,
   Trash2, Underline, Undo2, ZoomIn, ZoomOut,
 } from 'lucide-react';
 import './notepad.css';
@@ -13,6 +13,8 @@ const STORAGE_KEY = 'fwo:online-notepad:rich:v1';
 const STORAGE_META_KEY = 'fwo:online-notepad:rich:meta:v1';
 const DEFAULT_ZOOM = 100;
 const SAVE_IDLE_MS = 260;
+
+type MenuItem = { label: string; icon: ReactNode; run: () => void; disabled?: boolean; on?: boolean } | null;
 
 const TOGGLES = ['bold', 'italic', 'underline', 'strikeThrough', 'insertUnorderedList', 'insertOrderedList', 'justifyCenter', 'justifyRight'];
 
@@ -106,9 +108,11 @@ export function NotepadInterface({ toolId }: { toolId: string }) {
   const [blockType, setBlockType] = useState('p');
   const [textColor, setTextColor] = useState('#202124');
   const [active, setActive] = useState<Record<string, boolean>>({});
-  const [menu, setMenu] = useState<'' | 'download' | 'insert'>('');
+  const [menu, setMenu] = useState('');
   const [moreOpen, setMoreOpen] = useState(false);
   const [cleared, setCleared] = useState('');
+  const [title, setTitle] = useState('');
+  const clearedTitleRef = useRef('');
 
   // Lights up the buttons that match the text the cursor is in.
   function syncButtons() {
@@ -156,11 +160,12 @@ export function NotepadInterface({ toolId }: { toolId: string }) {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY) ?? '';
       const metaRaw = window.localStorage.getItem(STORAGE_META_KEY);
-      const meta = metaRaw ? JSON.parse(metaRaw) as { darkMode?: boolean; zoom?: number; lined?: boolean } : {};
+      const meta = metaRaw ? JSON.parse(metaRaw) as { darkMode?: boolean; zoom?: number; lined?: boolean; title?: string } : {};
 
       setDarkMode(Boolean(meta.darkMode));
       if (typeof meta.zoom === 'number') setZoom(Math.min(200, Math.max(75, meta.zoom)));
       setLined(Boolean(meta.lined));
+      if (typeof meta.title === 'string') setTitle(meta.title);
 
       const editor = editorRef.current;
       if (editor) {
@@ -184,11 +189,11 @@ export function NotepadInterface({ toolId }: { toolId: string }) {
   useEffect(() => {
     if (!ready) return;
     try {
-      window.localStorage.setItem(STORAGE_META_KEY, JSON.stringify({ darkMode, zoom, lined }));
+      window.localStorage.setItem(STORAGE_META_KEY, JSON.stringify({ darkMode, zoom, lined, title }));
     } catch {
       // Preferences are optional; editing remains fully usable if storage is unavailable.
     }
-  }, [darkMode, lined, ready, zoom]);
+  }, [darkMode, lined, ready, title, zoom]);
 
   useEffect(() => {
     return () => {
@@ -286,10 +291,16 @@ export function NotepadInterface({ toolId }: { toolId: string }) {
     runCommand('foreColor', value);
   }
 
+  function newNote() {
+    clearEditor();
+    setTitle('');
+  }
+
   function clearEditor() {
     const editor = editorRef.current;
     if (!editor) return;
     setCleared(editor.innerHTML);
+    clearedTitleRef.current = title;
     editor.innerHTML = '';
     updateContentState(false);
     setStats({ words: 0, characters: 0, lines: 0 });
@@ -308,9 +319,14 @@ export function NotepadInterface({ toolId }: { toolId: string }) {
     const editor = editorRef.current;
     if (!editor || !cleared) return;
     editor.innerHTML = cleared;
+    setTitle(clearedTitleRef.current);
     setCleared('');
     setStatus('Note restored');
     flushEditor();
+  }
+
+  function fileName(extension: string) {
+    return `${title.replace(/[\s\\/:*?"<>|]+/g, ' ').trim() || 'Untitled note'}.${extension}`;
   }
 
   function currentPlainText() {
@@ -324,15 +340,15 @@ export function NotepadInterface({ toolId }: { toolId: string }) {
   }
 
   function downloadTxt() {
-    downloadBlob(new Blob([normalizeText(currentPlainText())], { type: 'text/plain;charset=utf-8' }), 'online-notepad.txt');
+    downloadBlob(new Blob([normalizeText(currentPlainText())], { type: 'text/plain;charset=utf-8' }), fileName('txt'));
     setStatus('TXT downloaded');
     trackToolEvent('tool_download', { toolId, outputType: 'txt' });
   }
 
   function downloadHtml() {
     const html = editorRef.current?.innerHTML ?? '';
-    const documentHtml = `<!doctype html><html><head><meta charset="utf-8"><title>Online Notepad</title></head><body>${html}</body></html>`;
-    downloadBlob(new Blob([documentHtml], { type: 'text/html;charset=utf-8' }), 'online-notepad.html');
+    const documentHtml = `<!doctype html><html><head><meta charset="utf-8"><title>${fileName('').slice(0, -1).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</title></head><body>${html}</body></html>`;
+    downloadBlob(new Blob([documentHtml], { type: 'text/html;charset=utf-8' }), fileName('html'));
     setStatus('HTML downloaded');
     trackToolEvent('tool_download', { toolId, outputType: 'html' });
   }
@@ -345,7 +361,7 @@ export function NotepadInterface({ toolId }: { toolId: string }) {
       import('@/tools/html/HtmlToPdfProcessor'),
     ]);
     const { blob } = await renderHtmlToPdf(sanitizeHtml(editor.innerHTML).html, { css: 'body{font-size:12pt;line-height:1.65;color:#202124}' });
-    downloadBlob(blob, 'online-notepad.pdf');
+    downloadBlob(blob, fileName('pdf'));
     setStatus('PDF downloaded');
     trackToolEvent('tool_download', { toolId, outputType: 'pdf' });
   }
@@ -353,7 +369,7 @@ export function NotepadInterface({ toolId }: { toolId: string }) {
   async function shareNote() {
     const text = normalizeText(currentPlainText());
     if (navigator.share) {
-      await navigator.share({ title: 'Online Notepad', text });
+      await navigator.share({ title: title.trim() || 'Untitled note', text });
       setStatus('Share sheet opened');
       return;
     }
@@ -388,6 +404,7 @@ export function NotepadInterface({ toolId }: { toolId: string }) {
         startedRef.current = true;
         flushEditor();
       }
+      setTitle(file.name.replace(/\.[^.]+$/, ''));
       setStatus(`${file.name} opened`);
       trackToolEvent('tool_success', { toolId, metadata: { action: 'upload-note' } });
     };
@@ -402,6 +419,11 @@ export function NotepadInterface({ toolId }: { toolId: string }) {
     reader.onload = () => runCommand('insertImage', String(reader.result ?? ''));
     reader.readAsDataURL(file);
     event.target.value = '';
+  }
+
+  function showHelp() {
+    setFullscreen(false);
+    window.setTimeout(() => document.querySelector('.notepad-native-page')?.nextElementSibling?.scrollIntoView({ behavior: 'smooth' }), 50);
   }
 
   function toggleFullscreen() {
@@ -456,31 +478,69 @@ export function NotepadInterface({ toolId }: { toolId: string }) {
     <button className={`np-btn${more ? ' is-more' : ''}${command && active[command] ? ' is-on' : ''}`} type="button" title={title} aria-label={title} aria-pressed={command ? Boolean(active[command]) : undefined} onClick={onClick}>{icon}</button>
   );
 
+  const downloads: MenuItem[] = [
+    { label: 'PDF', icon: <FileType2 />, run: () => void downloadPdf(), disabled: !hasContent },
+    { label: 'Text file', icon: <FileText />, run: downloadTxt, disabled: !hasContent },
+    { label: 'Web page (HTML)', icon: <FileCode2 />, run: downloadHtml, disabled: !hasContent },
+  ];
+  const copyItem: MenuItem = { label: 'Copy all text', icon: <Copy />, run: () => void copyText().catch(() => setStatus('Your browser did not allow copying')), disabled: !hasContent };
+  const inserts: MenuItem[] = [
+    { label: 'Picture', icon: <ImagePlus />, run: () => imageInputRef.current?.click() },
+    { label: 'Link', icon: <Link2 />, run: insertLink },
+    { label: 'Table', icon: <Table2 />, run: insertTable },
+    { label: "Today's date", icon: <CalendarDays />, run: insertDate },
+  ];
+  const menus: [string, MenuItem[]][] = [
+    ['File', [{ label: 'New note', icon: <FilePlus2 />, run: newNote }, { label: 'Open', icon: <FolderOpen />, run: () => fileInputRef.current?.click() }, { label: 'Share', icon: <Share2 />, run: () => void shareNote().catch(() => undefined), disabled: !hasContent }, null, ...downloads.map((item) => item && { ...item, label: `Download ${item.label === 'PDF' ? 'PDF' : item.label.toLowerCase().replace('html', 'HTML')}` })]],
+    ['Edit', [{ label: 'Undo', icon: <Undo2 />, run: () => runCommand('undo') }, { label: 'Redo', icon: <Redo2 />, run: () => runCommand('redo') }, null, copyItem, { label: 'Clear note', icon: <Trash2 />, run: clearEditor, disabled: !hasContent }]],
+    ['View', [{ label: 'Lined paper', icon: <Rows3 />, run: () => setLined((value) => !value), on: lined }, { label: 'Dark mode', icon: <Moon />, run: () => setDarkMode((value) => !value), on: darkMode }, { label: 'Full screen', icon: <Maximize2 />, run: toggleFullscreen, on: fullscreen }, null, { label: 'Zoom in', icon: <ZoomIn />, run: () => changeZoom(25), disabled: zoom >= 200 }, { label: 'Zoom out', icon: <ZoomOut />, run: () => changeZoom(-25), disabled: zoom <= 75 }]],
+    ['Insert', inserts],
+    ['Format', [{ label: 'Bold', icon: <Bold />, run: () => runCommand('bold'), on: active.bold }, { label: 'Italic', icon: <Italic />, run: () => runCommand('italic'), on: active.italic }, { label: 'Underline', icon: <Underline />, run: () => runCommand('underline'), on: active.underline }, { label: 'Strikethrough', icon: <Strikethrough />, run: () => runCommand('strikeThrough'), on: active.strikeThrough }, null, { label: 'Bulleted list', icon: <List />, run: () => runCommand('insertUnorderedList'), on: active.insertUnorderedList }, { label: 'Numbered list', icon: <ListOrdered />, run: () => runCommand('insertOrderedList'), on: active.insertOrderedList }, null, { label: 'Align left', icon: <AlignLeft />, run: () => runCommand('justifyLeft') }, { label: 'Align center', icon: <AlignCenter />, run: () => runCommand('justifyCenter'), on: active.justifyCenter }, { label: 'Align right', icon: <AlignRight />, run: () => runCommand('justifyRight'), on: active.justifyRight }]],
+    ['Tools', [{ label: listening ? 'Stop speech to text' : 'Speech to text', icon: listening ? <MicOff /> : <Mic />, run: toggleSpeech }, { label: 'Word count', icon: <FileText />, run: () => setStatus(`${stats.words} words, ${stats.characters} characters`) }]],
+    ['Help', [{ label: 'How to use the Notepad', icon: <CircleHelp />, run: showHelp }, { label: 'All tools', icon: <LayoutGrid />, run: () => window.location.assign('/tools/') }]],
+  ];
+  const menuList = (label: string, items: MenuItem[]) => (
+    <div className="np-menu" role="menu" aria-label={label}>
+      {items.map((item, index) => item
+        ? <button key={item.label} type="button" role={item.on === undefined ? 'menuitem' : 'menuitemcheckbox'} aria-checked={item.on} disabled={item.disabled} onClick={() => choose(item.run)}>{item.icon}<span>{item.label}</span>{item.on ? <Check className="np-tick" /> : null}</button>
+        : <hr key={index} />)}
+    </div>
+  );
+  // Keeps the cursor and the selected words in the note while a menu or button is pressed.
+  const keepSelection = (event: MouseEvent<HTMLElement>) => { if ((event.target as HTMLElement).closest('button')) event.preventDefault(); };
+
   return (
     <div className={`notepad-is-shell${darkMode ? ' is-dark' : ''}${fullscreen ? ' is-fullscreen' : ''}${lined ? ' is-lined' : ''}${moreOpen ? ' is-more-open' : ''}`}>
       <input ref={fileInputRef} hidden type="file" accept=".txt,.md,.html,.htm,text/plain,text/markdown,text/html" onChange={handleFileUpload} />
       <input ref={imageInputRef} hidden type="file" accept="image/*" onChange={handleImageUpload} />
 
       <div className="np-bar">
-        <div className="np-head">
-          <div className="np-name"><strong>Notepad</strong><span className="np-save"><CloudCheck aria-hidden="true" />{formatSavedTime(savedAt)}</span></div>
-          <button className="np-action" type="button" onClick={() => fileInputRef.current?.click()} aria-label="Open a text, Markdown or HTML file"><FolderOpen aria-hidden="true" /><span>Open</span></button>
-          <button className="np-action" type="button" disabled={!hasContent} onClick={() => void shareNote().catch(() => undefined)} aria-label="Share note"><Share2 aria-hidden="true" /><span>Share</span></button>
-          <div className="np-pop">
-            <button className="np-action is-main" type="button" disabled={!hasContent} aria-haspopup="menu" aria-expanded={menu === 'download'} aria-label="Download" onClick={() => setMenu((value) => (value === 'download' ? '' : 'download'))}><Download aria-hidden="true" /><span>Download</span><ChevronDown className="np-caret" aria-hidden="true" /></button>
-            {menu === 'download' ? (
-              <div className="np-menu" role="menu" aria-label="Download note">
-                <button type="button" role="menuitem" onClick={() => choose(() => void downloadPdf())}><FileType2 aria-hidden="true" />PDF</button>
-                <button type="button" role="menuitem" onClick={() => choose(downloadTxt)}><FileText aria-hidden="true" />Text file</button>
-                <button type="button" role="menuitem" onClick={() => choose(downloadHtml)}><FileCode2 aria-hidden="true" />Web page (HTML)</button>
-                <button type="button" role="menuitem" onClick={() => choose(() => void copyText().catch(() => setStatus('Your browser did not allow copying')))}><Copy aria-hidden="true" />Copy all text</button>
+        <div className="np-head" onMouseDown={keepSelection}>
+          <a className="np-logo" href="/" aria-label="Doc321 home"><img src="/doc321-logo.svg?v=2" width="274" height="58" alt="Doc321" decoding="async" fetchPriority="high" /></a>
+          <nav className="np-nav" aria-label="Note menus">
+            {menus.map(([label, items]) => (
+              <div className="np-pop" key={label}>
+                <button className="np-nav-item" type="button" aria-haspopup="menu" aria-expanded={menu === label} onClick={() => setMenu((value) => (value === label ? '' : label))} onPointerEnter={(event) => { if (event.pointerType === 'mouse') setMenu((value) => (menus.some(([name]) => name === value) ? label : value)); }}>{label}</button>
+                {menu === label ? menuList(label, items) : null}
               </div>
-            ) : null}
+            ))}
+          </nav>
+          <div className="np-name">
+            <input className="np-title" value={title} placeholder="Untitled note" aria-label="Note name" spellCheck={false} style={{ '--title-length': Math.max(10, title.length || 13) } as CSSProperties} onChange={(event) => setTitle(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); focusEditor(); } }} />
+            <span className="np-save" title={formatSavedTime(savedAt)}><CloudCheck aria-hidden="true" /><span>{formatSavedTime(savedAt)}</span></span>
+          </div>
+          <div className="np-actions">
+            <button className="np-action is-quiet" type="button" onClick={() => fileInputRef.current?.click()} aria-label="Open a text, Markdown or HTML file"><FolderOpen aria-hidden="true" /><span>Open</span></button>
+            <a className="np-action is-tools" href="/tools/" aria-label="View all Doc321 tools"><LayoutGrid aria-hidden="true" /><span>All Tools</span></a>
+            <div className="np-pop">
+              <button className="np-action is-main" type="button" aria-haspopup="menu" aria-expanded={menu === 'download'} aria-label="Download" onClick={() => setMenu((value) => (value === 'download' ? '' : 'download'))}><Download aria-hidden="true" /><span>Download</span><ChevronDown className="np-caret" aria-hidden="true" /></button>
+              {menu === 'download' ? menuList('Download note', [...downloads, null, copyItem]) : null}
+            </div>
           </div>
         </div>
 
-        <div className="np-toolbar" role="toolbar" aria-label="Notepad toolbar" onMouseDown={(event) => { if ((event.target as HTMLElement).closest('button')) event.preventDefault(); }}>
-          <button className={`np-btn np-more${moreOpen ? ' is-on' : ''}`} type="button" title="Text options" aria-label="Text options" aria-expanded={moreOpen} onClick={() => setMoreOpen((value) => !value)}><ALargeSmall /></button>
+        <div className="np-toolrow">
+        <div className="np-toolbar" role="toolbar" aria-label="Notepad toolbar" onMouseDown={keepSelection}>
           <div className="np-toolgroup is-history">{tool('Undo', <Undo2 />, () => runCommand('undo'))}{tool('Redo', <Redo2 />, () => runCommand('redo'))}</div>
           <div className="np-toolgroup">
             <select className="np-select is-more np-heading" value={blockType} onChange={(event) => setHeading(event.target.value)} aria-label="Text style"><option value="p">Normal text</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="h4">Heading 4</option><option value="h5">Heading 5</option><option value="h6">Heading 6</option></select>
@@ -493,19 +553,14 @@ export function NotepadInterface({ toolId }: { toolId: string }) {
           <div className="np-toolgroup">{tool('Align left', <AlignLeft />, () => runCommand('justifyLeft'), undefined, true)}{tool('Align center', <AlignCenter />, () => runCommand('justifyCenter'), 'justifyCenter', true)}{tool('Align right', <AlignRight />, () => runCommand('justifyRight'), 'justifyRight', true)}</div>
           <div className="np-toolgroup"><div className="np-pop np-insert">
             <button className={`np-btn${menu === 'insert' ? ' is-on' : ''}`} type="button" title="Insert" aria-label="Insert" aria-haspopup="menu" aria-expanded={menu === 'insert'} onClick={() => setMenu((value) => (value === 'insert' ? '' : 'insert'))}><Plus /><span>Insert</span></button>
-            {menu === 'insert' ? (
-              <div className="np-menu" role="menu" aria-label="Insert">
-                <button type="button" role="menuitem" onClick={() => choose(() => imageInputRef.current?.click())}><ImagePlus aria-hidden="true" />Picture</button>
-                <button type="button" role="menuitem" onClick={() => choose(insertLink)}><Link2 aria-hidden="true" />Link</button>
-                <button type="button" role="menuitem" onClick={() => choose(insertTable)}><Table2 aria-hidden="true" />Table</button>
-                <button type="button" role="menuitem" onClick={() => choose(insertDate)}><CalendarDays aria-hidden="true" />{"Today's date"}</button>
-              </div>
-            ) : null}
+            {menu === 'insert' ? menuList('Insert', inserts) : null}
           </div></div>
           <div className="np-toolgroup">
             <button className={`np-btn is-more${listening ? ' is-recording' : ''}`} type="button" onClick={toggleSpeech} title="Speech to text" aria-label="Speech to text" aria-pressed={listening}>{listening ? <MicOff /> : <Mic />}</button>
             <button className="np-btn is-more" type="button" disabled={!hasContent} onClick={clearEditor} title="Clear note" aria-label="Clear note"><Trash2 /></button>
           </div>
+          <button className={`np-btn np-more${moreOpen ? ' is-on' : ''}`} type="button" title={moreOpen ? 'Fewer tools' : 'More tools'} aria-label={moreOpen ? 'Fewer tools' : 'More tools'} aria-expanded={moreOpen} onClick={() => setMoreOpen((value) => !value)}><ChevronDown /></button>
+        </div>
         </div>
       </div>
 
