@@ -32,7 +32,7 @@ import {
   Undo2,
   Video,
 } from 'lucide-react';
-import { ChangeEvent, ReactNode, useEffect, useRef, useState } from 'react';
+import { ChangeEvent, CSSProperties, ReactNode, useEffect, useRef, useState } from 'react';
 import { GoogleMaterialIcon } from '@/components/GoogleMaterialIcon';
 import type { EditorRuntime } from '@/tools/word/editor/EditorRuntime';
 import { serializableEditorHtml } from '@/components/A4Pagination';
@@ -52,6 +52,7 @@ export function WordEditor({ runtime }: { runtime: EditorRuntime }) {
   const imageInputRef = useRef<HTMLInputElement>(null);
   const savedRangeRef = useRef<Range | null>(null);
 
+  const [moreTools, setMoreTools] = useState(false);
   const [title, setTitle] = useState('Untitled document');
   const [zoom, setZoom] = useState(100);
   const [wordCount, setWordCount] = useState(0);
@@ -336,7 +337,7 @@ export function WordEditor({ runtime }: { runtime: EditorRuntime }) {
       <input ref={fileInputRef} className="hidden-input" type="file" accept=".docx,.html,.htm,.txt" onChange={openFile} />
       <input ref={imageInputRef} className="hidden-input" type="file" accept="image/*" onChange={insertImage} />
 
-      <header className="docs-chrome">
+      <header className="docs-chrome" data-more-tools={moreTools}>
         <div className="docs-topbar">
           <div className="docs-left">
             <a className="docs-file-link" href="../" aria-label="Doc321 home" title="Doc321 home">
@@ -348,6 +349,7 @@ export function WordEditor({ runtime }: { runtime: EditorRuntime }) {
                 <input
                   aria-label="Document name"
                   className="docs-document-title"
+                  style={{ '--title-length': Math.max(8, title.length) } as CSSProperties}
                   value={title}
                   onChange={(event) => {
                     setTitle(event.target.value);
@@ -408,6 +410,7 @@ export function WordEditor({ runtime }: { runtime: EditorRuntime }) {
         </div>
 
         <div className="docs-toolbar" aria-label="Formatting toolbar">
+          <button className="docs-toolbar-more" type="button" title={moreTools ? 'Fewer tools' : 'More tools'} aria-label={moreTools ? 'Fewer tools' : 'More tools'} aria-expanded={moreTools} onMouseDown={(event) => event.preventDefault()} onClick={() => setMoreTools((value) => !value)}><ChevronDown /></button>
           <div className="docs-toolbar-group docs-toolbar-history-group">
             <ToolbarButton label="Search menus" className="docs-toolbar-search" onClick={findText}><GoogleMaterialIcon name="search" /></ToolbarButton>
             <ToolbarButton label="Undo" onClick={() => command('undo')}><GoogleMaterialIcon name="undo" /></ToolbarButton>
